@@ -7,15 +7,19 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [sesion, setSesion] = useState(() => leerSesion())
   const [sesionTerminada, setSesionTerminada] = useState(false)
+  // Quien cierra su sesión vuelve a la landing; quien nunca entró, o cuya sesión venció, va al login.
+  const [salidaVoluntaria, setSalidaVoluntaria] = useState(false)
 
   const iniciarSesion = useCallback((nuevaSesion) => {
     guardarSesion(nuevaSesion)
     setSesionTerminada(false)
+    setSalidaVoluntaria(false)
     setSesion(nuevaSesion)
   }, [])
 
   const cerrarSesion = useCallback(() => {
     borrarSesion()
+    setSalidaVoluntaria(true)
     setSesion(null)
   }, [])
 
@@ -29,8 +33,8 @@ export function AuthProvider({ children }) {
   }, [])
 
   const valor = useMemo(
-    () => ({ sesion, sesionTerminada, iniciarSesion, cerrarSesion }),
-    [sesion, sesionTerminada, iniciarSesion, cerrarSesion],
+    () => ({ sesion, sesionTerminada, salidaVoluntaria, iniciarSesion, cerrarSesion }),
+    [sesion, sesionTerminada, salidaVoluntaria, iniciarSesion, cerrarSesion],
   )
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
 }

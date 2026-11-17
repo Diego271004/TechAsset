@@ -34,8 +34,9 @@ export default function Layout() {
   if (!sesion) return null
 
   const alCerrarSesion = () => {
+    // Primero la navegación: con la sesión ya vacía, la ruta protegida redirigiría al login.
+    navigate('/', { replace: true })
     cerrarSesion()
-    navigate('/login', { replace: true })
   }
 
   return (
