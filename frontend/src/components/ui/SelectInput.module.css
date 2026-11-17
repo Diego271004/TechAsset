@@ -1,0 +1,8 @@
+.icono {
+  position: absolute;
+  right: var(--espacio-2);
+  width: 18px;
+  height: 18px;
+  color: var(--color-texto);
+  pointer-events: none;
+}

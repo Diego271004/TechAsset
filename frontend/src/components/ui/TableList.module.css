@@ -1,0 +1,130 @@
+.contenedor {
+  overflow-x: auto; /* red de seguridad: un dato excepcionalmente largo desplaza la tabla, no la página */
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+  box-shadow: var(--elevacion-tarjeta);
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* El título sirve a lectores de pantalla; no se muestra porque la pantalla ya tiene su encabezado. */
+.titulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.tabla th {
+  padding: var(--espacio-2);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto-marino);
+  text-align: left;
+  background: var(--fondo-encabezado-tabla);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.tabla tbody tr {
+  transition: background-color var(--transicion-corta);
+}
+
+.tabla tbody tr:hover {
+  background-color: var(--fondo-fila-alterna);
+}
+
+.tabla th[data-alineacion='derecha'],
+.tabla td[data-alineacion='derecha'],
+.tabla td[data-etiqueta='Capacidad'] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla td {
+  padding: var(--espacio-2);
+  color: var(--color-texto-suave);
+  overflow-wrap: break-word; /* una palabra no se parte a mitad salvo que no quepa en la tarjeta */
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.tabla td[data-etiqueta='Fecha'],
+.tabla td[data-etiqueta='Horario'] {
+  white-space: nowrap;
+}
+
+.tabla td button {
+  white-space: nowrap;
+}
+
+.tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.vacio {
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .tabla thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .tabla,
+  .tabla tbody,
+  .tabla tr,
+  .tabla td {
+    display: block;
+    width: 100%;
+  }
+
+  .tabla tr {
+    border-bottom: 8px solid var(--color-fondo);
+  }
+
+  .tabla tr:last-child {
+    border-bottom: 0;
+  }
+
+  .tabla td {
+    display: flex;
+    gap: var(--espacio-1);
+    justify-content: space-between;
+    border-bottom: 0;
+  }
+
+  .tabla td::before {
+    content: attr(data-etiqueta);
+    font-weight: 700;
+    color: var(--texto-marino);
+  }
+}
+
+.activable {
+  cursor: pointer;
+  transition:
+    background-color var(--duracion-transicion) ease-out,
+    box-shadow var(--duracion-transicion) ease-out;
+}
+
+.activable:hover {
+  background: var(--fondo-info);
+  box-shadow: var(--elevacion-tarjeta);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabla tbody tr,
+  .activable {
+    transition: none;
+  }
+}

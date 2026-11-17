@@ -1,0 +1,25 @@
+.grupo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--espacio-2);
+  margin-bottom: 0;
+  width: 100%;
+}
+
+@media (min-width: 600px) and (max-width: 1023px) {
+  .grupo {
+    grid-template-columns: repeat(2, minmax(min(180px, 100%), 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grupo {
+    grid-template-columns: repeat(4, minmax(min(180px, 100%), 1fr));
+  }
+}
+
+@media (min-width: 600px) {
+  .dos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

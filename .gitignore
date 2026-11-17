@@ -1,0 +1,37 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Node
+node_modules/
+dist/
+coverage/
+*.log
+.env.local
+.env.*.local
+
+# Editor / SO
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secretos locales
+.env*
+appsettings.Development.json
+
+# Documentos, capturas e informe: viven fuera del repositorio (TechAsset_archivo); si llegan aquí, se ignoran
+docs/
+TechAsset_archivo/
+
+# Sesiones temporales de playwright-cli
+.playwright-cli/
+
+
+# Configuración local de agentes (no es parte del sistema)
+CLAUDE.md
+.claude/

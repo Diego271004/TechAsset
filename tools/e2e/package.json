@@ -1,0 +1,13 @@
+{
+  "name": "techasset-e2e",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Pruebas de extremo a extremo por la interfaz real (navegador sin ventana) contra la API y la base reales.",
+  "scripts": {
+    "test": "node --test lib.test.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.64.1"
+  }
+}

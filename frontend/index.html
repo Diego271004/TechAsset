@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TechAsset</title>
+    <!-- El tema guardado se aplica antes de pintar para que no haya un parpadeo claro/oscuro. Sin elección guardada, claro. -->
+    <script>
+      try {
+        if (localStorage.getItem('techasset.tema') === 'oscuro') {
+          document.documentElement.dataset.tema = 'oscuro'
+        }
+      } catch (e) {
+        /* sin almacenamiento: tema claro */
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

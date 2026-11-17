@@ -1,0 +1,161 @@
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1) var(--espacio-2);
+  align-items: center;
+  min-height: var(--alto-barra-superior);
+  padding: var(--espacio-1) var(--espacio-4);
+  background: var(--color-superficie);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.hamburguesa {
+  display: none;
+}
+
+.areaNavegacion {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.tituloSeccion {
+  font-family: var(--fuente-titulo);
+  font-size: var(--tipo-seccion);
+  font-weight: 600;
+  color: var(--texto-marino);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.migas {
+  flex: 1;
+  min-width: 0;
+}
+
+.migas .enlaceRegresoMovil {
+  display: none;
+}
+
+.listaEscritorio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.listaEscritorio li {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.listaEscritorio li + li::before {
+  content: '›';
+  color: var(--color-texto-suave);
+}
+
+.migas a {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--alto-control);
+  min-height: var(--alto-control);
+  justify-content: center;
+  color: var(--color-primario);
+}
+
+.migas [aria-current='page'] {
+  font-weight: 600;
+  color: var(--texto-marino);
+}
+
+.fecha {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-texto-suave);
+}
+
+@media (max-width: 767px) {
+  .barra {
+    padding: var(--espacio-1) var(--espacio-2);
+  }
+
+  .hamburguesa {
+    display: inline-flex;
+  }
+
+  .listaEscritorio {
+    flex-wrap: nowrap;
+  }
+
+  .listaEscritorio li {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+
+  .migas a {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .migas li span {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .fecha {
+    display: none;
+  }
+
+  .listaEscritorio {
+    display: none;
+  }
+
+  .migas .enlaceRegresoMovil {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    min-width: 44px;
+    color: var(--color-primario);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 188px) {
+  .barra {
+    padding: 2px 4px;
+    gap: 2px;
+  }
+
+  .migas .enlaceRegresoMovil {
+    font-size: 0.8125rem;
+    max-width: 80px;
+  }
+}

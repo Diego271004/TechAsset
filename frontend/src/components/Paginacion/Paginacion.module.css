@@ -1,0 +1,17 @@
+.paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1);
+  align-items: center;
+  padding: var(--espacio-2);
+}
+
+.paginacion button {
+  min-width: var(--alto-control);
+}
+
+.hueco {
+  min-width: var(--alto-control);
+  text-align: center;
+  color: var(--color-texto-suave);
+}
