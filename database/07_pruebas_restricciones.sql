@@ -17,6 +17,8 @@ SELECT (SELECT count(*) FROM usuarios) AS n_usuarios, (SELECT count(*) FROM equi
 
 BEGIN;
 
+-- Nota sobre «\gset»: cada llamada a las ayudas termina en \gset, que consume el resultado de la consulta. Así psql no imprime
+-- una fila vacía por cada comprobación y solo se ven los avisos «OK» (NOTICE). Al agregar casos nuevos, mantén ese final.
 -- Ayudas de prueba (se descartan con el ROLLBACK).
 CREATE FUNCTION public.t_u(p_correo text) RETURNS uuid LANGUAGE sql AS $f$ SELECT id FROM usuarios WHERE correo = p_correo $f$;
 CREATE FUNCTION public.t_e(p_codigo text) RETURNS uuid LANGUAGE sql AS $f$ SELECT id FROM equipos WHERE codigo_patrimonial = p_codigo $f$;
@@ -99,6 +101,18 @@ SELECT public.debe_funcionar('RN-02/03 c',
     $t$ INSERT INTO prestamos (usuario_id, equipo_id, aprobado_por, fecha_prestamo, fecha_devolucion, estado)
         VALUES (t_u('ana.torres@innovatech.com.pe'), t_e('INV-0017'), t_u('mario.huaman@innovatech.com.pe'),
                 current_date, current_date + 3, 'Activo') $t$) \gset
+
+\echo '== Equipo con préstamo Activo: no pasa a Mantenimiento ni a Baja (trigger inverso) =='
+SELECT public.debe_fallar('EQ-01 Activo -> Mantenimiento',
+    $t$ UPDATE equipos SET estado = 'Mantenimiento' WHERE codigo_patrimonial = 'INV-0002' $t$, 'EQ001', '') \gset
+SELECT public.debe_fallar('EQ-02 Activo -> Baja',
+    $t$ UPDATE equipos SET estado = 'Baja' WHERE codigo_patrimonial = 'INV-0002' $t$, 'EQ002', '') \gset
+SELECT public.debe_funcionar('EQ-03 sin Activo -> Mantenimiento',
+    $t$ UPDATE equipos SET estado = 'Mantenimiento' WHERE codigo_patrimonial = 'INV-0029' $t$) \gset
+SELECT public.debe_funcionar('EQ-04 devuelto -> Baja',
+    $t$ UPDATE prestamos SET estado = 'Devuelto', fecha_devolucion_real = current_date, observacion = 'Devuelto en la prueba'
+        WHERE equipo_id = t_e('INV-0002') AND estado = 'Activo';
+        UPDATE equipos SET estado = 'Baja' WHERE codigo_patrimonial = 'INV-0002' $t$) \gset
 
 \echo '== RN-04: fechas del préstamo (la devolución prevista es posterior; la real no es anterior al préstamo) =='
 SELECT public.debe_fallar('RN-04 a',

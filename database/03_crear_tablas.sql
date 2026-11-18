@@ -126,6 +126,27 @@ CREATE TRIGGER trg_prestamo_activo_exige_equipo_prestable
     FOR EACH ROW WHEN (NEW.estado = 'Activo')
     EXECUTE FUNCTION fn_prestamo_activo_exige_equipo_prestable();
 
+-- Regla inversa: un equipo con préstamo Activo no pasa a Mantenimiento ni a Baja (hay que devolverlo antes).
+-- Códigos de error propios: EQ001 (Mantenimiento) y EQ002 (Baja).
+CREATE OR REPLACE FUNCTION fn_equipo_con_prestamo_activo_no_sale_de_servicio() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM prestamos WHERE equipo_id = NEW.id AND estado = 'Activo') THEN
+        IF NEW.estado = 'Mantenimiento' THEN
+            RAISE EXCEPTION 'EQ-01: el equipo tiene un préstamo activo y no puede pasar a mantenimiento' USING ERRCODE = 'EQ001';
+        END IF;
+        RAISE EXCEPTION 'EQ-02: el equipo tiene un préstamo activo y no puede darse de baja' USING ERRCODE = 'EQ002';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_equipo_con_prestamo_activo_no_sale_de_servicio ON equipos;
+CREATE TRIGGER trg_equipo_con_prestamo_activo_no_sale_de_servicio
+    BEFORE UPDATE OF estado ON equipos
+    FOR EACH ROW WHEN (NEW.estado IN ('Mantenimiento', 'Baja') AND OLD.estado IS DISTINCT FROM NEW.estado)
+    EXECUTE FUNCTION fn_equipo_con_prestamo_activo_no_sale_de_servicio();
+
 -- ---------------------------------------------------------------------------------------------
 -- movimientos: historial de cambios (RF-17, S-09). Para la aplicación es de solo inserción (D-04).
 -- ---------------------------------------------------------------------------------------------
