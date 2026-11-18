@@ -92,12 +92,14 @@ No existe `DELETE` de ningún recurso: un usuario se deshabilita y un equipo se 
 
 ## Pruebas
 ```bash
-# Backend: 71 de Domain, 151 de Application (sin base de datos) y 132 con la base real (Infrastructure y API)
-cd backend && dotnet build TechAsset.sln && dotnet test TechAsset.sln -m:1
+# Backend, TODAS las pruebas con la base real (desde WSL): falla si falta una variable, si una prueba falla o si alguna se omite
+bash backend/probar-backend.sh
 
 # Frontend
 cd frontend && npm run build && npm run lint && npm run test
 ```
+
+`probar-backend.sh` compila, ejecuta los cuatro proyectos de prueba con `-m:1` y termina con código **0** solo si todo pasó y no hubo omitidas; **1** si hay pruebas fallidas u omitidas; **2** si faltan las variables; **3** si no compila. Lee las variables de la sesión o, si no están, de `~/.techasset/entorno.env` (un archivo fuera del repositorio que las exporta; créalo con las tres líneas `export …` de abajo). Corre sobre una copia en `~/techasset` cuando el repositorio está en el disco de Windows.
 
 Las pruebas con base real leen tres variables de entorno (nunca se guardan en archivos): `TECHASSET_TEST_DB` (cadena de conexión con el rol `techasset_app`), `TECHASSET_TEST_DB_ADMIN` (cadena con un rol que pueda borrar, solo para limpiar lo que crean las pruebas) y `TECHASSET_TEST_PASSWORD` (la clave de prueba de los usuarios sembrados). Sin ellas esas pruebas se **omiten** y el resultado lo dice. La base se crea con los scripts `database/00` a `05`; las pruebas crean filas con las marcas `tst.` y `TST-` y las borran al terminar. Se ejecutan con `-m:1` porque los proyectos de pruebas comparten la misma base.
 
