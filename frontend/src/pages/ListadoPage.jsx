@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import PieDeLista from '../components/PieDeLista/PieDeLista.jsx'
+import BarraDeBusqueda from '../components/ui/BarraDeBusqueda.jsx'
 import AlertMessage from '../components/ui/AlertMessage.jsx'
 import Button from '../components/ui/Button.jsx'
 import EsqueletoDeLista from '../components/ui/EsqueletoDeLista.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import TableList from '../components/ui/TableList.jsx'
+import VacioDeListado from '../components/ui/VacioDeListado.jsx'
 import { TEXTOS } from '../constants/messages.js'
 import { useAvisos } from '../context/AvisosContext.jsx'
 
@@ -15,12 +17,14 @@ import { useAvisos } from '../context/AvisosContext.jsx'
  * El mensaje de éxito con que se vuelve de un formulario (state.exito del router) se muestra como aviso y se quita del
  * historial, para que recargar la página no lo repita.
  *  - listado: lo que devuelve useListado ({ datos, cargando, error, recargar, pagina, setPagina, tamano, ... }).
- *  - vacio: contenido cuando no hay filas (distinto si hay filtros o no).
+ *  - busqueda: { id, etiqueta, ayuda, filtros } arma la barra de búsqueda y filtros (ver BarraDeBusqueda); `controles` es la alternativa a medida.
+ *  - vacio: contenido cuando no hay filas, o { conFiltros, sinFiltros, accion } para el estado vacío estándar (ver VacioDeListado).
  */
 export default function ListadoPage({
   titulo,
   resumen = null,
   acciones = null,
+  busqueda = null,
   controles = null,
   listado,
   columnas,
@@ -48,7 +52,7 @@ export default function ListadoPage({
         subtitulo={!cargando && !error && resumen ? resumen(datos) : null}
         acciones={acciones}
       />
-      {controles}
+      {busqueda ? <BarraDeBusqueda {...busqueda} listado={listado} /> : controles}
       {alerta && <AlertMessage tipo={alerta.tipo}>{alerta.mensaje}</AlertMessage>}
       {error && (
         <AlertMessage tipo="error">
@@ -63,7 +67,16 @@ export default function ListadoPage({
       ) : (
         !error &&
         (datos.elementos.length === 0 ? (
-          vacio
+          vacio.conFiltros ? (
+            <VacioDeListado
+              listado={listado}
+              mensajeConFiltros={vacio.conFiltros}
+              mensajeSinFiltros={vacio.sinFiltros}
+              accion={vacio.accion}
+            />
+          ) : (
+            vacio
+          )
         ) : (
           <>
             <TableList titulo={titulo} columnas={columnas} filas={datos.elementos} />

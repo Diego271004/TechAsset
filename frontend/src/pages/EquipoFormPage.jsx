@@ -1,14 +1,10 @@
 import { useParams } from 'react-router-dom'
 import { AyudaCodigoPatrimonial } from '../components/ayuda/Ayudas.jsx'
-import FormularioTarjeta from '../components/FormularioTarjeta/FormularioTarjeta.jsx'
-import AlertMessage from '../components/ui/AlertMessage.jsx'
-import Button from '../components/ui/Button.jsx'
-import EsqueletoDeLista from '../components/ui/EsqueletoDeLista.jsx'
+import PaginaDeFormulario from '../components/FormularioTarjeta/PaginaDeFormulario.jsx'
 import InsigniaDeEstado from '../components/ui/InsigniaDeEstado.jsx'
 import SelectInput from '../components/ui/SelectInput.jsx'
 import TextInput from '../components/ui/TextInput.jsx'
 import { CATEGORIAS } from '../constants/categorias.js'
-import { TEXTOS } from '../constants/messages.js'
 import { TEXTOS_EQUIPO } from '../constants/textosEntrada.js'
 import { useEquipoForm } from '../hooks/useEquipoForm.js'
 import estilos from './EquipoFormPage.module.css'
@@ -21,28 +17,12 @@ export default function EquipoFormPage() {
   const form = useEquipoForm(id)
   const { editando, carga } = form
 
-  if (editando && (carga.cargando || carga.error)) {
-    return carga.cargando ? (
-      <EsqueletoDeLista texto={TEXTOS.cargando} />
-    ) : (
-      <AlertMessage tipo="error">
-        {carga.error}{' '}
-        <Button variante="enlace" onClick={carga.recargar}>
-          {TEXTOS.reintentar}
-        </Button>
-      </AlertMessage>
-    )
-  }
-
   return (
-    <FormularioTarjeta
+    <PaginaDeFormulario
+      form={form}
+      carga={editando ? carga : null}
       titulo={editando ? TEXTOS_EQUIPO.tituloEditar : TEXTOS_EQUIPO.tituloRegistrar}
       textoGuardar={editando ? TEXTOS_EQUIPO.guardarCambios : TEXTOS_EQUIPO.registrar}
-      textoSecundario={TEXTOS.volver}
-      enviando={form.enviando}
-      alerta={form.alerta}
-      onSubmit={form.handleSubmit}
-      onCancelar={form.cancelar}
     >
       {editando ? (
         <TextInput
@@ -92,6 +72,6 @@ export default function EquipoFormPage() {
           <p className={estilos.ayudaEstado}>{TEXTOS_EQUIPO.ayudaEstadoInicial}</p>
         </div>
       )}
-    </FormularioTarjeta>
+    </PaginaDeFormulario>
   )
 }

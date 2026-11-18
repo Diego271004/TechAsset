@@ -75,10 +75,9 @@ public sealed class PrestamoService : IPrestamoService
             {
                 return ResultadoOperacion<PrestamoDto>.Conflicto(MensajesValidacion.UsuarioDeshabilitado, CodigosRegla.Rn09);
             }
-            var equipo = await _equipos.ObtenerPorIdAsync(dto.EquipoId!.Value, cancellationToken);
-            if (equipo is null)
+            if (await _equipos.ObtenerPorIdAsync(dto.EquipoId!.Value, cancellationToken) is not { } equipo)
             {
-                return ResultadoOperacion<PrestamoDto>.DatosInvalidos(CamposFormulario.EquipoId, MensajesValidacion.EquipoNoEncontrado);
+                return EquipoNoEncontrado();
             }
 
             var prestamo = Prestamo.Solicitar(
@@ -115,10 +114,9 @@ public sealed class PrestamoService : IPrestamoService
             {
                 return ResultadoOperacion<PrestamoDto>.DatosInvalidos(CamposFormulario.UsuarioId, MensajesValidacion.ColaboradorNoEncontrado);
             }
-            var equipo = await _equipos.ObtenerPorIdAsync(dto.EquipoId!.Value, cancellationToken);
-            if (equipo is null)
+            if (await _equipos.ObtenerPorIdAsync(dto.EquipoId!.Value, cancellationToken) is not { } equipo)
             {
-                return ResultadoOperacion<PrestamoDto>.DatosInvalidos(CamposFormulario.EquipoId, MensajesValidacion.EquipoNoEncontrado);
+                return EquipoNoEncontrado();
             }
 
             var prestamo = Prestamo.RegistrarDirecto(
@@ -139,8 +137,7 @@ public sealed class PrestamoService : IPrestamoService
             {
                 return ResultadoOperacion<PrestamoDto>.SinPermiso();
             }
-            var prestamo = await _prestamos.ObtenerPorIdAsync(id, cancellationToken);
-            var equipo = prestamo is null ? null : await _equipos.ObtenerPorIdAsync(prestamo.EquipoId, cancellationToken);
+            var (prestamo, equipo) = await ObtenerConEquipoAsync(id, cancellationToken);
             if (prestamo is null || equipo is null)
             {
                 return ResultadoOperacion<PrestamoDto>.NoEncontrado();
@@ -213,8 +210,7 @@ public sealed class PrestamoService : IPrestamoService
                     CamposFormulario.FechaDevolucionReal, MensajesValidacion.FechaDevolucionRealFutura);
             }
 
-            var prestamo = await _prestamos.ObtenerPorIdAsync(id, cancellationToken);
-            var equipo = prestamo is null ? null : await _equipos.ObtenerPorIdAsync(prestamo.EquipoId, cancellationToken);
+            var (prestamo, equipo) = await ObtenerConEquipoAsync(id, cancellationToken);
             if (prestamo is null || equipo is null)
             {
                 return ResultadoOperacion<PrestamoDto>.NoEncontrado();
@@ -230,6 +226,15 @@ public sealed class PrestamoService : IPrestamoService
             await _unidad.GuardarAsync(cancellationToken);
             return await ComoDtoAsync(prestamo.Id, cancellationToken);
         });
+
+    private async Task<(Prestamo? Prestamo, Equipo? Equipo)> ObtenerConEquipoAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var prestamo = await _prestamos.ObtenerPorIdAsync(id, cancellationToken);
+        return (prestamo, prestamo is null ? null : await _equipos.ObtenerPorIdAsync(prestamo.EquipoId, cancellationToken));
+    }
+
+    private static ResultadoOperacion<PrestamoDto> EquipoNoEncontrado() =>
+        ResultadoOperacion<PrestamoDto>.DatosInvalidos(CamposFormulario.EquipoId, MensajesValidacion.EquipoNoEncontrado);
 
     /// <summary>Confirma la aprobación; si otra aprobación del mismo equipo ganó la carrera, para quien perdió es la regla RN-01.</summary>
     private async Task<ResultadoOperacion<PrestamoDto>> GuardarAprobacionAsync(Guid prestamoId, Guid equipoId, CancellationToken cancellationToken)

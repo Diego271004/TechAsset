@@ -1,10 +1,7 @@
 import { useCallback, useState } from 'react'
 import Button from '../components/ui/Button.jsx'
-import EstadoVacio from '../components/ui/EstadoVacio.jsx'
 import Insignia from '../components/ui/Insignia.jsx'
 import ModalConfirmacion from '../components/ui/ModalConfirmacion.jsx'
-import SelectInput from '../components/ui/SelectInput.jsx'
-import TextInput from '../components/ui/TextInput.jsx'
 import { MENSAJES, TEXTOS } from '../constants/messages.js'
 import { NOMBRE_DE_ROL, OPCIONES_ROL } from '../constants/navegacion.js'
 import { TEXTOS_USUARIO } from '../constants/textosEntrada.js'
@@ -107,56 +104,6 @@ export default function UsuariosPage() {
     },
   ]
 
-  const controles = (
-    <div className={estilos.barraSuperior}>
-      <div className={estilos.barraBusqueda}>
-        <TextInput
-          id="buscar-usuario"
-          nombre="buscarUsuario"
-          etiqueta={TEXTOS.buscarUsuarios}
-          valor={listado.texto}
-          onChange={(evento) => listado.buscar(evento.target.value)}
-          ayuda={TEXTOS_USUARIO.ayudaBuscar}
-          autoComplete="off"
-        />
-      </div>
-      <div className={estilos.filtro}>
-        <SelectInput
-          id="filtro-rol"
-          nombre="rol"
-          etiqueta={TEXTOS_USUARIO.filtroRol}
-          valor={listado.filtros.rol ?? ''}
-          opciones={OPCIONES_ROL}
-          textoVacio={TEXTOS.todos}
-          onChange={(evento) => listado.filtrar('rol', evento.target.value)}
-        />
-      </div>
-      <div className={estilos.filtro}>
-        <SelectInput
-          id="filtro-estado"
-          nombre="habilitado"
-          etiqueta={TEXTOS_USUARIO.filtroEstado}
-          valor={listado.filtros.habilitado ?? ''}
-          opciones={OPCIONES_ESTADO}
-          textoVacio={TEXTOS.todos}
-          onChange={(evento) => listado.filtrar('habilitado', evento.target.value)}
-        />
-      </div>
-    </div>
-  )
-
-  const vacio = listado.hayFiltros ? (
-    <EstadoVacio mensaje={TEXTOS.sinResultadosConFiltros}>
-      <Button variante="secundario" onClick={listado.limpiar}>
-        {TEXTOS.limpiarFiltros}
-      </Button>
-    </EstadoVacio>
-  ) : (
-    <EstadoVacio mensaje={TEXTOS.sinUsuarios} ilustracion="sinResultados">
-      <Button to="/usuarios/nuevo">{TEXTOS.nuevoUsuario}</Button>
-    </EstadoVacio>
-  )
-
   const { objetivo } = accion
   const deshabilitando = objetivo?.usuario.habilitado
   const nombre = objetivo?.usuario.nombreCompleto ?? ''
@@ -169,10 +116,32 @@ export default function UsuariosPage() {
         TEXTOS_USUARIO.resumen(datos.total, datos.elementos.filter((u) => u.habilitado).length)
       }
       acciones={<Button to="/usuarios/nuevo">{TEXTOS.nuevoUsuario}</Button>}
-      controles={controles}
+      busqueda={{
+        id: 'usuarios',
+        etiqueta: TEXTOS.buscarUsuarios,
+        ayuda: TEXTOS_USUARIO.ayudaBuscar,
+        filtros: [
+          {
+            clave: 'rol',
+            etiqueta: TEXTOS_USUARIO.filtroRol,
+            opciones: OPCIONES_ROL,
+            textoVacio: TEXTOS.todos,
+          },
+          {
+            clave: 'habilitado',
+            etiqueta: TEXTOS_USUARIO.filtroEstado,
+            opciones: OPCIONES_ESTADO,
+            textoVacio: TEXTOS.todos,
+          },
+        ],
+      }}
       listado={listado}
       columnas={columnas}
-      vacio={vacio}
+      vacio={{
+        conFiltros: TEXTOS.sinResultadosConFiltros,
+        sinFiltros: TEXTOS.sinUsuarios,
+        accion: <Button to="/usuarios/nuevo">{TEXTOS.nuevoUsuario}</Button>,
+      }}
       extra={
         <ModalConfirmacion
           abierto={Boolean(objetivo)}

@@ -1,11 +1,9 @@
 import { useState } from 'react'
 import Button from '../components/ui/Button.jsx'
-import EstadoVacio from '../components/ui/EstadoVacio.jsx'
 import EtiquetaCodigo from '../components/ui/EtiquetaCodigo.jsx'
 import InsigniaDeEstado from '../components/ui/InsigniaDeEstado.jsx'
 import ModalConfirmacion from '../components/ui/ModalConfirmacion.jsx'
 import SelectInput from '../components/ui/SelectInput.jsx'
-import TextInput from '../components/ui/TextInput.jsx'
 import { CATEGORIAS } from '../constants/categorias.js'
 import { TRANSICIONES_DE_EQUIPO } from '../constants/estados.js'
 import { TEXTOS } from '../constants/messages.js'
@@ -90,56 +88,6 @@ export default function EquiposPage() {
       : []),
   ]
 
-  const controles = (
-    <div className={estilos.barraSuperior}>
-      <div className={estilos.barraBusqueda}>
-        <TextInput
-          id="buscar-equipo"
-          nombre="buscarEquipo"
-          etiqueta={TEXTOS_EQUIPO.buscar}
-          valor={listado.texto}
-          onChange={(evento) => listado.buscar(evento.target.value)}
-          ayuda={TEXTOS_EQUIPO.ayudaBuscar}
-          autoComplete="off"
-        />
-      </div>
-      <div className={estilos.filtro}>
-        <SelectInput
-          id="filtro-estado-equipo"
-          nombre="estado"
-          etiqueta={TEXTOS_EQUIPO.filtroEstado}
-          valor={listado.filtros.estado ?? ''}
-          opciones={OPCIONES_ESTADO}
-          textoVacio={TEXTOS_EQUIPO.todosLosEstados}
-          onChange={(evento) => listado.filtrar('estado', evento.target.value)}
-        />
-      </div>
-      <div className={estilos.filtro}>
-        <SelectInput
-          id="filtro-categoria"
-          nombre="categoria"
-          etiqueta={TEXTOS_EQUIPO.filtroCategoria}
-          valor={listado.filtros.categoria ?? ''}
-          opciones={OPCIONES_CATEGORIA}
-          textoVacio={TEXTOS_EQUIPO.todasLasCategorias}
-          onChange={(evento) => listado.filtrar('categoria', evento.target.value)}
-        />
-      </div>
-    </div>
-  )
-
-  const vacio = listado.hayFiltros ? (
-    <EstadoVacio mensaje={TEXTOS_EQUIPO.sinCoincidencias}>
-      <Button variante="secundario" onClick={listado.limpiar}>
-        {TEXTOS.limpiarFiltros}
-      </Button>
-    </EstadoVacio>
-  ) : (
-    <EstadoVacio mensaje={gestiona ? TEXTOS_EQUIPO.sinEquipos : TEXTOS.noHayDatos}>
-      {gestiona && <Button to="/equipos/nuevo">{TEXTOS_EQUIPO.nuevo}</Button>}
-    </EstadoVacio>
-  )
-
   const equipo = objetivo?.equipo
   const sinCambios = transiciones.length === 0
   const aBaja = nuevoEstado === 'Baja'
@@ -149,10 +97,32 @@ export default function EquiposPage() {
       titulo={TEXTOS_EQUIPO.titulo}
       resumen={(datos) => TEXTOS_EQUIPO.resumen(datos.total)}
       acciones={gestiona ? <Button to="/equipos/nuevo">{TEXTOS_EQUIPO.nuevo}</Button> : null}
-      controles={controles}
+      busqueda={{
+        id: 'equipos',
+        etiqueta: TEXTOS_EQUIPO.buscar,
+        ayuda: TEXTOS_EQUIPO.ayudaBuscar,
+        filtros: [
+          {
+            clave: 'estado',
+            etiqueta: TEXTOS_EQUIPO.filtroEstado,
+            opciones: OPCIONES_ESTADO,
+            textoVacio: TEXTOS_EQUIPO.todosLosEstados,
+          },
+          {
+            clave: 'categoria',
+            etiqueta: TEXTOS_EQUIPO.filtroCategoria,
+            opciones: OPCIONES_CATEGORIA,
+            textoVacio: TEXTOS_EQUIPO.todasLasCategorias,
+          },
+        ],
+      }}
       listado={listado}
       columnas={columnas}
-      vacio={vacio}
+      vacio={{
+        conFiltros: TEXTOS_EQUIPO.sinCoincidencias,
+        sinFiltros: gestiona ? TEXTOS_EQUIPO.sinEquipos : TEXTOS.noHayDatos,
+        accion: gestiona ? <Button to="/equipos/nuevo">{TEXTOS_EQUIPO.nuevo}</Button> : null,
+      }}
       extra={
         <ModalConfirmacion
           abierto={Boolean(objetivo)}

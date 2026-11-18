@@ -135,7 +135,7 @@ export const TEXTOS_PRESTAMO = Object.freeze({
   sinEquipos: 'No hay equipos con ese texto.',
   etiquetaFechaPrestamo: 'Fecha del préstamo',
   etiquetaFechaDevolucion: 'Fecha de devolución',
-  ayudaFecha: 'Formato dd/mm/aaaa. Ejemplo: 25/11/2026',
+  ayudaFecha: 'Formato dd/mm/aaaa. Ejemplo: 25/11/2026.',
   ayudaFechaDevolucion: 'Debe ser posterior a la fecha del préstamo.',
   pestanaPendientes: 'Pendientes',
   pestanaActivos: 'Activos',
@@ -154,7 +154,7 @@ export const TEXTOS_PRESTAMO = Object.freeze({
   tituloAprobar: (equipo, persona) => `¿Aprobar el préstamo de ${equipo} a ${persona}?`,
   resumenAprobar: [
     'El equipo quedará Prestado y nadie más podrá pedirlo.',
-    'Esto no se puede aprobar dos veces: si otra persona lo aprobó antes, te avisaremos.',
+    'Si ese equipo ya se prestó a otra persona, te avisaremos y no se cambia nada.',
   ],
   confirmarAprobar: 'Aprobar préstamo',
   prestamoAprobado: 'Préstamo aprobado.',

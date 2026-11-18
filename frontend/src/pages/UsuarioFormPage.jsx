@@ -1,9 +1,6 @@
 import { useParams } from 'react-router-dom'
-import FormularioTarjeta from '../components/FormularioTarjeta/FormularioTarjeta.jsx'
-import AlertMessage from '../components/ui/AlertMessage.jsx'
-import Button from '../components/ui/Button.jsx'
+import PaginaDeFormulario from '../components/FormularioTarjeta/PaginaDeFormulario.jsx'
 import CampoContrasena from '../components/ui/CampoContrasena.jsx'
-import EsqueletoDeLista from '../components/ui/EsqueletoDeLista.jsx'
 import InterruptorActivo from '../components/ui/InterruptorActivo.jsx'
 import SelectInput from '../components/ui/SelectInput.jsx'
 import TextInput from '../components/ui/TextInput.jsx'
@@ -18,28 +15,12 @@ export default function UsuarioFormPage() {
   const form = useUsuarioForm(id)
   const { editando, carga } = form
 
-  if (editando && (carga.cargando || carga.error)) {
-    return carga.cargando ? (
-      <EsqueletoDeLista texto={TEXTOS.cargando} />
-    ) : (
-      <AlertMessage tipo="error">
-        {carga.error}{' '}
-        <Button variante="enlace" onClick={carga.recargar}>
-          {TEXTOS.reintentar}
-        </Button>
-      </AlertMessage>
-    )
-  }
-
   return (
-    <FormularioTarjeta
+    <PaginaDeFormulario
+      form={form}
+      carga={editando ? carga : null}
       titulo={editando ? TEXTOS_USUARIO.tituloEditar : TEXTOS.tituloRegistrarUsuario}
       textoGuardar={editando ? TEXTOS_USUARIO.guardarCambios : TEXTOS.registrarUsuario}
-      textoSecundario={TEXTOS.volver}
-      enviando={form.enviando}
-      alerta={form.alerta}
-      onSubmit={form.handleSubmit}
-      onCancelar={form.cancelar}
     >
       <TextInput
         {...form.campoDeTexto('nombres')}
@@ -101,6 +82,6 @@ export default function UsuarioFormPage() {
           />
         </>
       )}
-    </FormularioTarjeta>
+    </PaginaDeFormulario>
   )
 }

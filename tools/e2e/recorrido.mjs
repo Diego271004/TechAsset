@@ -1,38 +1,18 @@
 // R-35: recorrido de cada control de las pantallas de la Fase 0C, uno por uno, con registro de errores de consola.
 // Uso: CLAVE_PRUEBA=x node recorrido.mjs   (el frontend debe estar en :5180). Sin API: sesión simulada.
-import { BASE, abrirNavegador, ok, paso } from "./lib.mjs";
+import { BASE, abrirNavegador, comprobarAccesosDeLaLanding, crearVerificador, nuevaSesionConConsola, paso, terminar } from "./lib.mjs";
 import { SESION_ADMIN } from "./pantallas.mjs";
 
 const navegador = await abrirNavegador();
-const fallos = [];
-const verificar = (condicion, texto) => {
-  if (condicion) ok(texto);
-  else {
-    fallos.push(texto);
-    console.log(`   FALLO  ${texto}`);
-  }
-};
-
-async function nuevaSesion(sesion = null) {
-  const contexto = await navegador.newContext({ locale: "es-PE", viewport: { width: 1280, height: 900 } });
-  await contexto.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
-  if (sesion) await contexto.addInitScript((t) => sessionStorage.setItem("techasset.sesion", t), sesion);
-  const pagina = await contexto.newPage();
-  const errores = [];
-  pagina.on("pageerror", (e) => errores.push(e.message));
-  pagina.on("console", (m) => m.type() === "error" && errores.push(m.text()));
-  return { contexto, pagina, errores };
-}
+const { verificar, fallos } = crearVerificador();
+// Aquí se registran todos los errores de consola: más abajo se descartan solo los de red esperados.
+const nuevaSesion = (sesion = null) =>
+  nuevaSesionConConsola(navegador, { sesion, permisos: ["clipboard-read", "clipboard-write"], ignorar: /(?!)/ });
 
 try {
   paso("Landing");
   let { contexto, pagina, errores } = await nuevaSesion();
-  for (const [indice, lugar] of [[0, "encabezado"], [1, "portada"], [2, "cierre"]]) {
-    await pagina.goto(BASE);
-    await pagina.getByRole("link", { name: "Iniciar sesión" }).nth(indice).click();
-    await pagina.waitForURL("**/login");
-    verificar(true, `«Iniciar sesión» del ${lugar} -> /login`);
-  }
+  await comprobarAccesosDeLaLanding(pagina, verificar);
   await pagina.goto(BASE);
   await pagina.keyboard.press("Tab");
   await pagina.keyboard.press("Enter");
@@ -109,8 +89,4 @@ try {
 } finally {
   await navegador.close();
 }
-if (fallos.length) {
-  console.error(`\n${fallos.length} control(es) fallaron`);
-  process.exit(1);
-}
-console.log("\nRecorrido: todos los controles responden como se espera.");
+terminar(fallos, "Recorrido: todos los controles responden como se espera.");

@@ -2,7 +2,7 @@
 
 Sistema web de inventario y préstamo de equipos tecnológicos de Innovatech Solutions S.A.C. (caso práctico integrador del curso Construcción de Software). Backend en ASP.NET Core (.NET 8) con Clean Architecture, PostgreSQL y frontend en React + Vite.
 
-> **Estado: Fase 3 (dominio y backend) construida.** Están listos el análisis, la landing, el sistema visual, la base de datos del caso y el backend completo: entidades con comportamiento, reglas RN-01 a RN-10 en tres capas (base, Domain y Application), API con autorización por rol y reportes. El login funciona de punta a punta con la API y la base reales. Los formularios de usuarios, equipos y préstamos, los listados y el dashboard del frontend llegan en las Fases 4 a 6 (el formulario de usuario actual todavía envía los campos del esquema anterior). Este README se completa en la Fase 8.
+> **Estado: Fase 4 (entrada de datos) construida.** Además del análisis, la landing, el sistema visual, la base de datos y el backend, ya funcionan por la interfaz y contra la API real: registrar y editar usuarios (solo el Administrador, con generador de contraseña y confirmación al deshabilitar), registrar y editar equipos (código con formato y ayuda ilustrada, cambio de estado con transiciones válidas), solicitar préstamos (Colaborador), registrarlos directo, aprobarlos o rechazarlos (Responsable de Tecnología) y registrar devoluciones con observaciones obligatorias. Los reportes, los indicadores del dashboard y el historial llegan en la Fase 6. Este README se completa en la Fase 8.
 
 ```
 backend/    TechAsset.Domain · .Application · .Infrastructure · .API y sus proyectos de pruebas
@@ -107,4 +107,12 @@ Prueba de extremo a extremo del login real (API y base reales, frontend en el pu
 
 ```bash
 cd tools/e2e && CLAVE_PRUEBA=<clave de prueba> node login-real.mjs
+```
+
+Pruebas de extremo a extremo de la entrada de datos (escenarios 1 a 4 del caso con la API y la base reales; el rate limit del login es de 5 por minuto, los guiones esperan solos):
+
+```bash
+cd tools/e2e
+CLAVE_PRUEBA=<clave de prueba> node entrada-datos.mjs   # registrar usuario, equipo, préstamo y devolución, con capturas
+CLAVE_PRUEBA=<clave de prueba> node axe-entrada.mjs     # axe (WCAG 2.2 AA) en 19 pantallas, claro y oscuro, 1280, 375 y 320 px
 ```

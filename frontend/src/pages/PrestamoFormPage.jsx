@@ -1,9 +1,8 @@
-import FormularioTarjeta from '../components/FormularioTarjeta/FormularioTarjeta.jsx'
+import PaginaDeFormulario from '../components/FormularioTarjeta/PaginaDeFormulario.jsx'
 import AlertMessage from '../components/ui/AlertMessage.jsx'
 import DateInput from '../components/ui/DateInput.jsx'
 import SelectorDeColaborador from '../components/ui/SelectorDeColaborador.jsx'
 import SelectorDeEquipo from '../components/ui/SelectorDeEquipo.jsx'
-import { TEXTOS } from '../constants/messages.js'
 import { ROLES } from '../constants/navegacion.js'
 import { TEXTOS_PRESTAMO } from '../constants/textosEntrada.js'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -19,16 +18,12 @@ export default function PrestamoFormPage() {
   const form = usePrestamoForm({ directo })
 
   return (
-    <FormularioTarjeta
+    <PaginaDeFormulario
+      form={form}
       titulo={directo ? TEXTOS_PRESTAMO.tituloRegistrarDirecto : TEXTOS_PRESTAMO.tituloSolicitar}
       textoGuardar={
         directo ? TEXTOS_PRESTAMO.textoRegistrarDirecto : TEXTOS_PRESTAMO.textoSolicitar
       }
-      textoSecundario={TEXTOS.volver}
-      enviando={form.enviando}
-      alerta={form.alerta}
-      onSubmit={form.handleSubmit}
-      onCancelar={form.cancelar}
     >
       {directo && (
         <>
@@ -47,6 +42,6 @@ export default function PrestamoFormPage() {
         etiqueta={TEXTOS_PRESTAMO.etiquetaFechaDevolucion}
         ayuda={`${TEXTOS_PRESTAMO.ayudaFecha} ${TEXTOS_PRESTAMO.ayudaFechaDevolucion}`}
       />
-    </FormularioTarjeta>
+    </PaginaDeFormulario>
   )
 }
