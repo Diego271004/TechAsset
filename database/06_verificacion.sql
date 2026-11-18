@@ -70,6 +70,9 @@ BEGIN
     SELECT count(*) INTO v_n FROM pg_trigger WHERE tgname = 'trg_prestamo_activo_exige_equipo_prestable' AND NOT tgisinternal;
     IF v_n <> 1 THEN RAISE EXCEPTION 'Falta el trigger de RN-02 y RN-03'; END IF;
 
+    SELECT count(*) INTO v_n FROM pg_trigger WHERE tgname = 'trg_equipo_con_prestamo_activo_no_sale_de_servicio' AND NOT tgisinternal;
+    IF v_n <> 1 THEN RAISE EXCEPTION 'Falta el trigger de equipo con préstamo activo'; END IF;
+
     SELECT count(*) INTO v_n FROM pg_constraint WHERE contype = 'f' AND connamespace = 'public'::regnamespace
         AND confdeltype <> 'r';
     IF v_n <> 0 THEN RAISE EXCEPTION 'Hay claves foráneas que no son ON DELETE RESTRICT (RN-06)'; END IF;

@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.Extensions.Options;
 using TechAsset.Application.Common;
 using TechAsset.Application.DTOs;
+using TechAsset.Domain.Common;
 
 namespace TechAsset.Application.Validators;
 

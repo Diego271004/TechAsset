@@ -2,7 +2,7 @@
 
 Sistema web de inventario y préstamo de equipos tecnológicos de Innovatech Solutions S.A.C. (caso práctico integrador del curso Construcción de Software). Backend en ASP.NET Core (.NET 8) con Clean Architecture, PostgreSQL y frontend en React + Vite.
 
-> **Estado: Fase 2 (base de datos) construida; el backend todavía usa el esquema anterior y se adapta en la Fase 3.** Están listos el análisis, la landing, el sistema visual y los scripts de la base del caso (usuarios, equipos, préstamos y movimientos, con las reglas de negocio protegidas en la base). Dominio, API, formularios, reportes y dashboard llegan en las fases siguientes. Este README se completa en la Fase 8.
+> **Estado: Fase 3 (dominio y backend) construida.** Están listos el análisis, la landing, el sistema visual, la base de datos del caso y el backend completo: entidades con comportamiento, reglas RN-01 a RN-10 en tres capas (base, Domain y Application), API con autorización por rol y reportes. El login funciona de punta a punta con la API y la base reales. Los formularios de usuarios, equipos y préstamos, los listados y el dashboard del frontend llegan en las Fases 4 a 6 (el formulario de usuario actual todavía envía los campos del esquema anterior). Este README se completa en la Fase 8.
 
 ```
 backend/    TechAsset.Domain · .Application · .Infrastructure · .API y sus proyectos de pruebas
@@ -76,17 +76,33 @@ npm ci
 npm run dev
 ```
 
-## Datos de prueba
-`database/05_datos_prueba.sql` crea tres usuarios, uno por rol. La contraseña de los tres es la que se pasa en `password_prueba` al ejecutar el script (no se guarda en el repositorio). El dominio de los correos (`innovatech.com.pe`) es de ejemplo y se configura en `Autenticacion:DominioInstitucional`.
+## API
+Todos los listados aceptan `pagina` y `tamano` (máximo 100) y filtran en el servidor. Los errores son `ProblemDetails` sin datos internos: `400` con los errores por campo, `401` genérico (igual para clave errónea, correo inexistente y usuario deshabilitado), `403`, `404`, `409` con `{ mensaje, codigo, campo }` (por ejemplo `RN-01`) y `429` en el login (5 intentos por minuto y por IP).
 
-| Persona | Correo | Rol |
+| Recurso | Endpoints | Quién |
 |---|---|---|
-| Carla Rojas | carla.rojas@innovatech.com.pe | Administrador |
-| Mario Huamán | mario.huaman@innovatech.com.pe | Responsable de Tecnología |
-| Ana Torres | ana.torres@innovatech.com.pe | Colaborador |
+| Sesión | `POST /api/auth/login`, `GET /api/auth/me` | todos |
+| Usuarios (RF-01 a RF-04) | `GET`, `GET /{id}`, `POST`, `PUT /{id}`, `PATCH /{id}/estado` en `/api/usuarios` | Administrador |
+| Equipos (RF-05 a RF-08) | `GET` y `GET /{id}` en `/api/equipos`: todos; `POST`, `PUT /{id}`, `PATCH /{id}/estado`: Administrador y Responsable | ver columna |
+| Préstamos (RF-09 a RF-12) | `POST /api/prestamos`: Colaborador; `POST /{id}/aprobar`, `/rechazar`, `/devolucion`: Responsable (el Administrador no aprueba); `GET` y `GET /{id}`: todos (el Colaborador, solo los suyos); `GET /activos`: Administrador y Responsable | ver columna |
+| Reportes (RF-13 a RF-16) | `GET /api/reportes/dashboard`, `/equipos-por-estado`, `/equipos-mas-utilizados`, `/prestamos-por-area` | Administrador y Responsable |
+| Movimientos (RF-17) | `GET /api/movimientos` | Administrador |
+
+No existe `DELETE` de ningún recurso: un usuario se deshabilita y un equipo se da de baja (RN-06). Swagger está disponible solo en Development. La colección de Postman con los siete escenarios y las reglas está en `backend/postman/` (importe la colección y el entorno «TechAsset local» y defina la variable secreta `clave`; ejecute la carpeta «0. Preparación» una sola vez por minuto, por el límite de intentos del login).
 
 ## Pruebas
 ```bash
-cd backend  && dotnet build TechAsset.sln && dotnet test TechAsset.sln
+# Backend: 71 de Domain, 151 de Application (sin base de datos) y 132 con la base real (Infrastructure y API)
+cd backend && dotnet build TechAsset.sln && dotnet test TechAsset.sln -m:1
+
+# Frontend
 cd frontend && npm run build && npm run lint && npm run test
+```
+
+Las pruebas con base real leen tres variables de entorno (nunca se guardan en archivos): `TECHASSET_TEST_DB` (cadena de conexión con el rol `techasset_app`), `TECHASSET_TEST_DB_ADMIN` (cadena con un rol que pueda borrar, solo para limpiar lo que crean las pruebas) y `TECHASSET_TEST_PASSWORD` (la clave de prueba de los usuarios sembrados). Sin ellas esas pruebas se **omiten** y el resultado lo dice. La base se crea con los scripts `database/00` a `05`; las pruebas crean filas con las marcas `tst.` y `TST-` y las borran al terminar. Se ejecutan con `-m:1` porque los proyectos de pruebas comparten la misma base.
+
+Prueba de extremo a extremo del login real (API y base reales, frontend en el puerto 5180):
+
+```bash
+cd tools/e2e && CLAVE_PRUEBA=<clave de prueba> node login-real.mjs
 ```

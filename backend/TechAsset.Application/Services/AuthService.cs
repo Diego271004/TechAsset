@@ -14,7 +14,7 @@ public sealed class AuthService : IAuthService
 {
     /// <summary>
     /// Hash BCrypt (costo 11, igual que los reales) de un valor aleatorio descartado. Se verifica contra él
-    /// cuando el usuario no existe o está inactivo, para que el tiempo de respuesta no revele si el correo existe.
+    /// cuando el usuario no existe o está deshabilitado, para que el tiempo de respuesta no revele si el correo existe.
     /// </summary>
     public const string HashFicticio = "$2a$11$njTgnrqVc.gIRSY5WYQvF.RPguRdUFv1FiLg.B1rfzE3u2Fe.C48m";
 
@@ -50,7 +50,8 @@ public sealed class AuthService : IAuthService
         var contrasena = solicitud.Contrasena!;
         var usuario = await _usuarios.ObtenerPorCorreoAsync(solicitud.Correo!, cancellationToken);
 
-        if (usuario is null || !usuario.Activo)
+        // Mismo resultado (401 genérico) y mismo trabajo para correo inexistente, usuario deshabilitado o clave errónea.
+        if (usuario is null || !usuario.Habilitado)
         {
             _passwordHasher.Verificar(contrasena, HashFicticio);
             return ResultadoAutenticacion.CredencialesInvalidas();

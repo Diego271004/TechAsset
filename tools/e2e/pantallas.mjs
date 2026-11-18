@@ -3,7 +3,7 @@
 // Es una comprobación visual y de accesibilidad de la interfaz; no prueba el login contra la API.
 export const SESION_ADMIN = JSON.stringify({
   token: "sesion-simulada-para-captura",
-  usuarioId: 1,
+  usuarioId: "11111111-1111-4111-8111-111111111111",
   nombreCompleto: "Carla Rojas",
   rol: "Administrador",
   expiraEn: new Date(Date.now() + 3600_000).toISOString(),
@@ -11,7 +11,7 @@ export const SESION_ADMIN = JSON.stringify({
 
 export const SESION_COLABORADOR = JSON.stringify({
   token: "sesion-simulada-para-captura",
-  usuarioId: 4,
+  usuarioId: "44444444-4444-4444-8444-444444444444",
   nombreCompleto: "Luis Quispe",
   rol: "Colaborador",
   expiraEn: new Date(Date.now() + 3600_000).toISOString(),

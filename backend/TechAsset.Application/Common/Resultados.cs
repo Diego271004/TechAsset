@@ -1,5 +1,6 @@
 using FluentValidation.Results;
 using TechAsset.Application.DTOs;
+using TechAsset.Domain.Exceptions;
 
 namespace TechAsset.Application.Common;
 
@@ -37,7 +38,7 @@ public sealed class ResultadoAutenticacion
         new(EstadoAutenticacion.Exitoso, respuesta, null, SinErrores);
 
     public static ResultadoAutenticacion CredencialesInvalidas() =>
-        new(EstadoAutenticacion.CredencialesInvalidas, null, MensajesValidacion.CredencialesInvalidas, SinErrores);
+        new(EstadoAutenticacion.CredencialesInvalidas, null, Domain.Common.MensajesValidacion.CredencialesInvalidas, SinErrores);
 
     public static ResultadoAutenticacion DatosInvalidos(IReadOnlyDictionary<string, string[]> errores) =>
         new(EstadoAutenticacion.DatosInvalidos, null, null, errores);
@@ -49,7 +50,7 @@ public enum EstadoOperacion
     DatosInvalidos, // 400: errores por campo
     NoEncontrado, // 404
     SinPermiso, // 403
-    Conflicto // 409: regla de negocio (RN-01, RN-06); lleva el mensaje para el usuario
+    Conflicto // 409: regla de negocio (RN-01, RN-06...); lleva el mensaje para el usuario y el código de la regla
 }
 
 /// <summary>Resultado de un caso de uso. La API solo lo traduce a HTTP; las decisiones de negocio ya están tomadas aquí.</summary>
@@ -62,13 +63,22 @@ public sealed class ResultadoOperacion<T>
     public IReadOnlyDictionary<string, string[]> Errores { get; }
     public string? Mensaje { get; }
 
+    /// <summary>Código de la regla que impidió la operación (por ejemplo RN-01). Solo en conflictos.</summary>
+    public string? Codigo { get; }
+
+    /// <summary>Campo del formulario al que se asocia el conflicto (por ejemplo «correo»), si lo hay.</summary>
+    public string? Campo { get; }
+
     private ResultadoOperacion(
-        EstadoOperacion estado, T? valor, IReadOnlyDictionary<string, string[]> errores, string? mensaje)
+        EstadoOperacion estado, T? valor, IReadOnlyDictionary<string, string[]> errores, string? mensaje,
+        string? codigo = null, string? campo = null)
     {
         Estado = estado;
         Valor = valor;
         Errores = errores;
         Mensaje = mensaje;
+        Codigo = codigo;
+        Campo = campo;
     }
 
     public static ResultadoOperacion<T> Exitoso(T valor) => new(EstadoOperacion.Exitoso, valor, SinErrores, null);
@@ -86,6 +96,28 @@ public sealed class ResultadoOperacion<T>
 
     public static ResultadoOperacion<T> SinPermiso() => new(EstadoOperacion.SinPermiso, default, SinErrores, null);
 
-    public static ResultadoOperacion<T> Conflicto(string mensaje) =>
-        new(EstadoOperacion.Conflicto, default, SinErrores, mensaje);
+    public static ResultadoOperacion<T> Conflicto(string mensaje, string? codigo = null, string? campo = null) =>
+        new(EstadoOperacion.Conflicto, default, SinErrores, mensaje, codigo, campo);
+
+    public static ResultadoOperacion<T> Conflicto(ReglaDeNegocioException regla, string? campo = null) =>
+        Conflicto(regla.Message, regla.Codigo, campo);
+}
+
+public static class ReglasEnServicios
+{
+    /// <summary>
+    /// Ejecuta un caso de uso y traduce a conflicto (409) cualquier regla de negocio violada, ya sea por una entidad
+    /// del Domain, por una IReglaPrestamo o por la propia base de datos (que Infrastructure convierte en la misma excepción).
+    /// </summary>
+    public static async Task<ResultadoOperacion<T>> ComoConflictoAsync<T>(Func<Task<ResultadoOperacion<T>>> operacion)
+    {
+        try
+        {
+            return await operacion();
+        }
+        catch (ReglaDeNegocioException regla)
+        {
+            return ResultadoOperacion<T>.Conflicto(regla);
+        }
+    }
 }

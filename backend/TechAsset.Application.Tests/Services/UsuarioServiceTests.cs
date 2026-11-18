@@ -1,36 +1,35 @@
-using Microsoft.Extensions.Options;
 using TechAsset.Application.Common;
 using TechAsset.Application.DTOs;
-using TechAsset.Application.Services;
 using TechAsset.Application.Tests.Fakes;
-using TechAsset.Application.Validators;
 using TechAsset.Domain.Enums;
+using TechAsset.Domain.Exceptions;
 
 namespace TechAsset.Application.Tests.Services;
 
 public class UsuarioServiceTests
 {
-    private readonly FakeUsuarioRepository _usuarios = new();
-    private readonly UsuarioService _servicio;
-
-    public UsuarioServiceTests()
-    {
-        _servicio = new UsuarioService(
-            new CrearUsuarioValidator(Options.Create(new OpcionesAutenticacion())), _usuarios, new FakePasswordHasher());
-    }
+    private readonly Mundo _mundo = new();
 
     private static CrearUsuarioDto Valido() =>
-        new("Luis Quispe", "luis.quispe@innovatech.com.pe", "Colaborador", true, "Clave#123");
+        new("Luis", "Quispe", "luis.quispe@innovatech.com.pe", "Ventas", "Colaborador", true, "Clave#123");
 
-    private Task<ResultadoOperacion<UsuarioDto>> Crear(CrearUsuarioDto dto) => _servicio.CrearAsync(dto, CancellationToken.None);
+    private Task<ResultadoOperacion<UsuarioDto>> Crear(CrearUsuarioDto dto, Actor? actor = null) =>
+        _mundo.CrearUsuarioService().CrearAsync(dto, actor ?? _mundo.ActorAdministrador, CancellationToken.None);
+
+    private Task<ResultadoOperacion<UsuarioDto>> CambiarEstado(Guid id, bool? habilitado, Actor? actor = null) =>
+        _mundo.CrearUsuarioService().CambiarEstadoAsync(id, new CambiarEstadoUsuarioDto(habilitado), actor ?? _mundo.ActorAdministrador, CancellationToken.None);
+
+    private int Usuarios => _mundo.Usuarios.Usuarios.Count;
 
     [Fact]
     public async Task Todos_los_campos_vacios_devuelven_un_error_por_campo()
     {
-        var resultado = await Crear(new CrearUsuarioDto("", "", "", null, ""));
+        var resultado = await Crear(new CrearUsuarioDto("", "", "", "", "", null, ""));
 
         Assert.Equal(EstadoOperacion.DatosInvalidos, resultado.Estado);
-        Assert.Equal(MensajesValidacion.NombreCompletoVacio, resultado.Errores[CamposFormulario.NombreCompleto][0]);
+        Assert.Equal(MensajesValidacion.NombresVacios, resultado.Errores[CamposFormulario.Nombres][0]);
+        Assert.Equal(MensajesValidacion.ApellidosVacios, resultado.Errores[CamposFormulario.Apellidos][0]);
+        Assert.Equal(MensajesValidacion.AreaVacia, resultado.Errores[CamposFormulario.Area][0]);
         Assert.Equal(MensajesValidacion.CorreoUsuarioVacio, resultado.Errores[CamposFormulario.Correo][0]);
         Assert.Equal(MensajesValidacion.RolVacio, resultado.Errores[CamposFormulario.Rol][0]);
         Assert.Equal(MensajesValidacion.ContrasenaInicialVacia, resultado.Errores[CamposFormulario.Contrasena][0]);
@@ -55,11 +54,11 @@ public class UsuarioServiceTests
     }
 
     [Fact]
-    public async Task Nombre_de_mas_de_120_caracteres_se_rechaza()
+    public async Task Nombres_de_mas_de_100_caracteres_se_rechazan()
     {
-        var resultado = await Crear(Valido() with { NombreCompleto = new string('a', 121) });
+        var resultado = await Crear(Valido() with { Nombres = new string('a', 101) });
 
-        Assert.Equal(MensajesValidacion.NombreCompletoDemasiadoLargo, resultado.Errores[CamposFormulario.NombreCompleto][0]);
+        Assert.Equal(MensajesValidacion.NombresDemasiadoLargos, resultado.Errores[CamposFormulario.Nombres][0]);
     }
 
     [Fact]
@@ -78,11 +77,13 @@ public class UsuarioServiceTests
     [InlineData("!!!!!!!!")] // ni letras ni números
     public async Task U2_la_contrasena_inicial_exige_8_caracteres_con_al_menos_una_letra_y_un_numero(string contrasena)
     {
+        var antes = Usuarios;
+
         var resultado = await Crear(Valido() with { Contrasena = contrasena });
 
         Assert.Equal(EstadoOperacion.DatosInvalidos, resultado.Estado);
         Assert.Equal(MensajesValidacion.ContrasenaInicialRequisitos, resultado.Errores[CamposFormulario.Contrasena][0]);
-        Assert.Empty(_usuarios.Usuarios);
+        Assert.Equal(antes, Usuarios);
     }
 
     [Theory]
@@ -107,57 +108,160 @@ public class UsuarioServiceTests
     }
 
     [Fact]
-    public async Task Correo_ya_registrado_se_rechaza_aunque_cambien_mayusculas_y_espacios()
+    public async Task RN08_correo_ya_registrado_se_rechaza_con_409_aunque_cambien_mayusculas_y_espacios()
     {
-        _usuarios.Agregar("luis.quispe@innovatech.com.pe");
+        _mundo.Usuarios.Sembrar("luis.quispe@innovatech.com.pe");
+        var antes = Usuarios;
 
         var resultado = await Crear(Valido() with { Correo = "  Luis.Quispe@innovatech.com.pe " });
 
-        Assert.Equal(MensajesValidacion.CorreoYaRegistrado, resultado.Errores[CamposFormulario.Correo][0]);
-        Assert.Single(_usuarios.Usuarios);
+        Assert.Equal(EstadoOperacion.Conflicto, resultado.Estado);
+        Assert.Equal(MensajesValidacion.CorreoYaRegistrado, resultado.Mensaje);
+        Assert.Equal(CodigosRegla.Rn08, resultado.Codigo);
+        Assert.Equal(CamposFormulario.Correo, resultado.Campo);
+        Assert.Equal(antes, Usuarios);
     }
 
     [Fact]
-    public async Task Usuario_valido_se_guarda_con_correo_normalizado_y_hash()
+    public async Task RN08_si_la_base_detecta_el_duplicado_primero_tambien_es_409()
     {
-        var resultado = await Crear(Valido() with { NombreCompleto = "  Luis Quispe ", Correo = " Luis.Quispe@innovatech.com.pe " });
+        _mundo.Unidad.FalloAlGuardar = new ReglaDeNegocioException(CodigosRegla.Rn08, MensajesValidacion.CorreoYaRegistrado);
+
+        var resultado = await Crear(Valido());
+
+        Assert.Equal(EstadoOperacion.Conflicto, resultado.Estado);
+        Assert.Equal(CodigosRegla.Rn08, resultado.Codigo);
+    }
+
+    [Fact]
+    public async Task Usuario_valido_se_guarda_con_correo_normalizado_hash_y_movimiento()
+    {
+        var resultado = await Crear(Valido() with { Nombres = "  Luis ", Correo = " Luis.Quispe@innovatech.com.pe " });
 
         Assert.Equal(EstadoOperacion.Exitoso, resultado.Estado);
-        var guardado = Assert.Single(_usuarios.Usuarios);
-        Assert.Equal("Luis Quispe", guardado.NombreCompleto);
-        Assert.Equal("luis.quispe@innovatech.com.pe", guardado.Correo);
+        var guardado = _mundo.Usuarios.Usuarios.Single(usuario => usuario.Correo == "luis.quispe@innovatech.com.pe");
+        Assert.Equal("Luis", guardado.Nombres);
         Assert.Equal(RolUsuario.Colaborador, guardado.Rol);
         Assert.Equal("fake-hash:Clave#123", guardado.ContrasenaHash);
-        Assert.NotEqual("Clave#123", guardado.ContrasenaHash);
         Assert.Equal("Colaborador", resultado.Valor!.Rol);
+        var movimiento = Assert.Single(_mundo.Movimientos.Movimientos);
+        Assert.Equal((EntidadMovimiento.Usuario, "Crear", _mundo.Administrador.Id), (movimiento.Entidad, movimiento.Accion, movimiento.ActorId));
+        Assert.Equal(1, _mundo.Unidad.Guardados);
     }
 
     [Fact]
-    public async Task Sin_indicar_Activo_el_usuario_queda_activo()
+    public async Task Sin_indicar_Habilitado_el_usuario_queda_habilitado()
     {
-        await Crear(Valido() with { Activo = null });
+        await Crear(Valido() with { Habilitado = null });
 
-        Assert.True(_usuarios.Usuarios.Single().Activo);
+        Assert.True(_mundo.Usuarios.Usuarios.Single(u => u.Correo == "luis.quispe@innovatech.com.pe").Habilitado);
+    }
+
+    [Theory]
+    [InlineData(RolUsuario.ResponsableTecnologia)]
+    [InlineData(RolUsuario.Colaborador)]
+    public async Task RN09_solo_el_Administrador_crea_usuarios(RolUsuario rol)
+    {
+        var resultado = await Crear(Valido(), new Actor(Guid.NewGuid(), rol));
+
+        Assert.Equal(EstadoOperacion.SinPermiso, resultado.Estado);
+        Assert.Empty(_mundo.Movimientos.Movimientos);
     }
 
     [Fact]
-    public async Task Usuario_inactivo_se_guarda_inactivo()
+    public async Task RN09_el_Administrador_deshabilita_a_otro_usuario_y_queda_un_movimiento()
     {
-        await Crear(Valido() with { Activo = false });
+        var resultado = await CambiarEstado(_mundo.Colaborador.Id, false);
 
-        Assert.False(_usuarios.Usuarios.Single().Activo);
+        Assert.Equal(EstadoOperacion.Exitoso, resultado.Estado);
+        Assert.False(_mundo.Colaborador.Habilitado);
+        var movimiento = Assert.Single(_mundo.Movimientos.Movimientos);
+        Assert.Equal(("Deshabilitar", "Habilitado", "Deshabilitado"), (movimiento.Accion, movimiento.EstadoAnterior, movimiento.EstadoNuevo));
+    }
+
+    [Theory]
+    [InlineData(RolUsuario.ResponsableTecnologia)]
+    [InlineData(RolUsuario.Colaborador)]
+    public async Task RN09_el_Responsable_y_el_Colaborador_no_deshabilitan_usuarios(RolUsuario rol)
+    {
+        var resultado = await CambiarEstado(_mundo.Colaborador.Id, false, Mundo.ComoActor(rol == RolUsuario.Colaborador ? _mundo.Colaborador : _mundo.Responsable));
+
+        Assert.Equal(EstadoOperacion.SinPermiso, resultado.Estado);
+        Assert.True(_mundo.Colaborador.Habilitado);
     }
 
     [Fact]
-    public async Task Listar_filtra_por_rol()
+    public async Task Un_Administrador_no_se_deshabilita_a_si_mismo()
     {
-        _usuarios.Agregar("a@innovatech.com.pe", RolUsuario.ResponsableTecnologia);
-        _usuarios.Agregar("b@innovatech.com.pe", RolUsuario.Colaborador);
+        _mundo.Usuarios.Sembrar("jorge.paredes@innovatech.com.pe", RolUsuario.Administrador);
 
-        var responsables = await _servicio.ListarAsync(RolUsuario.ResponsableTecnologia, CancellationToken.None);
-        var todos = await _servicio.ListarAsync(null, CancellationToken.None);
+        var resultado = await CambiarEstado(_mundo.Administrador.Id, false);
 
-        Assert.Single(responsables);
-        Assert.Equal(2, todos.Count);
+        Assert.Equal(EstadoOperacion.Conflicto, resultado.Estado);
+        Assert.Equal(MensajesValidacion.NoPuedeDeshabilitarseASiMismo, resultado.Mensaje);
+        Assert.True(_mundo.Administrador.Habilitado);
+    }
+
+    [Fact]
+    public async Task Con_dos_Administradores_activos_uno_puede_deshabilitar_al_otro()
+    {
+        var segundo = _mundo.Usuarios.Sembrar("jorge.paredes@innovatech.com.pe", RolUsuario.Administrador);
+
+        var resultado = await CambiarEstado(segundo.Id, false);
+
+        Assert.Equal(EstadoOperacion.Exitoso, resultado.Estado);
+        Assert.False(segundo.Habilitado);
+    }
+
+    [Fact]
+    public async Task El_ultimo_Administrador_activo_no_cambia_de_rol()
+    {
+        var resultado = await _mundo.CrearUsuarioService().ActualizarAsync(
+            _mundo.Administrador.Id, new ActualizarUsuarioDto("Carla", "Rojas", "Gerencia", "Colaborador"),
+            _mundo.ActorAdministrador, CancellationToken.None);
+
+        Assert.Equal(EstadoOperacion.Conflicto, resultado.Estado);
+        Assert.Equal(MensajesValidacion.UltimoAdministradorActivo, resultado.Mensaje);
+        Assert.Equal(RolUsuario.Administrador, _mundo.Administrador.Rol);
+    }
+
+    [Fact]
+    public async Task Habilitar_de_nuevo_a_un_usuario_deshabilitado_registra_el_movimiento()
+    {
+        await CambiarEstado(_mundo.Colaborador.Id, false);
+        var resultado = await CambiarEstado(_mundo.Colaborador.Id, true);
+
+        Assert.Equal(EstadoOperacion.Exitoso, resultado.Estado);
+        Assert.True(_mundo.Colaborador.Habilitado);
+        Assert.Equal(["Deshabilitar", "Habilitar"], _mundo.Movimientos.Movimientos.Select(m => m.Accion).ToArray());
+    }
+
+    [Fact]
+    public async Task Cambiar_el_estado_sin_indicarlo_devuelve_error_en_el_campo()
+    {
+        var resultado = await CambiarEstado(_mundo.Colaborador.Id, null);
+
+        Assert.Equal(MensajesValidacion.EstadoUsuarioVacio, resultado.Errores[CamposFormulario.Habilitado][0]);
+    }
+
+    [Fact]
+    public async Task Cambiar_el_estado_de_un_usuario_inexistente_es_404()
+    {
+        var resultado = await CambiarEstado(Guid.NewGuid(), false);
+
+        Assert.Equal(EstadoOperacion.NoEncontrado, resultado.Estado);
+    }
+
+    [Fact]
+    public async Task Actualizar_cambia_los_datos_pero_no_el_correo()
+    {
+        var resultado = await _mundo.CrearUsuarioService().ActualizarAsync(
+            _mundo.Colaborador.Id, new ActualizarUsuarioDto(" Ana María ", "Torres", "Finanzas", "ResponsableTecnologia"),
+            _mundo.ActorAdministrador, CancellationToken.None);
+
+        Assert.Equal(EstadoOperacion.Exitoso, resultado.Estado);
+        Assert.Equal("Ana María", _mundo.Colaborador.Nombres);
+        Assert.Equal("ana.torres@innovatech.com.pe", _mundo.Colaborador.Correo);
+        Assert.Equal(RolUsuario.ResponsableTecnologia, _mundo.Colaborador.Rol);
     }
 }

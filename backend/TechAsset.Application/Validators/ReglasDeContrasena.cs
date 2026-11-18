@@ -1,5 +1,6 @@
 using FluentValidation;
 using TechAsset.Application.Common;
+using TechAsset.Domain.Common;
 
 namespace TechAsset.Application.Validators;
 

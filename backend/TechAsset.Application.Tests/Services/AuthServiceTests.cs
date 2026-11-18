@@ -84,9 +84,9 @@ public class AuthServiceTests
     }
 
     [Fact]
-    public async Task Usuario_inactivo_devuelve_el_mismo_resultado_y_verifica_el_hash_ficticio()
+    public async Task Usuario_deshabilitado_devuelve_el_mismo_resultado_y_verifica_el_hash_ficticio()
     {
-        _usuarios.Agregar(Correo, activo: false);
+        _usuarios.Sembrar(Correo, habilitado: false);
 
         var resultado = await Entrar(Correo, "Clave#123");
 
@@ -98,7 +98,7 @@ public class AuthServiceTests
     [Fact]
     public async Task Contrasena_erronea_devuelve_el_mismo_mensaje_que_usuario_inexistente()
     {
-        _usuarios.Agregar(Correo);
+        _usuarios.Sembrar(Correo);
 
         var resultado = await Entrar(Correo, "otra-clave");
 
@@ -110,7 +110,7 @@ public class AuthServiceTests
     [Fact]
     public async Task Credenciales_correctas_devuelven_token_nombre_y_rol()
     {
-        var usuario = _usuarios.Agregar(Correo, RolUsuario.Administrador);
+        var usuario = _usuarios.Sembrar(Correo, RolUsuario.Administrador);
 
         var resultado = await Entrar(Correo, Clave);
 
@@ -125,7 +125,7 @@ public class AuthServiceTests
     [Fact]
     public async Task Correo_con_espacios_y_mayusculas_se_normaliza_y_autentica()
     {
-        _usuarios.Agregar(Correo);
+        _usuarios.Sembrar(Correo);
 
         var resultado = await Entrar("  Ana.Torres@innovatech.com.pe ", Clave);
 
