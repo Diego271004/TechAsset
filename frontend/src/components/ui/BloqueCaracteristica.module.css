@@ -1,0 +1,30 @@
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  padding: var(--espacio-3);
+  background: var(--color-superficie);
+  border-radius: var(--radio-tarjeta);
+  box-shadow: var(--elevacion-tarjeta);
+}
+
+.icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: var(--color-sobre-oscuro);
+  background: var(--relleno-primario);
+  border-radius: var(--radio);
+}
+
+.titulo {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--tipo-seccion);
+}
+
+.texto {
+  margin: 0;
+  color: var(--color-texto-suave);
+}

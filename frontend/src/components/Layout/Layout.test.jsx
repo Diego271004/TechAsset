@@ -17,7 +17,7 @@ function montar(sesion, ruta = '/dashboard', state = null) {
           <Route element={<Layout />}>
             <Route path="*" element={<p>contenido</p>} />
           </Route>
-          <Route path="/login" element={<p>pantalla de login</p>} />
+          <Route path="/" element={<p>pantalla de bienvenida</p>} />
         </Routes>
         <UbicacionActual />
       </AuthProvider>
@@ -123,11 +123,11 @@ describe('Menú de usuario', () => {
     expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull()
   })
 
-  it('al abrirlo ofrece Cerrar sesión, que borra la sesión y lleva al login', async () => {
+  it('al abrirlo ofrece Cerrar sesión, que borra la sesión y lleva a la landing', async () => {
     montar(SESIONES.administrador)
     await userEvent.click(screen.getByRole('button', { name: /Carla Rojas/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
-    expect(screen.getByText('pantalla de login')).toBeInTheDocument()
+    expect(screen.getByText('pantalla de bienvenida')).toBeInTheDocument()
     expect(sessionStorage.length).toBe(0)
   })
 

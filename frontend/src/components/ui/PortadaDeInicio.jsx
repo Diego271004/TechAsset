@@ -1,10 +1,21 @@
+import { Link } from 'react-router-dom'
 import estilos from './PortadaDeInicio.module.css'
 
 /**
- * La portada de cada Inicio (Administrador, Solicitante y Responsable): la fecha, un titular con lo más importante y, si hace
- * falta, una acción (`children`). Los hexágonos son una marca decorativa de la universidad.
+ * La portada de una pantalla de inicio: un sobretítulo, un titular, una frase de apoyo y, si hace falta, una acción
+ * (`accion` = { texto, to }, dibujada como enlace) o contenido propio (`children`). `nivel` fija el encabezado del titular
+ * (1 en la landing, que no tiene otro h1; 2 dentro de una pantalla con su propio título). Los hexágonos son la marca decorativa.
  */
-export default function PortadaDeInicio({ id, fecha, titulo, detalle, children }) {
+export default function PortadaDeInicio({
+  id,
+  sobretitulo,
+  titulo,
+  detalle,
+  nivel = 2,
+  accion,
+  children,
+}) {
+  const Titular = `h${nivel}`
   return (
     <section className={estilos.portada} aria-labelledby={id}>
       <svg
@@ -20,12 +31,17 @@ export default function PortadaDeInicio({ id, fecha, titulo, detalle, children }
         <path d="M150 -10 190 13v46l-40 23-40-23V13z" />
       </svg>
       <div className={estilos.texto}>
-        <p className={estilos.fecha}>{fecha}</p>
-        <h2 id={id} className={estilos.titulo}>
+        {sobretitulo && <p className={estilos.sobretitulo}>{sobretitulo}</p>}
+        <Titular id={id} className={estilos.titulo}>
           {titulo}
-        </h2>
+        </Titular>
         <p className={estilos.detalle}>{detalle}</p>
       </div>
+      {accion && (
+        <Link to={accion.to} className={estilos.accion}>
+          {accion.texto}
+        </Link>
+      )}
       {children}
     </section>
   )

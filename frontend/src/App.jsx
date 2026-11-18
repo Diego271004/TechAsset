@@ -6,16 +6,17 @@ import { useAuth } from './context/AuthContext.jsx'
 import { useTituloDelDocumento } from './hooks/useTituloDelDocumento.js'
 import DashboardPage from './pages/DashboardPage.jsx'
 import { NoEncontradaPage } from './pages/ErrorRutaPage.jsx'
+import LandingPage from './pages/LandingPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import UsuarioFormPage from './pages/UsuarioFormPage.jsx'
 import UsuariosPage from './pages/UsuariosPage.jsx'
 import RutaProtegida from './routes/RutaProtegida.jsx'
 
+/** La raíz: la landing pública sin sesión; con sesión, la pantalla inicial del rol. */
 function Inicio() {
   const { sesion } = useAuth()
-  return (
-    <Navigate to={sesion ? (RUTA_INICIAL_POR_ROL[sesion.rol] ?? '/login') : '/login'} replace />
-  )
+  if (!sesion) return <LandingPage />
+  return <Navigate to={RUTA_INICIAL_POR_ROL[sesion.rol] ?? '/login'} replace />
 }
 
 const PANTALLAS = {
@@ -40,6 +41,10 @@ export default function App() {
               </Route>
             )
           })}
+        </Route>
+      </Route>
+      <Route element={<RutaProtegida sinSesionA="/" />}>
+        <Route element={<Layout />}>
           <Route path="*" element={<NoEncontradaPage />} />
         </Route>
       </Route>

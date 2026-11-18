@@ -33,7 +33,7 @@
   max-width: 46ch;
 }
 
-.fecha {
+.sobretitulo {
   margin: 0 0 var(--espacio-1);
   font-size: 0.875rem;
   font-weight: 600;

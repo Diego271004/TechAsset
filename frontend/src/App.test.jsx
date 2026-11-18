@@ -53,12 +53,29 @@ describe('rutas protegidas por sesión', () => {
     },
   )
 
-  it('la raíz lleva al login sin sesión y a la pantalla inicial del rol con sesión', async () => {
+  it('la raíz muestra la landing sin sesión y lleva al inicio del rol con sesión', async () => {
     await renderApp('/')
-    expect(ubicacion()).toHaveTextContent('/login')
+    expect(ubicacion().textContent).toBe('/')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Controla el inventario')
     cleanup()
-    await renderApp('/', SESIONES.colaborador)
-    await waitFor(() => expect(ubicacion()).toHaveTextContent('/dashboard'))
+    for (const rol of ['administrador', 'responsable', 'colaborador']) {
+      await renderApp('/', SESIONES[rol])
+      await waitFor(() => expect(ubicacion()).toHaveTextContent('/dashboard'))
+      cleanup()
+    }
+  })
+
+  it('una ruta desconocida sin sesión lleva a la landing', async () => {
+    await renderApp('/no-existe')
+    await waitFor(() => expect(ubicacion().textContent).toBe('/'))
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Controla el inventario')
+  })
+
+  it('desde la landing, «Iniciar sesión» lleva a /login', async () => {
+    await renderApp('/')
+    await userEvent.click(screen.getAllByRole('link', { name: 'Iniciar sesión' })[0])
+    expect(ubicacion()).toHaveTextContent('/login')
+    expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
   })
 
   it('una sesión vencida cuenta como sin sesión', async () => {
@@ -151,11 +168,11 @@ describe('listado de Usuarios', () => {
 })
 
 describe('cierre de sesión y sesión vencida', () => {
-  it('Cerrar sesión lleva al login y borra la sesión', async () => {
+  it('Cerrar sesión lleva a la landing y borra la sesión', async () => {
     await renderApp('/usuarios', SESIONES.administrador)
     await userEvent.click(await screen.findByRole('button', { name: /Carla Rojas/ }))
     await userEvent.click(await screen.findByRole('button', { name: 'Cerrar sesión' }))
-    expect(ubicacion()).toHaveTextContent('/login')
+    expect(ubicacion().textContent).toBe('/')
     expect(sessionStorage.length).toBe(0)
     cleanup()
     await renderApp('/usuarios')
