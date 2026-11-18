@@ -64,8 +64,11 @@ const TRAZOS = {
       <path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5" />
     </>
   ),
-  ambientes: (
-    <path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4" />
+  equipos: (
+    <>
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8 20h8M12 16v4" />
+    </>
   ),
   usuarios: (
     <>
@@ -73,10 +76,10 @@ const TRAZOS = {
       <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5" />
     </>
   ),
-  miAmbiente: (
+  ayuda: (
     <>
-      <path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z" />
-      <circle cx="12" cy="9.5" r="2.5" />
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01" />
     </>
   ),
   luna: <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />,
@@ -90,25 +93,6 @@ const TRAZOS = {
   salir: <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />,
   contraer: <path d="m11 17-5-5 5-5M18 17l-5-5 5-5" />,
   expandir: <path d="m13 17 5-5-5-5M6 17l5-5-5-5" />,
-  laboratorio: (
-    <>
-      <rect x="2" y="3" width="20" height="14" rx="2" />
-      <path d="M8 21h8M12 17v4" />
-    </>
-  ),
-  auditorio: (
-    <>
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-    </>
-  ),
-  sala: (
-    <>
-      <rect x="4" y="8" width="16" height="8" rx="2" />
-      <path d="M8 4v4M16 4v4M8 16v4M16 16v4" />
-    </>
-  ),
 }
 
 export function Icono({ nombre, className, tamano = 16 }) {

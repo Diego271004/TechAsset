@@ -9,6 +9,7 @@ export const RUTAS = Object.freeze([
     titulo: TEXTOS.tituloDashboard,
     roles: [administrador, responsable, colaborador],
   },
+  { ruta: '/ayuda', titulo: TEXTOS.tituloAyuda, roles: [administrador, responsable, colaborador] },
   { ruta: '/usuarios', titulo: TEXTOS.tituloUsuarios, roles: [administrador] },
   { ruta: '/usuarios/nuevo', titulo: TEXTOS.tituloRegistrarUsuario, roles: [administrador] },
 ])

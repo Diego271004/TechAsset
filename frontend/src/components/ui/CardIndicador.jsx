@@ -40,7 +40,7 @@ export default function CardIndicador({
         <div className={estilos.chips} aria-label="Ambientes en empate">
           {chips.map((nombre) => (
             <span key={nombre} className={estilos.chip}>
-              <Icono nombre="ambientes" tamano={14} />
+              <Icono nombre="equipos" tamano={14} />
               <span>{nombre}</span>
             </span>
           ))}

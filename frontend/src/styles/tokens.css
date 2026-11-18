@@ -1,149 +1,141 @@
+/* Identidad de TechAsset (DESIGN.md): papel cálido, tinta verde casi negra, abeto como color base y naranja señal como único acento.
+   Sin degradados, sin brillos y sin sombras difusas: la jerarquía la dan el borde, el color y el tamaño. */
 :root {
-  --color-primario: #0063a8;
-  --color-marino: #1f365c;
-  --color-titulo: #1e73bf;
-  /* Anillo de foco: #1E73BE llega a 3:1 sobre blanco (4,9) y sobre el fondo gris (4,5). El celeste #3696EA (2,8 sobre gris) queda solo
-     decorativo. Sobre el menú marino se usa el anillo claro, porque #1E73BE solo da 2,4 ahí. */
-  --color-foco: #1e73be;
+  --color-primario: #1e5446;
+  --color-acento: #b93c0b;
+  --color-sobre-acento: #ffffff;
+  --color-menu: #1b2420;
+  /* Anillo de foco: el acento llega a 4,97:1 sobre el fondo. Sobre el menú oscuro se usa el anillo claro. */
+  --color-foco: #b93c0b;
   --color-foco-sobre-oscuro: #ffffff;
-  --color-celeste: #3696ea;
-  --color-dorado: #eaa658;
 
-  --color-texto: #1f365c;
-  --color-texto-suave: #4f4f4f;
-  --color-texto-secundario: #4f4f4f;
-  --color-fondo: #f4f6fa;
-  --color-superficie: #ffffff;
-  --color-borde: #d1d5db;
-  /* Límite de un campo o control: 3:1 sobre blanco y sobre el fondo de la página (WCAG 1.4.11). --color-borde queda para divisores. */
-  --color-borde-control: #7b818c;
+  --color-texto: #1b2420;
+  --color-texto-suave: #4a544e;
+  --color-texto-secundario: #4a544e;
+  --color-fondo: #f4f0e6;
+  --color-superficie: #fbf9f3;
+  --color-borde: #cfc8b6;
+  /* Límite de un campo o control: 3:1 sobre la superficie y sobre el fondo (WCAG 1.4.11). --color-borde queda para divisores. */
+  --color-borde-control: #6f6a5c;
   --color-sobre-oscuro: #ffffff;
-  --texto-marino: #1f365c;
-  --relleno-primario: #0063a8;
-  --relleno-exito: #166534;
-  --relleno-error: #b91c1c;
-  --relleno-aviso: #92400e;
+  --texto-marino: #1b2420;
+  --relleno-primario: #1e5446;
+  --relleno-exito: #1e5446;
+  --relleno-error: #b42318;
+  --relleno-aviso: #8a4b00;
 
-  --color-error: #b91c1c;
-  --color-exito: #166534;
-  --color-aviso: #92400e;
-  --color-info: #1e3a8a;
+  --color-error: #b42318;
+  --color-exito: #1e5446;
+  --color-aviso: #8a4b00;
+  --color-info: #1f4e79;
 
-  --fuente-base: 'Montserrat', system-ui, sans-serif;
-  --fuente-titulo: 'Poppins', 'Montserrat', system-ui, sans-serif;
+  /* Texto corrido: pila del sistema (no se descarga). Rótulos y títulos: Barlow Semi Condensed. Serif: solo el titular del hero. */
+  --fuente-base: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fuente-titulo: 'Barlow Semi Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --fuente-hero: 'Young Serif', Georgia, 'Times New Roman', serif;
+  --fuente-codigo: ui-monospace, Consolas, 'Cascadia Mono', 'Courier New', monospace;
   --tamano-texto: 1rem;
-  --tipo-titulo-pagina: 1.5rem;
-  --tipo-seccion: 1.125rem;
-  --tipo-etiqueta: 0.875rem;
+  --tipo-titulo-pagina: 1.875rem;
+  --tipo-seccion: 1.375rem;
+  --tipo-etiqueta: 0.9375rem;
   --tipo-cuerpo: 1rem;
 
   --alto-control: 44px;
-  --radio: 6px;
-  --radio-pequeno: 4px;
-  --radio-completo: 999px;
+  --radio: 4px;
+  --radio-pequeno: 2px;
+  --radio-tarjeta: 4px;
+  --radio-modal: 8px;
+  --radio-completo: 999px; /* solo avatares e interruptores */
   --grosor-foco: 3px;
   --ancho-menu: 260px;
   --ancho-menu-colapsado: 80px;
   --alto-barra-superior: 64px;
-  --duracion-transicion: 180ms; /* hover, foco, paneles, modales y avisos: 150 a 200 ms, sin movimiento con prefers-reduced-motion */
-  --transicion-corta: 150ms;
-  --alto-logo-menu: 40px;
-  --alto-logo-login: 80px;
-  --alto-logo-login-movil: 40px;
+  --duracion-transicion: 150ms; /* hover, foco, paneles y avisos: 120 a 160 ms, sin movimiento con prefers-reduced-motion */
+  --transicion-corta: 120ms;
+  --alto-logo-menu: 36px;
   --relleno-logo: 4px;
-  --alto-foto-maximo: 520px; /* la foto mide 1024 x 512: a 520 px de alto se muestra casi a su tamaño (1,1 veces) y no borrosa */
-  --grosor-linea-dorada: 2px;
+  --trazo-marca: rgb(255 255 255 / 22%);
+  --grosor-linea-acento: 2px;
 
   --espacio-1: 0.5rem;
   --espacio-2: 1rem;
   --espacio-3: 1.5rem;
   --espacio-4: 2rem;
-}
 
-:root {
-  --fondo-error: #fdf2f2;
-  --fondo-exito: #effaf3;
-  --fondo-aviso: #fef8e7;
-  --fondo-info: #eef4fd;
-  --fondo-seleccion: #edf5fc;
-  --fondo-libre: #ffffff;
-  --fondo-libre-hover: #eef4fd;
-  --fondo-fila-alterna: #f9fafc;
-  --fondo-neutro: #eceef1;
-  --fondo-franja-pasada: rgba(148, 163, 184, 0.22);
-  --fondo-encabezado-tabla: #e6ecf5;
-  --fondo-login: #f4f6fa;
-  --radio-tarjeta: 12px;
-  --elevacion-tarjeta: 0 1px 2px rgb(31 54 92 / 10%), 0 4px 12px rgb(31 54 92 / 6%);
-  --degradado-portada: linear-gradient(120deg, #1f365c 0%, #164a7e 55%, #0063a8 100%);
-  --trazo-marca: rgb(255 255 255 / 22%);
+  --fondo-error: #fcefea;
+  --fondo-exito: #e6f0ea;
+  --fondo-aviso: #fbf0d9;
+  --fondo-info: #e8eff5;
+  --fondo-seleccion: #e8eee4;
+  --fondo-libre: #fbf9f3;
+  --fondo-libre-hover: #efebdd;
+  --fondo-fila-alterna: #f8f5ec;
+  --fondo-neutro: #e7e2d3;
+  --fondo-franja-pasada: rgba(111, 106, 92, 0.18);
+  --fondo-encabezado-tabla: #ebe6d6;
+  --fondo-login: #f4f0e6;
+  /* Separación de tarjetas con un filo de 1 px, no con sombra. La sombra queda para lo que flota (menús y avisos). */
+  --elevacion-tarjeta: 0 0 0 1px var(--color-borde);
+  --elevacion-flotante: 0 2px 10px rgb(20 26 23 / 22%);
   --alto-control-login: 48px;
-  /* Movimiento del login: entrada escalonada de 600 ms, la foto se asienta en 6 s y las capas se mueven hasta 14 px con el puntero.
-     Todo se apaga con prefers-reduced-motion. */
   --duracion-entrada: 600ms;
-  --duracion-asentamiento: 6s;
-  --fondo-chip-login: rgb(31 54 92 / 55%);
-  --borde-chip-login: rgb(255 255 255 / 28%);
-  --punta-hexagono: 44px;
-  --degradado-lateral-foto: linear-gradient(
-    100deg,
-    rgb(31 54 92 / 88%) 0%,
-    rgb(31 54 92 / 72%) 42%,
-    rgb(31 54 92 / 25%) 72%,
-    rgb(31 54 92 / 0%) 100%
-  );
-  --degradado-superior-foto: linear-gradient(
-    to bottom,
-    var(--color-marino) 0%,
-    rgb(31 54 92 / 0%) 28%
-  );
-  --capa-modal: rgb(31 54 92 / 55%);
-  --elevacion-flotante: 0 1px 2px rgb(31 54 92 / 24%);
+  --capa-modal: rgb(20 26 23 / 60%);
   --separador-sobre-oscuro: rgb(255 255 255 / 20%);
-  --color-neutro: #4f4f4f;
-  --color-etiqueta-menu: #a0aec0;
-  --color-deshabilitado: #6b7280;
-  --fondo-deshabilitado: #eceef1;
+  --color-neutro: #4a544e;
+  --color-etiqueta-menu: #a9b3ac;
+  --color-deshabilitado: #6b6f66;
+  --fondo-deshabilitado: #e7e2d3;
+  --estado-disponible: #1e5446;
+  --estado-prestado: #1b2420;
+  --estado-mantenimiento: #8a4b00;
+  --estado-baja: #4a544e;
+  --estado-pendiente: #b93c0b;
 }
 
-/* Modo oscuro (se activa con data-tema="oscuro" en <html>). Solo cambian las superficies, los textos y los estados; la marca (menú marino,
-   portada, login, botones azules) se mantiene. Cada par texto/fondo está comprobado a 4,5:1 o más en accesibilidad.test.js. */
+/* Modo oscuro (data-tema="oscuro" en <html>). Cada par texto/fondo está comprobado a 4,5:1 o más en accesibilidad.test.js. */
 :root[data-tema='oscuro'] {
   color-scheme: dark;
-  --color-primario: #5aa9ec;
-  --texto-marino: #e8edf6;
-  --relleno-primario: #0a6fba;
-  --relleno-exito: #188044;
-  --relleno-error: #c43a3a;
-  --relleno-aviso: #ad5f0e;
-  --color-foco: #7bbcf2;
-  --color-texto: #e8edf6;
-  --color-texto-suave: #aab6cb;
-  --color-texto-secundario: #aab6cb;
-  --color-fondo: #0f1726;
-  --color-superficie: #172236;
-  --color-borde: #2f4160;
-  --color-borde-control: #7f93b3;
-  --color-error: #ff9b9b;
-  --color-exito: #7ee2a8;
-  --color-aviso: #f5c26b;
-  --color-info: #9cc4ff;
-  --color-neutro: #aab6cb;
-  --color-deshabilitado: #8696b0;
-  --fondo-deshabilitado: #1e2c45;
-  --fondo-error: #3a1a1f;
-  --fondo-exito: #12301f;
-  --fondo-aviso: #35280f;
-  --fondo-info: #14284a;
-  --fondo-seleccion: #1c3556;
-  --fondo-libre: #172236;
-  --fondo-libre-hover: #1c3556;
-  --fondo-fila-alterna: #1a263c;
-  --fondo-neutro: #1e2c45;
-  --fondo-franja-pasada: rgba(148, 163, 184, 0.14);
-  --fondo-encabezado-tabla: #1b2a44;
-  --fondo-login: #0f1726;
-  --elevacion-tarjeta: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 12px rgb(0 0 0 / 22%);
-  --elevacion-flotante: 0 1px 2px rgb(0 0 0 / 50%);
-  --capa-modal: rgb(5 10 20 / 70%);
+  --color-primario: #6fbf9f;
+  --color-acento: #f08a55;
+  --color-sobre-acento: #141a17;
+  --color-menu: #0e1311;
+  --color-foco: #f08a55;
+  --texto-marino: #efebdd;
+  --relleno-primario: #25795f;
+  --relleno-exito: #25795f;
+  --relleno-error: #bd4637;
+  --relleno-aviso: #9e5f0e;
+  --color-texto: #efebdd;
+  --color-texto-suave: #b7bdb4;
+  --color-texto-secundario: #b7bdb4;
+  --color-fondo: #141a17;
+  --color-superficie: #1c2420;
+  --color-borde: #33403a;
+  --color-borde-control: #7f8f86;
+  --color-error: #ff9d8c;
+  --color-exito: #7fd1ae;
+  --color-aviso: #f2b35e;
+  --color-info: #9cc4e8;
+  --color-neutro: #b7bdb4;
+  --color-deshabilitado: #8a938c;
+  --fondo-deshabilitado: #26302b;
+  --fondo-error: #3a1e1a;
+  --fondo-exito: #17322a;
+  --fondo-aviso: #382b12;
+  --fondo-info: #172a3b;
+  --fondo-seleccion: #1f3029;
+  --fondo-libre: #1c2420;
+  --fondo-libre-hover: #24302a;
+  --fondo-fila-alterna: #19211d;
+  --fondo-neutro: #26302b;
+  --fondo-franja-pasada: rgba(183, 189, 180, 0.14);
+  --fondo-encabezado-tabla: #222c27;
+  --fondo-login: #141a17;
+  --elevacion-flotante: 0 2px 10px rgb(0 0 0 / 50%);
+  --capa-modal: rgb(5 8 7 / 72%);
+  --estado-disponible: #6fbf9f;
+  --estado-prestado: #efebdd;
+  --estado-mantenimiento: #f2b35e;
+  --estado-baja: #b7bdb4;
+  --estado-pendiente: #f08a55;
 }

@@ -56,7 +56,9 @@ describe('rutas protegidas por sesión', () => {
   it('la raíz muestra la landing sin sesión y lleva al inicio del rol con sesión', async () => {
     await renderApp('/')
     expect(ubicacion().textContent).toBe('/')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Controla el inventario')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Cada equipo tiene un camino',
+    )
     cleanup()
     for (const rol of ['administrador', 'responsable', 'colaborador']) {
       await renderApp('/', SESIONES[rol])
@@ -68,7 +70,9 @@ describe('rutas protegidas por sesión', () => {
   it('una ruta desconocida sin sesión lleva a la landing', async () => {
     await renderApp('/no-existe')
     await waitFor(() => expect(ubicacion().textContent).toBe('/'))
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Controla el inventario')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Cada equipo tiene un camino',
+    )
   })
 
   it('desde la landing, «Iniciar sesión» lleva a /login', async () => {
@@ -163,7 +167,7 @@ describe('listado de Usuarios', () => {
   it('sin registros muestra el texto de estado vacío', async () => {
     listarUsuarios.mockResolvedValue({ tipo: RESULTADO.exito, data: [] })
     await renderApp('/usuarios', SESIONES.administrador)
-    expect(await screen.findByText(TEXTOS.noHayDatos)).toBeInTheDocument()
+    expect(await screen.findByText(TEXTOS.sinUsuarios)).toBeInTheDocument()
   })
 })
 

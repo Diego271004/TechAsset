@@ -47,7 +47,7 @@ describe('Login: contenido', () => {
     expect(screen.getByText(TEXTOS.empresa)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
     expect(campoCorreo()).toHaveAccessibleDescription('Ejemplo: nombre.apellido@innovatech.com.pe')
-    expect(screen.getByRole('button', { name: '¿Olvidaste tu contraseña?' })).toBeInTheDocument()
+    expect(screen.getByText(TEXTOS.ayudaSoporte)).toBeInTheDocument()
   })
 
   it('el panel agrupa la marca y el lema; el nombre de la empresa va aparte, encima, como sobretítulo', () => {
@@ -189,16 +189,39 @@ describe('Login: aviso de Bloq Mayús', () => {
   })
 })
 
-describe('Login: enlace de ayuda (soporte)', () => {
-  it('abrir y cerrar muestra el mensaje de Soporte TI sin inventar correo ni teléfono', async () => {
+describe('Login: validar al salir del campo sin perder clics', () => {
+  it('al salir de la contraseña hacia otro campo muestra el error junto al campo', async () => {
     mostrar()
-    const enlace = screen.getByRole('button', { name: '¿Olvidaste tu contraseña?' })
-    expect(enlace).toHaveAttribute('aria-expanded', 'false')
-    await userEvent.click(enlace)
-    expect(screen.getByText(TEXTOS.ayudaSoporte)).toBeInTheDocument()
-    expect(screen.getByText(TEXTOS.ayudaSoporte).textContent).not.toMatch(/@|anexo|\d{6,}/)
-    await userEvent.click(enlace)
-    expect(screen.queryByText(TEXTOS.ayudaSoporte)).not.toBeInTheDocument()
+    await userEvent.click(campoClave())
+    await userEvent.tab({ shift: true })
+    expect(screen.getByText(MENSAJES.contrasenaVacia)).toBeInTheDocument()
+  })
+
+  it('al pasar del campo a un botón ajeno (Ingresar) no valida aún: el error no debe mover el botón antes del clic', async () => {
+    mostrar()
+    campoClave().focus()
+    fireEvent.blur(campoClave(), { relatedTarget: botonIngresar() })
+    expect(screen.queryByText(MENSAJES.contrasenaVacia)).not.toBeInTheDocument()
+    await userEvent.click(botonIngresar())
+    expect(screen.getByText(MENSAJES.contrasenaVacia)).toBeInTheDocument() // enviar valida todo
+  })
+
+  it('al pasar al botón Mostrar del propio campo sí valida', async () => {
+    mostrar()
+    await userEvent.click(campoClave())
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: 'Mostrar contraseña' })).toHaveFocus()
+    expect(screen.getByText(MENSAJES.contrasenaVacia)).toBeInTheDocument()
+  })
+})
+
+describe('Login: ayuda de recuperación', () => {
+  it('la ayuda de Soporte TI está siempre visible y no inventa correo ni teléfono', () => {
+    mostrar()
+    const ayuda = screen.getByText(TEXTOS.ayudaSoporte)
+    expect(ayuda).toBeVisible()
+    expect(ayuda.textContent).not.toMatch(/@|anexo|d{6,}/)
+    expect(screen.getByText(TEXTOS.olvidasteContrasena)).toBeInTheDocument()
   })
 })
 
@@ -346,7 +369,7 @@ describe('Login: mensajes de éxito y de error', () => {
 })
 
 describe('Login: solo con teclado', () => {
-  it('el orden de Tab es correo, contraseña, Mostrar, Ingresar y ayuda; Enter envía', async () => {
+  it('el orden de Tab es correo, contraseña, Mostrar e Ingresar; Enter envía', async () => {
     login.mockResolvedValue({ tipo: 'credencialesInvalidas' })
     mostrar()
     await userEvent.tab()
@@ -359,10 +382,7 @@ describe('Login: solo con teclado', () => {
     expect(screen.getByRole('button', { name: 'Mostrar contraseña' })).toHaveFocus()
     await userEvent.tab()
     expect(screen.getByRole('button', { name: 'Ingresar' })).toHaveFocus()
-    await userEvent.tab()
-    expect(screen.getByRole('button', { name: '¿Olvidaste tu contraseña?' })).toHaveFocus()
 
-    await userEvent.tab({ shift: true })
     await userEvent.tab({ shift: true })
     await userEvent.tab({ shift: true })
     expect(campoClave()).toHaveFocus()

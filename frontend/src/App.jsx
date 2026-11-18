@@ -4,6 +4,7 @@ import { RUTA_INICIAL_POR_ROL } from './constants/navegacion.js'
 import { RUTAS } from './constants/rutas.js'
 import { useAuth } from './context/AuthContext.jsx'
 import { useTituloDelDocumento } from './hooks/useTituloDelDocumento.js'
+import AyudaPage from './pages/AyudaPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import { NoEncontradaPage } from './pages/ErrorRutaPage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
@@ -21,6 +22,7 @@ function Inicio() {
 
 const PANTALLAS = {
   '/dashboard': DashboardPage,
+  '/ayuda': AyudaPage,
   '/usuarios': UsuariosPage,
   '/usuarios/nuevo': UsuarioFormPage,
 }

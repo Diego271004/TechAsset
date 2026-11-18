@@ -1,0 +1,69 @@
+.lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-texto);
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 36px 72px minmax(0, 1fr);
+  gap: var(--espacio-2);
+  align-items: center;
+  padding: var(--espacio-2) var(--espacio-1);
+  color: var(--color-texto);
+  border-bottom: 1px solid var(--color-texto);
+}
+
+.fila:nth-child(odd) {
+  padding-right: var(--espacio-3);
+  border-right: 1px solid var(--color-texto);
+}
+
+.fila:nth-child(even) {
+  padding-left: var(--espacio-3);
+}
+
+/* Séptima categoría: ocupa las dos columnas, sin celda vacía a su lado. */
+.fila:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  border-right: 0;
+}
+
+.fila > svg {
+  width: 100%;
+  height: auto;
+}
+
+.numero {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--color-acento);
+}
+
+.texto h3 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.texto p {
+  margin: 2px 0 0;
+  color: var(--color-texto-suave);
+}
+
+@media (max-width: 760px) {
+  .lista {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fila,
+  .fila:nth-child(odd),
+  .fila:nth-child(even) {
+    grid-template-columns: 28px 56px minmax(0, 1fr);
+    gap: var(--espacio-1);
+    padding: var(--espacio-2) 0;
+    border-right: 0;
+  }
+}

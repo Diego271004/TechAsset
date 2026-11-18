@@ -61,7 +61,7 @@ export const TEXTOS = Object.freeze({
   verificandoCredenciales: 'Verificando credenciales…',
   cancelar: 'Cancelar',
   olvidasteContrasena: '¿Olvidaste tu contraseña?',
-  ayudaSoporte: 'Comunícate con el Responsable de Tecnología',
+  ayudaSoporte: 'Comunícate con Soporte TI de Innovatech para que la restablezcan.',
   cerrarSesion: 'Cerrar sesión',
   seleccionar: 'Selecciona…',
   guardando: 'Guardando…',
@@ -91,6 +91,11 @@ export const TEXTOS = Object.freeze({
   ayudaContrasenaInicial: 'Entre 8 y 72 caracteres, con al menos una letra y un número.',
 
   tituloDashboard: 'Inicio',
+  tituloAyuda: 'Ayuda',
+  subtituloAyuda: 'Lo que significan el código, los estados y el recorrido de un préstamo.',
+  inicioSinIndicadores:
+    'Los indicadores del inventario aparecerán aquí cuando haya equipos y préstamos registrados.',
+  sinUsuarios: 'Aún no hay usuarios. Registra el primero.',
   reintentar: 'Reintentar',
   todos: 'Todos',
   limpiar: 'Limpiar',

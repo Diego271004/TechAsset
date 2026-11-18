@@ -65,14 +65,13 @@ describe('contraste de los tokens', () => {
     expect(razon(tokens['--color-foco'], tokens['--color-fondo'])).toBeGreaterThanOrEqual(3)
   })
 
-  it('el anillo de foco es #1E73BE (el celeste #3696EA queda solo decorativo, no llega a 3:1 sobre el gris)', () => {
-    expect(tokens['--color-foco'].toLowerCase()).toBe('#1e73be')
-    expect(razon('#3696ea', tokens['--color-fondo'])).toBeLessThan(3)
+  it('el anillo de foco es el acento de la marca', () => {
+    expect(tokens['--color-foco'].toLowerCase()).toBe(tokens['--color-acento'].toLowerCase())
   })
 
-  it('sobre el menú marino el foco usa el anillo claro (3:1), porque #1E73BE no basta sobre fondo oscuro', () => {
+  it('sobre el menú oscuro el foco usa el anillo claro (3:1)', () => {
     expect(
-      razon(tokens['--color-foco-sobre-oscuro'], tokens['--color-marino']),
+      razon(tokens['--color-foco-sobre-oscuro'], tokens['--color-menu']),
     ).toBeGreaterThanOrEqual(3)
     expect(regla(css('components/Layout/Layout.module.css'), '.menu :focus-visible')).toContain(
       'outline-color: var(--color-foco-sobre-oscuro)',
@@ -101,7 +100,7 @@ describe('prefers-reduced-motion', () => {
 describe('reflujo en pantallas angostas', () => {
   it('la columna del login no crece más que la pantalla', () => {
     expect(
-      regla(css('pages/LoginPage.module.css'), '.pagina', '@media (max-width: 767px)'),
+      regla(css('pages/LoginPage.module.css'), '.pagina', '@media (max-width: 860px)'),
     ).toContain('grid-template-columns: minmax(0, 1fr)')
   })
 
@@ -202,10 +201,10 @@ describe('reflujo a 188 px (zoom del 200 %): textos largos y migas', () => {
     )
   })
 
-  it('el login reduce el relleno de la tarjeta en pantallas de 480 px o menos', () => {
+  it('el login reduce el relleno de la tarjeta en pantallas angostas', () => {
     const login = css('pages/LoginPage.module.css')
-    expect(regla(login, '.tarjeta', '@media (max-width: 480px)')).toContain(
-      'padding: var(--espacio-2) var(--espacio-1)',
+    expect(regla(login, '.tarjeta', '@media (max-width: 860px)')).toContain(
+      'padding: var(--espacio-3) var(--espacio-2)',
     )
   })
 })

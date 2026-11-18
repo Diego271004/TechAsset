@@ -1,83 +1,134 @@
-import BloqueCaracteristica from '../components/ui/BloqueCaracteristica.jsx'
 import Button from '../components/ui/Button.jsx'
-import Insignia from '../components/ui/Insignia.jsx'
+import EtiquetaEquipo from '../components/ui/EtiquetaEquipo.jsx'
+import IndiceDeCategorias from '../components/ui/IndiceDeCategorias.jsx'
 import InterruptorDeTema from '../components/ui/InterruptorDeTema.jsx'
-import PortadaDeInicio from '../components/ui/PortadaDeInicio.jsx'
 import { LANDING } from '../constants/landing.js'
 import { TEXTOS } from '../constants/messages.js'
+import { useConsulta } from '../hooks/useConsulta.js'
+import { useEtapaActiva } from '../hooks/useEtapaActiva.js'
 import logo from '../assets/logo-techasset.svg'
 import estilos from './LandingPage.module.css'
 
-/** Página pública de bienvenida: presenta el sistema y lleva al login. No recoge datos. */
+const { portada, equipoDeEjemplo, indice, recorrido, reglas, cierre } = LANDING
+
+/**
+ * Landing pública. La historia es el ciclo real de un equipo. La etiqueta que cambia de estado es un adorno
+ * (aria-hidden, sin foco): las cuatro etapas se leen completas con o sin ella y con prefers-reduced-motion.
+ */
 export default function LandingPage({ ahora = new Date() }) {
-  const { portada, queOfrece, comoFunciona, quienUsa } = LANDING
+  const { activa, registrar, observable } = useEtapaActiva(recorrido.etapas.length)
+  const esMovil = useConsulta('(max-width: 860px)')
+  const etapa = recorrido.etapas[activa]
 
   return (
     <div className={estilos.pagina}>
       <a className={estilos.saltar} href="#contenido">
         {LANDING.saltar}
       </a>
-      <header className={estilos.encabezado}>
-        <div className={estilos.marca}>
-          <img src={logo} width="40" height="40" alt="" />
-          <span>{TEXTOS.nombreProducto}</span>
-        </div>
+      <header className={estilos.cabecera}>
+        <span className={estilos.marca}>
+          <img src={logo} width="36" height="36" alt="" />
+          {TEXTOS.nombreProducto}
+        </span>
         <div className={estilos.acciones}>
           <InterruptorDeTema />
           <Button to="/login">{LANDING.iniciarSesion}</Button>
         </div>
       </header>
 
-      <main id="contenido" tabIndex={-1} className={estilos.contenido}>
-        <PortadaDeInicio
-          id="titulo-portada"
-          nivel={1}
-          sobretitulo={portada.sobretitulo}
-          titulo={portada.titulo}
-          detalle={portada.detalle}
-          accion={{ texto: LANDING.iniciarSesion, to: '/login' }}
-        />
+      <main id="contenido" tabIndex={-1} className={estilos.principal}>
+        <section className={`${estilos.ancho} ${estilos.portada}`} aria-labelledby="titulo-landing">
+          <div>
+            <h1 id="titulo-landing" className={estilos.titular}>
+              {portada.antes}
+              <em>{portada.resaltado}</em>
+              {portada.despues}
+            </h1>
+            <p className={estilos.lema}>{portada.lema}</p>
+            <Button to="/login" variante="acento">
+              {LANDING.iniciarSesion}
+            </Button>
+          </div>
+          <EtiquetaEquipo
+            {...equipoDeEjemplo}
+            estado="disponible"
+            estadoTexto="Disponible"
+            className={estilos.colgada}
+            aria-hidden="true"
+          />
+        </section>
 
-        <section className={estilos.seccion} aria-labelledby="titulo-que-ofrece">
-          <h2 id="titulo-que-ofrece">{queOfrece.titulo}</h2>
-          <div className={estilos.rejilla}>
-            {queOfrece.bloques.map((bloque) => (
-              <BloqueCaracteristica key={bloque.titulo} icono={bloque.icono} titulo={bloque.titulo}>
-                {bloque.texto}
-              </BloqueCaracteristica>
-            ))}
+        <section className={`${estilos.ancho} ${estilos.indice}`} aria-labelledby="t-indice">
+          <div className={estilos.cabeceraIndice}>
+            <h2 id="t-indice">{indice.titulo}</h2>
+            <p>{indice.detalle}</p>
+          </div>
+          <IndiceDeCategorias />
+        </section>
+
+        <section className={estilos.recorrido} aria-labelledby="t-recorrido">
+          <div className={estilos.ancho}>
+            <h2 id="t-recorrido" className={estilos.tituloRecorrido}>
+              {recorrido.titulo}
+            </h2>
+            <div className={estilos.recorridoGrilla}>
+              {observable && (
+                <div className={estilos.pegajosa} aria-hidden="true">
+                  <EtiquetaEquipo
+                    {...equipoDeEjemplo}
+                    estado={etapa.estado}
+                    estadoTexto={etapa.texto}
+                    compacta={esMovil}
+                  />
+                </div>
+              )}
+              <ol className={estilos.etapas}>
+                {recorrido.etapas.map((e, indiceEtapa) => (
+                  <li
+                    key={e.estado}
+                    ref={registrar(indiceEtapa)}
+                    data-etapa={indiceEtapa}
+                    className={estilos.etapa}
+                  >
+                    <p className={estilos.actor}>
+                      {recorrido.actua} <strong>{e.actor}</strong>
+                    </p>
+                    <h3>{e.titulo}</h3>
+                    <p>{e.detalle}</p>
+                    {e.aviso && <p className={estilos.aviso}>{e.aviso}</p>}
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
         </section>
 
-        <section className={estilos.seccion} aria-labelledby="titulo-como-funciona">
-          <h2 id="titulo-como-funciona">{comoFunciona.titulo}</h2>
-          <ol className={estilos.pasos}>
-            {comoFunciona.pasos.map((paso) => (
-              <li key={paso.titulo} className={estilos.paso}>
-                <Insignia tipo={paso.tipo}>{paso.etiqueta}</Insignia>
-                <h3>{paso.titulo}</h3>
-                <p>{paso.texto}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className={estilos.seccion} aria-labelledby="titulo-quien-usa">
-          <h2 id="titulo-quien-usa">{quienUsa.titulo}</h2>
-          <ul className={estilos.roles}>
-            {quienUsa.roles.map((rol) => (
-              <li key={rol.nombre}>
-                <strong>{rol.nombre}</strong>
-                <span>{rol.texto}</span>
+        <section className={`${estilos.ancho} ${estilos.reglas}`} aria-labelledby="t-reglas">
+          <h2 id="t-reglas">{reglas.titulo}</h2>
+          <ul>
+            {reglas.items.map(([regla, detalle]) => (
+              <li key={regla}>
+                <b>{regla}</b>
+                <span>{detalle}</span>
               </li>
             ))}
           </ul>
         </section>
+
+        <section className={estilos.cierre} aria-labelledby="t-cierre">
+          <div className={`${estilos.ancho} ${estilos.cierreInterior}`}>
+            <div>
+              <h2 id="t-cierre">{cierre.titulo}</h2>
+              <p>{cierre.detalle}</p>
+            </div>
+            <Button to="/login" variante="acento">
+              {LANDING.iniciarSesion}
+            </Button>
+          </div>
+        </section>
       </main>
 
-      <footer className={estilos.pie}>
-        <p>{LANDING.pie(ahora.getFullYear())}</p>
-      </footer>
+      <footer className={estilos.pie}>{LANDING.pie(ahora.getFullYear())}</footer>
     </div>
   )
 }

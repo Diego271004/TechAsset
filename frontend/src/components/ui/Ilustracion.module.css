@@ -1,0 +1,23 @@
+.dibujo {
+  max-width: 100%;
+  height: auto;
+  fill: none;
+  stroke: var(--color-texto);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.relleno {
+  fill: var(--color-superficie);
+}
+
+.acento {
+  stroke: var(--color-acento);
+  stroke-width: 3;
+}
+
+.discontinuo {
+  stroke: var(--color-texto-suave);
+  stroke-dasharray: 4 5;
+}

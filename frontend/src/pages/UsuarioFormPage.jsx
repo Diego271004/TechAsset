@@ -1,7 +1,6 @@
-import { useState } from 'react'
 import FormularioTarjeta from '../components/FormularioTarjeta/FormularioTarjeta.jsx'
+import CampoContrasena from '../components/ui/CampoContrasena.jsx'
 import InterruptorActivo from '../components/ui/InterruptorActivo.jsx'
-import PasswordInput from '../components/ui/PasswordInput.jsx'
 import SelectInput from '../components/ui/SelectInput.jsx'
 import TextInput from '../components/ui/TextInput.jsx'
 import { TEXTOS } from '../constants/messages.js'
@@ -11,7 +10,6 @@ import { LIMITES } from '../utils/validators.js'
 
 export default function UsuarioFormPage() {
   const form = useUsuarioForm()
-  const [mostrarContrasena, setMostrarContrasena] = useState(false)
 
   return (
     <FormularioTarjeta
@@ -49,13 +47,10 @@ export default function UsuarioFormPage() {
         onChange={form.handleChange}
         deshabilitado={form.enviando}
       />
-      <PasswordInput
+      <CampoContrasena
         {...form.campoDeTexto('contrasena')}
         etiqueta={TEXTOS.etiquetaContrasenaInicial}
-        ayuda={form.errores.contrasena ? undefined : TEXTOS.ayudaContrasenaInicial}
-        mostrando={mostrarContrasena}
-        onAlternar={() => setMostrarContrasena((visible) => !visible)}
-        autoComplete="new-password"
+        permitirGenerar
       />
     </FormularioTarjeta>
   )

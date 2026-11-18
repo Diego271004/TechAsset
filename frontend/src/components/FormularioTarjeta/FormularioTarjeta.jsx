@@ -6,7 +6,7 @@ import estilos from './FormularioTarjeta.module.css'
 
 /**
  * Estructura común de las pantallas de registro (usuario, equipo, préstamo): título, tarjeta con el
- * formulario (con un panel `lateral` opcional a su derecha), mensaje de error y el grupo de botones (el secundario sale sin enviar —«Volver» o «Limpiar formulario»— y el primario va a la derecha).
+ * formulario (con un panel `lateral` opcional a su derecha), mensaje de error y el grupo de botones (el secundario sale sin enviar («Volver» o «Limpiar formulario») y el primario va a la derecha).
  */
 export default function FormularioTarjeta({
   titulo,

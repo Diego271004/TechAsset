@@ -21,7 +21,7 @@
   width: 2.5rem;
   height: 0;
   margin-top: var(--espacio-1);
-  border-top: 3px solid var(--color-dorado);
+  border-top: 3px solid var(--color-acento);
   border-radius: var(--radio-pequeno);
   content: '';
 }

@@ -17,7 +17,7 @@
   flex-shrink: 0;
   width: var(--ancho-menu);
   min-height: 100%;
-  background: var(--color-marino);
+  background: var(--color-menu);
   transition: width var(--duracion-transicion) ease-out;
 }
 
@@ -39,7 +39,7 @@
   padding: var(--espacio-2);
   overflow-y: auto;
   color: var(--color-sobre-oscuro);
-  background: var(--color-marino);
+  background: var(--color-menu);
   transition: width var(--duracion-transicion) ease-out;
 }
 
@@ -138,7 +138,7 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--color-etiqueta-menu);
-  background-color: var(--color-marino);
+  background-color: var(--color-menu);
   user-select: none;
 }
 
@@ -186,7 +186,7 @@
 .activa:hover {
   font-weight: 700;
   background: var(--relleno-primario);
-  border-left-color: var(--color-dorado);
+  border-left-color: var(--color-acento);
 }
 
 .iconoOpcion {

@@ -45,5 +45,5 @@
   color: var(--texto-marino);
   text-align: center;
   background: var(--fondo-encabezado-tabla);
-  border-radius: var(--radio-completo);
+  border-radius: var(--radio-pequeno);
 }
