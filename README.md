@@ -2,7 +2,7 @@
 
 Sistema web de inventario y préstamo de equipos tecnológicos de Innovatech Solutions S.A.C. (caso práctico integrador del curso Construcción de Software). Backend en ASP.NET Core (.NET 8) con Clean Architecture, PostgreSQL y frontend en React + Vite.
 
-> **Estado: Fase 0 (base).** Están el inicio de sesión, la gestión básica de usuarios y la estructura de capas. Equipos, préstamos, reportes y dashboard llegan en las fases siguientes. Este README se completa en la Fase 8.
+> **Estado: Fase 1 (análisis y planificación) cerrada; base, landing y sistema visual construidos.** Hay inicio de sesión, gestión básica de usuarios, estructura de capas, landing pública y la identidad visual propia. Base de datos del caso, equipos, préstamos, reportes y dashboard llegan en las fases siguientes. Este README se completa en la Fase 8.
 
 ```
 backend/    TechAsset.Domain · .Application · .Infrastructure · .API y sus proyectos de pruebas
@@ -10,6 +10,13 @@ frontend/   React + Vite (JavaScript, CSS Modules con tokens de diseño)
 database/   scripts SQL numerados, ejecutados con psql
 tools/e2e/  pruebas de extremo a extremo (Playwright)
 ```
+
+## Alcance del caso
+
+- **Actores:** Administrador, Responsable de Tecnología y Colaborador.
+- **Funciones (RF-01 a RF-17):** registrar, actualizar, consultar y deshabilitar usuarios; registrar, actualizar y consultar equipos y su estado; registrar préstamos y devoluciones; historial y préstamos activos; dashboard, equipos por estado, equipos más utilizados, préstamos por área e historial de movimientos.
+- **Reglas de negocio (RN-01 a RN-10):** un equipo con un solo préstamo activo; no se presta un equipo en Mantenimiento ni en Baja; fecha de devolución posterior a la de préstamo; todo préstamo con responsable; no se elimina un equipo con historial; código patrimonial y correo únicos; solo el Administrador deshabilita usuarios; toda devolución con observaciones.
+- **Escenarios de evaluación:** registrar usuario, registrar equipo, registrar préstamo, registrar devolución, consultar inventario, consultar historial de préstamos y consultar dashboard.
 
 ## Requisitos
 | Herramienta | Versión |
