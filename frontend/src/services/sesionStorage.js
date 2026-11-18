@@ -1,3 +1,5 @@
+import { esUuid } from '../utils/identificadores.js'
+
 export const SESION_STORAGE_KEY = 'techasset.sesion'
 
 export function guardarSesion(sesion) {
@@ -15,7 +17,7 @@ export function leerSesion(ahora = Date.now()) {
     const sesion = JSON.parse(texto)
     const valida =
       typeof sesion?.token === 'string' &&
-      Number.isInteger(sesion.usuarioId) &&
+      esUuid(sesion.usuarioId) &&
       typeof sesion.nombreCompleto === 'string' &&
       typeof sesion.rol === 'string' &&
       Date.parse(sesion.expiraEn) > ahora

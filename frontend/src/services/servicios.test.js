@@ -13,7 +13,7 @@ const respuesta = (status, cuerpo) => ({
 
 const sesion = (expiraEn) => ({
   token: 't',
-  usuarioId: 2,
+  usuarioId: '22222222-2222-4222-8222-222222222222',
   nombreCompleto: 'Ana',
   rol: 'Colaborador',
   expiraEn,
@@ -47,9 +47,9 @@ describe('sesionStorage', () => {
     expect(leerSesion()).toBeNull()
     sessionStorage.setItem('techasset.sesion', JSON.stringify({ token: 1 }))
     expect(leerSesion()).toBeNull()
-    // una sesión guardada antes de que existiera usuarioId se descarta: hay que iniciar sesión otra vez
+    // una sesión guardada sin usuarioId (o con un Id numérico del esquema anterior) se descarta: hay que iniciar sesión otra vez
     const { usuarioId, ...sinId } = sesion(new Date(Date.now() + 60_000).toISOString())
-    expect(usuarioId).toBe(2)
+    expect(usuarioId).toBe('22222222-2222-4222-8222-222222222222')
     sessionStorage.setItem('techasset.sesion', JSON.stringify(sinId))
     expect(leerSesion()).toBeNull()
   })
@@ -213,7 +213,7 @@ describe('llamarApi: traducción de respuestas', () => {
 describe('authService.login', () => {
   const completo = {
     token: 'tk',
-    usuarioId: 2,
+    usuarioId: '22222222-2222-4222-8222-222222222222',
     nombreCompleto: 'Ana Torres',
     rol: 'Colaborador',
     expiraEn: '2026-11-03T13:00:00Z',
@@ -242,7 +242,7 @@ describe('authService.login', () => {
 
   it('200 sin el id del usuario (fuera de contrato) → errorServidor', async () => {
     const { usuarioId, ...sinId } = completo
-    expect(usuarioId).toBe(2)
+    expect(usuarioId).toBe('22222222-2222-4222-8222-222222222222')
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(respuesta(200, sinId)))
     expect((await login('a@innovatech.com.pe', 'x')).tipo).toBe(RESULTADO.errorServidor)
   })

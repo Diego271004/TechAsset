@@ -71,7 +71,7 @@ public class LoginEndpointTests
         Assert.Equal(HttpStatusCode.Unauthorized, respuesta.StatusCode);
         var cuerpo = await Leer(respuesta);
         Assert.Equal(MensajesValidacion.CredencialesInvalidas, cuerpo.GetProperty("mensaje").GetString());
-        Assert.Equal(JsonValueKind.Null, cuerpo.GetProperty("codigo").ValueKind);
+        Assert.False(cuerpo.TryGetProperty("codigo", out _)); // el 401 es solo «mensaje»: no insinúa reglas ni campos
     }
 
     [FactBd]
