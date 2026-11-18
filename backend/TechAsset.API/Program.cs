@@ -52,6 +52,8 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
         bearer.MapInboundClaims = false;
         // El 401 no explica por qué falló el token (expirado, firma, emisor...).
         bearer.IncludeErrorDetails = false;
+        // Deshabilitar a alguien o cambiarle el rol corta su sesión en la siguiente petición (ver SesionVigente).
+        bearer.Events = new JwtBearerEvents { OnTokenValidated = SesionVigente.ValidarAsync };
         bearer.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,

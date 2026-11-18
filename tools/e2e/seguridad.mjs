@@ -99,6 +99,21 @@ for (const ruta of [`/api/usuarios/${miId}`, `/api/usuarios/${ajeno.usuarioId}`]
 }
 nota(`\n### Recursos ajenos por id (Colaborador Ana Torres)\n\n| Petición | Resultado |\n|---|---|\n| GET préstamo de otra persona | ${rAjeno.status} (cuerpo idéntico al de un id inexistente, salvo el identificador de traza: ${sinTraza(rAjeno.texto) === sinTraza(rInexistente.texto)}) |\n| GET préstamo propio | ${rPropio.status} |\n| GET préstamos con usuarioId de otra persona | solo devuelve los propios: ${forzado.json.elementos.every((p) => p.usuarioId === miId)} |\n| GET usuario propio u otro | 403 |`);
 
+// Un token ya emitido deja de valer en cuanto la persona se deshabilita (RN-09)
+paso("(a) La sesión se corta al deshabilitar a la persona");
+const correoNuevo = `seg.${Date.now().toString(36)}@innovatech.com.pe`;
+const claveNueva = "Clave#1234";
+const nuevo = await llamar("/api/usuarios", { metodo: "POST", token: tokens.admin, cuerpo: { nombres: "Prueba", apellidos: "Seguridad", correo: correoNuevo, area: "Calidad", rol: "Colaborador", habilitado: true, contrasena: claveNueva } });
+const sesionNueva = await entrar(correoNuevo, claveNueva);
+const antesDeshabilitar = await llamar("/api/equipos?tamano=1", { token: sesionNueva.json?.token });
+await llamar(`/api/usuarios/${nuevo.json?.id}/estado`, { metodo: "PATCH", token: tokens.admin, cuerpo: { habilitado: false } });
+const despuesDeshabilitar = await llamar("/api/equipos?tamano=1", { token: sesionNueva.json?.token });
+verificar(antesDeshabilitar.status === 200 && despuesDeshabilitar.status === 401, `un token emitido antes de deshabilitar da ${antesDeshabilitar.status} y después ${despuesDeshabilitar.status} (la sesión se corta de inmediato)`);
+nota(`
+### La sesión se corta al deshabilitar
+
+Token emitido con la persona habilitada: ${antesDeshabilitar.status}. Después de que el Administrador la deshabilita, el mismo token: ${despuesDeshabilitar.status}.`);
+
 // ---- (b) entradas hostiles
 paso("(b) Inyección: entradas hostiles en búsqueda, orden y filtros");
 const totalEquipos = (await llamar("/api/equipos?tamano=1", { token: tokens.admin })).json.total;

@@ -117,4 +117,45 @@ public class AccesoAjenoTests
             Assert.Equal(HttpStatusCode.Forbidden, (await ana.PostAsJsonAsync(ruta, new { })).StatusCode);
         }
     }
+
+    [FactBd]
+    public async Task Al_deshabilitar_a_una_persona_su_token_ya_emitido_deja_de_valer_de_inmediato()
+    {
+        using var api = new ApiFactory();
+        var admin = await api.ClienteComoAsync(EntornoBd.Administrador);
+        var correo = LimpiezaBd.CorreoUnico();
+        var creado = await Leer(await admin.PostAsJsonAsync("/api/usuarios", new
+        {
+            nombres = "Rosa", apellidos = "Chávez", correo, area = "Ventas", rol = "Colaborador", habilitado = true, contrasena = "Clave#1234",
+        }));
+        var id = creado.GetProperty("id").GetGuid();
+        var sesionDeRosa = api.CrearCliente(await api.UsuarioAsync(correo)); // token emitido mientras estaba habilitada
+
+        var antes = await sesionDeRosa.GetAsync("/api/equipos?tamano=1");
+        await admin.PatchAsJsonAsync($"/api/usuarios/{id}/estado", new { habilitado = false });
+        var despues = await sesionDeRosa.GetAsync("/api/equipos?tamano=1");
+
+        Assert.Equal(HttpStatusCode.OK, antes.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, despues.StatusCode);
+    }
+
+    [FactBd]
+    public async Task Al_cambiar_el_rol_de_una_persona_su_token_anterior_deja_de_valer()
+    {
+        using var api = new ApiFactory();
+        var admin = await api.ClienteComoAsync(EntornoBd.Administrador);
+        var correo = LimpiezaBd.CorreoUnico();
+        var creado = await Leer(await admin.PostAsJsonAsync("/api/usuarios", new
+        {
+            nombres = "Rosa", apellidos = "Chávez", correo, area = "Ventas", rol = "Colaborador", habilitado = true, contrasena = "Clave#1234",
+        }));
+        var id = creado.GetProperty("id").GetGuid();
+        var sesionDeRosa = api.CrearCliente(await api.UsuarioAsync(correo));
+
+        var cambio = await admin.PutAsJsonAsync($"/api/usuarios/{id}", new { nombres = "Rosa", apellidos = "Chávez", area = "Ventas", rol = "ResponsableTecnologia" });
+        var despues = await sesionDeRosa.GetAsync("/api/equipos?tamano=1");
+
+        Assert.Equal(HttpStatusCode.OK, cambio.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, despues.StatusCode); // el token dice Colaborador y la base dice Responsable: vuelve a iniciar sesión
+    }
 }
