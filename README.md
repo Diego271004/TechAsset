@@ -2,7 +2,7 @@
 
 Sistema web de inventario y préstamo de equipos tecnológicos de Innovatech Solutions S.A.C. (caso práctico integrador del curso Construcción de Software). Backend en ASP.NET Core (.NET 8) con Clean Architecture, PostgreSQL y frontend en React + Vite.
 
-> **Estado: Fase 1 (análisis y planificación) cerrada; base, landing y sistema visual construidos.** Hay inicio de sesión, gestión básica de usuarios, estructura de capas, landing pública y la identidad visual propia. Base de datos del caso, equipos, préstamos, reportes y dashboard llegan en las fases siguientes. Este README se completa en la Fase 8.
+> **Estado: Fase 2 (base de datos) construida; el backend todavía usa el esquema anterior y se adapta en la Fase 3.** Están listos el análisis, la landing, el sistema visual y los scripts de la base del caso (usuarios, equipos, préstamos y movimientos, con las reglas de negocio protegidas en la base). Dominio, API, formularios, reportes y dashboard llegan en las fases siguientes. Este README se completa en la Fase 8.
 
 ```
 backend/    TechAsset.Domain · .Application · .Infrastructure · .API y sus proyectos de pruebas
@@ -39,9 +39,22 @@ psql @psql -d TechAssetDB  -f database/03_crear_tablas.sql
 psql @psql -d TechAssetDB  -f database/04_permisos.sql
 psql @psql -d TechAssetDB  -v password_prueba="<clave de prueba>" -f database/05_datos_prueba.sql
 psql @psql -d TechAssetDB  -f database/06_verificacion.sql
+psql @psql -d TechAssetDB  -f database/07_pruebas_restricciones.sql
 ```
 
-La aplicación se conecta con el rol `techasset_app` (sin privilegios de administración, sin `DELETE` ni DDL), nunca con `postgres`.
+`07` intenta violar cada regla (RN-01 a RN-10) y cada permiso del rol de la aplicación, comprueba que la base lo rechaza con el error esperado y termina en `ROLLBACK`: no deja datos. Los scripts 00 a 05 son idempotentes.
+
+La aplicación se conecta con el rol `techasset_app` (sin privilegios de administración, sin `DELETE` ni DDL), nunca con `postgres`. Solo puede leer, insertar y modificar usuarios, equipos y préstamos; en `movimientos` solo lee e inserta.
+
+### Datos y usuarios de prueba
+`05` carga 12 usuarios, 30 equipos de las 7 categorías en los 4 estados y 29 préstamos en los 4 estados (hay préstamos Activo vencidos; las fechas son relativas a la fecha en que se ejecuta). Todos los usuarios de prueba usan la misma clave, que es solo para demostraciones locales: `Prueba-2026-Tech` (se pasa a `05` como `password_prueba`).
+
+| Rol | Correo |
+|---|---|
+| Administrador | `carla.rojas@innovatech.com.pe` (también `jorge.paredes@…` y `lucia.mendoza@…`) |
+| Responsable de Tecnología | `mario.huaman@innovatech.com.pe` (también `sofia.quispe@…` y `renzo.vega@…`) |
+| Colaborador | `ana.torres@innovatech.com.pe` (también `luis.campos@…`, `rosa.flores@…`, `pedro.ramos@…`, `elena.castillo@…`) |
+| Colaborador deshabilitado | `miguel.soto@innovatech.com.pe` |
 
 ## Secretos (`dotnet user-secrets`)
 La cadena de conexión y la clave JWT no están en el repositorio. Desde `backend/`:
