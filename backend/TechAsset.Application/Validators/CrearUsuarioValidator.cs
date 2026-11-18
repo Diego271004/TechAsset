@@ -14,25 +14,11 @@ public sealed class CrearUsuarioValidator : AbstractValidator<CrearUsuarioDto>
     {
         var dominio = ReglasCorreo.DominioNormalizado(opciones.Value);
 
-        RuleFor(x => x.Nombres)
-            .TextoObligatorio(Usuario.LongitudNombres, MensajesValidacion.NombresVacios, MensajesValidacion.NombresDemasiadoLargos)
-            .OverridePropertyName(CamposFormulario.Nombres);
-
-        RuleFor(x => x.Apellidos)
-            .TextoObligatorio(Usuario.LongitudApellidos, MensajesValidacion.ApellidosVacios, MensajesValidacion.ApellidosDemasiadoLargos)
-            .OverridePropertyName(CamposFormulario.Apellidos);
-
-        RuleFor(x => x.Area)
-            .TextoObligatorio(Usuario.LongitudArea, MensajesValidacion.AreaVacia, MensajesValidacion.AreaDemasiadoLarga)
-            .OverridePropertyName(CamposFormulario.Area);
+        ReglasDeUsuario.Aplicar(this, x => x.Nombres, x => x.Apellidos, x => x.Area, x => x.Rol);
 
         RuleFor(x => x.Correo)
             .ReglasDeCorreoInstitucional(dominio, MensajesValidacion.CorreoUsuarioVacio)
             .OverridePropertyName(CamposFormulario.Correo);
-
-        RuleFor(x => x.Rol)
-            .ValorDeLista(rol => TextosDominio.TryRol(rol, out _), MensajesValidacion.RolVacio, MensajesValidacion.RolInvalido)
-            .OverridePropertyName(CamposFormulario.Rol);
 
         RuleFor(x => x.Contrasena)
             .ReglasDeContrasenaInicial()

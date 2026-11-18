@@ -58,82 +58,66 @@ public sealed class PrestamoService : IPrestamoService
     }
 
     public Task<ResultadoOperacion<PrestamoDto>> SolicitarAsync(SolicitarPrestamoDto dto, Actor actor, CancellationToken cancellationToken) =>
-        ReglasEnServicios.ComoConflictoAsync(async () =>
-        {
-            ArgumentNullException.ThrowIfNull(dto);
-            if (actor.Rol != RolUsuario.Colaborador)
+        ReglasEnServicios.EjecutarAsync(
+            dto, actor.Rol == RolUsuario.Colaborador, _validadorSolicitud, null,
+            async solicitud =>
             {
-                return ResultadoOperacion<PrestamoDto>.SinPermiso();
-            }
-            if (ResultadoOperacion<PrestamoDto>.SiNoEsValido(await _validadorSolicitud.ValidateAsync(dto, cancellationToken)) is { } invalido)
-            {
-                return invalido;
-            }
+                var usuario = await _usuarios.ObtenerPorIdAsync(actor.Id, cancellationToken);
+                if (usuario is not { Habilitado: true })
+                {
+                    return ResultadoOperacion<PrestamoDto>.Conflicto(MensajesValidacion.UsuarioDeshabilitado, CodigosRegla.Rn09);
+                }
+                if (await _equipos.ObtenerPorIdAsync(solicitud.EquipoId!.Value, cancellationToken) is not { } equipo)
+                {
+                    return EquipoNoEncontrado();
+                }
 
-            var usuario = await _usuarios.ObtenerPorIdAsync(actor.Id, cancellationToken);
-            if (usuario is not { Habilitado: true })
-            {
-                return ResultadoOperacion<PrestamoDto>.Conflicto(MensajesValidacion.UsuarioDeshabilitado, CodigosRegla.Rn09);
-            }
-            if (await _equipos.ObtenerPorIdAsync(dto.EquipoId!.Value, cancellationToken) is not { } equipo)
-            {
-                return EquipoNoEncontrado();
-            }
+                var prestamo = Prestamo.Solicitar(
+                    actor.Id, equipo.Id, solicitud.FechaPrestamo!.Value, solicitud.FechaDevolucion!.Value, _reloj.Hoy, _reloj.Ahora);
+                if (await PrimeraReglaIncumplidaAsync(prestamo, equipo, cancellationToken) is { } incumplida)
+                {
+                    return incumplida;
+                }
 
-            var prestamo = Prestamo.Solicitar(
-                actor.Id, equipo.Id, dto.FechaPrestamo!.Value, dto.FechaDevolucion!.Value, _reloj.Hoy, _reloj.Ahora);
-            if (await PrimeraReglaIncumplidaAsync(prestamo, equipo, cancellationToken) is { } incumplida)
-            {
-                return incumplida;
-            }
-
-            _prestamos.Agregar(prestamo);
-            _movimientos.Registrar(
-                actor.Id, EntidadMovimiento.Prestamo, prestamo.Id, "Solicitar", null, prestamo.Estado.ToString(), equipo.CodigoPatrimonial);
-            await _unidad.GuardarAsync(cancellationToken);
-            return await ComoDtoAsync(prestamo.Id, cancellationToken);
-        });
+                _prestamos.Agregar(prestamo);
+                _movimientos.Registrar(
+                    actor.Id, EntidadMovimiento.Prestamo, prestamo.Id, "Solicitar", null, prestamo.Estado.ToString(), equipo.CodigoPatrimonial);
+                await _unidad.GuardarAsync(cancellationToken);
+                return await ComoDtoAsync(prestamo.Id, cancellationToken);
+            },
+            cancellationToken);
 
     /// <summary>S-31: el Responsable registra el préstamo a nombre de un colaborador y queda Activo con él como aprobador.</summary>
     public Task<ResultadoOperacion<PrestamoDto>> RegistrarDirectoAsync(
         RegistrarPrestamoDirectoDto dto, Actor actor, CancellationToken cancellationToken) =>
-        ReglasEnServicios.ComoConflictoAsync(async () =>
-        {
-            ArgumentNullException.ThrowIfNull(dto);
-            if (actor.Rol != RolUsuario.ResponsableTecnologia)
+        ReglasEnServicios.EjecutarAsync(
+            dto, EsResponsable(actor), _validadorDirecto, null,
+            async solicitud =>
             {
-                return ResultadoOperacion<PrestamoDto>.SinPermiso();
-            }
-            if (ResultadoOperacion<PrestamoDto>.SiNoEsValido(await _validadorDirecto.ValidateAsync(dto, cancellationToken)) is { } invalido)
-            {
-                return invalido;
-            }
+                var colaborador = await _usuarios.ObtenerPorIdAsync(solicitud.UsuarioId!.Value, cancellationToken);
+                if (colaborador is not { Rol: RolUsuario.Colaborador, Habilitado: true })
+                {
+                    return ResultadoOperacion<PrestamoDto>.DatosInvalidos(CamposFormulario.UsuarioId, MensajesValidacion.ColaboradorNoEncontrado);
+                }
+                if (await _equipos.ObtenerPorIdAsync(solicitud.EquipoId!.Value, cancellationToken) is not { } equipo)
+                {
+                    return EquipoNoEncontrado();
+                }
 
-            var colaborador = await _usuarios.ObtenerPorIdAsync(dto.UsuarioId!.Value, cancellationToken);
-            if (colaborador is not { Rol: RolUsuario.Colaborador, Habilitado: true })
-            {
-                return ResultadoOperacion<PrestamoDto>.DatosInvalidos(CamposFormulario.UsuarioId, MensajesValidacion.ColaboradorNoEncontrado);
-            }
-            if (await _equipos.ObtenerPorIdAsync(dto.EquipoId!.Value, cancellationToken) is not { } equipo)
-            {
-                return EquipoNoEncontrado();
-            }
-
-            var prestamo = Prestamo.RegistrarDirecto(
-                colaborador.Id, equipo.Id, dto.FechaPrestamo!.Value, dto.FechaDevolucion!.Value, actor.Id, equipo, _reloj.Hoy, _reloj.Ahora);
-            _prestamos.Agregar(prestamo);
-            _movimientos.Registrar(
-                actor.Id, EntidadMovimiento.Prestamo, prestamo.Id, "RegistrarDirecto", null, prestamo.Estado.ToString(), equipo.CodigoPatrimonial);
-            _movimientos.Registrar(
-                actor.Id, EntidadMovimiento.Equipo, equipo.Id, "Prestar", EstadoEquipo.Disponible.ToString(), equipo.Estado.ToString(),
-                equipo.CodigoPatrimonial);
-            return await GuardarAprobacionAsync(prestamo.Id, equipo.Id, cancellationToken);
-        });
+                var prestamo = Prestamo.RegistrarDirecto(
+                    colaborador.Id, equipo.Id, solicitud.FechaPrestamo!.Value, solicitud.FechaDevolucion!.Value, actor.Id, equipo,
+                    _reloj.Hoy, _reloj.Ahora);
+                _prestamos.Agregar(prestamo);
+                _movimientos.RegistrarPrestamoYEquipo(
+                    actor.Id, prestamo, "RegistrarDirecto", null, equipo, "Prestar", EstadoEquipo.Disponible.ToString());
+                return await GuardarAprobacionAsync(prestamo.Id, equipo.Id, cancellationToken);
+            },
+            cancellationToken);
 
     public Task<ResultadoOperacion<PrestamoDto>> AprobarAsync(Guid id, Actor actor, CancellationToken cancellationToken) =>
         ReglasEnServicios.ComoConflictoAsync(async () =>
         {
-            if (actor.Rol != RolUsuario.ResponsableTecnologia)
+            if (!EsResponsable(actor))
             {
                 return ResultadoOperacion<PrestamoDto>.SinPermiso();
             }
@@ -152,80 +136,60 @@ public sealed class PrestamoService : IPrestamoService
 
             var estadoEquipo = equipo.Estado.ToString();
             prestamo.Aprobar(actor.Id, equipo);
-            _movimientos.Registrar(
-                actor.Id, EntidadMovimiento.Prestamo, prestamo.Id, "Aprobar", EstadoPrestamo.Pendiente.ToString(), prestamo.Estado.ToString(),
-                equipo.CodigoPatrimonial);
-            _movimientos.Registrar(
-                actor.Id, EntidadMovimiento.Equipo, equipo.Id, "Prestar", estadoEquipo, equipo.Estado.ToString(), equipo.CodigoPatrimonial);
+            _movimientos.RegistrarPrestamoYEquipo(
+                actor.Id, prestamo, "Aprobar", EstadoPrestamo.Pendiente.ToString(), equipo, "Prestar", estadoEquipo);
 
             return await GuardarAprobacionAsync(prestamo.Id, equipo.Id, cancellationToken);
         });
 
     public Task<ResultadoOperacion<PrestamoDto>> RechazarAsync(
         Guid id, RechazarPrestamoDto dto, Actor actor, CancellationToken cancellationToken) =>
-        ReglasEnServicios.ComoConflictoAsync(async () =>
-        {
-            ArgumentNullException.ThrowIfNull(dto);
-            if (actor.Rol != RolUsuario.ResponsableTecnologia)
+        ReglasEnServicios.EjecutarAsync(
+            dto, EsResponsable(actor), _validadorRechazo, null,
+            async solicitud =>
             {
-                return ResultadoOperacion<PrestamoDto>.SinPermiso();
-            }
-            if (ResultadoOperacion<PrestamoDto>.SiNoEsValido(await _validadorRechazo.ValidateAsync(dto, cancellationToken)) is { } invalido)
-            {
-                return invalido;
-            }
-            var prestamo = await _prestamos.ObtenerPorIdAsync(id, cancellationToken);
-            if (prestamo is null)
-            {
-                return ResultadoOperacion<PrestamoDto>.NoEncontrado();
-            }
+                if (await _prestamos.ObtenerPorIdAsync(id, cancellationToken) is not { } prestamo)
+                {
+                    return ResultadoOperacion<PrestamoDto>.NoEncontrado();
+                }
 
-            prestamo.Rechazar(actor.Id, dto.Motivo);
-            _movimientos.Registrar(
-                actor.Id, EntidadMovimiento.Prestamo, prestamo.Id, "Rechazar", EstadoPrestamo.Pendiente.ToString(),
-                prestamo.Estado.ToString(), prestamo.Observacion);
-            await _unidad.GuardarAsync(cancellationToken);
-            return await ComoDtoAsync(prestamo.Id, cancellationToken);
-        });
+                prestamo.Rechazar(actor.Id, solicitud.Motivo);
+                _movimientos.Registrar(
+                    actor.Id, EntidadMovimiento.Prestamo, prestamo.Id, "Rechazar", EstadoPrestamo.Pendiente.ToString(),
+                    prestamo.Estado.ToString(), prestamo.Observacion);
+                await _unidad.GuardarAsync(cancellationToken);
+                return await ComoDtoAsync(prestamo.Id, cancellationToken);
+            },
+            cancellationToken);
 
     public Task<ResultadoOperacion<PrestamoDto>> DevolverAsync(
         Guid id, DevolverPrestamoDto dto, Actor actor, CancellationToken cancellationToken) =>
-        ReglasEnServicios.ComoConflictoAsync(async () =>
-        {
-            ArgumentNullException.ThrowIfNull(dto);
-            if (actor.Rol != RolUsuario.ResponsableTecnologia)
+        ReglasEnServicios.EjecutarAsync(
+            dto, EsResponsable(actor), _validadorDevolucion, d => d with { Observaciones = d.Observaciones?.Trim() },
+            async solicitud =>
             {
-                return ResultadoOperacion<PrestamoDto>.SinPermiso();
-            }
+                var fechaReal = solicitud.FechaDevolucionReal ?? _reloj.Hoy;
+                if (fechaReal > _reloj.Hoy)
+                {
+                    return ResultadoOperacion<PrestamoDto>.DatosInvalidos(
+                        CamposFormulario.FechaDevolucionReal, MensajesValidacion.FechaDevolucionRealFutura);
+                }
 
-            var solicitud = dto with { Observaciones = dto.Observaciones?.Trim() };
-            if (ResultadoOperacion<PrestamoDto>.SiNoEsValido(await _validadorDevolucion.ValidateAsync(solicitud, cancellationToken)) is { } invalido)
-            {
-                return invalido;
-            }
-            var fechaReal = solicitud.FechaDevolucionReal ?? _reloj.Hoy;
-            if (fechaReal > _reloj.Hoy)
-            {
-                return ResultadoOperacion<PrestamoDto>.DatosInvalidos(
-                    CamposFormulario.FechaDevolucionReal, MensajesValidacion.FechaDevolucionRealFutura);
-            }
+                var (prestamo, equipo) = await ObtenerConEquipoAsync(id, cancellationToken);
+                if (prestamo is null || equipo is null)
+                {
+                    return ResultadoOperacion<PrestamoDto>.NoEncontrado();
+                }
 
-            var (prestamo, equipo) = await ObtenerConEquipoAsync(id, cancellationToken);
-            if (prestamo is null || equipo is null)
-            {
-                return ResultadoOperacion<PrestamoDto>.NoEncontrado();
-            }
+                prestamo.Devolver(fechaReal, solicitud.Observaciones, equipo);
+                _movimientos.RegistrarPrestamoYEquipo(
+                    actor.Id, prestamo, "Devolver", EstadoPrestamo.Activo.ToString(), equipo, "Liberar", EstadoEquipo.Prestado.ToString());
+                await _unidad.GuardarAsync(cancellationToken);
+                return await ComoDtoAsync(prestamo.Id, cancellationToken);
+            },
+            cancellationToken);
 
-            prestamo.Devolver(fechaReal, solicitud.Observaciones, equipo);
-            _movimientos.Registrar(
-                actor.Id, EntidadMovimiento.Prestamo, prestamo.Id, "Devolver", EstadoPrestamo.Activo.ToString(),
-                prestamo.Estado.ToString(), equipo.CodigoPatrimonial);
-            _movimientos.Registrar(
-                actor.Id, EntidadMovimiento.Equipo, equipo.Id, "Liberar", EstadoEquipo.Prestado.ToString(),
-                equipo.Estado.ToString(), equipo.CodigoPatrimonial);
-            await _unidad.GuardarAsync(cancellationToken);
-            return await ComoDtoAsync(prestamo.Id, cancellationToken);
-        });
+    private static bool EsResponsable(Actor actor) => actor.Rol == RolUsuario.ResponsableTecnologia;
 
     private async Task<(Prestamo? Prestamo, Equipo? Equipo)> ObtenerConEquipoAsync(Guid id, CancellationToken cancellationToken)
     {

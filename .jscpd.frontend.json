@@ -1,0 +1,18 @@
+{
+  "_comentario": "Frontend y guiones e2e; sin pruebas, estilos ni documentos.",
+  "minLines": 4,
+  "minTokens": 30,
+  "ignore": [
+    "**/node_modules/**",
+    "**/*.test.*",
+    "**/test/**",
+    "**/*.css",
+    "**/*.json",
+    "**/*.md",
+    "**/dist/**"
+  ],
+  "reporters": [
+    "json"
+  ],
+  "gitignore": false
+}

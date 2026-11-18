@@ -28,6 +28,7 @@ export function useFormulario({
   manejarResultado,
 }) {
   const [valores, setValores] = useState(valoresIniciales)
+  const [base, setBase] = useState(valoresIniciales) // con lo que se compara para saber si hay cambios sin guardar
   const [errores, setErrores] = useState({})
   const { ejecutando: enviando, alerta, setAlerta, enCurso, iniciar, terminar } = useAccion()
   const [solicitudFoco, setSolicitudFoco] = useState(null)
@@ -171,6 +172,7 @@ export function useFormulario({
   const reiniciar = useCallback(
     (nuevosValores = valoresIniciales) => {
       setValores(nuevosValores)
+      setBase(nuevosValores)
       setErrores({})
       setAlerta(null)
     },
@@ -201,9 +203,15 @@ export function useFormulario({
     [enviando, propsDeCampo],
   )
 
+  const modificado = useMemo(
+    () => JSON.stringify(valores) !== JSON.stringify(base),
+    [valores, base],
+  )
+
   return useMemo(
     () => ({
       valores,
+      modificado,
       errores,
       enviando,
       alerta,
@@ -221,6 +229,7 @@ export function useFormulario({
     }),
     [
       valores,
+      modificado,
       errores,
       enviando,
       alerta,

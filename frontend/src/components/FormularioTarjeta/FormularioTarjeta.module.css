@@ -49,3 +49,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.instruccion {
+  margin: 0 0 var(--espacio-2);
+  font-size: 0.9375rem;
+  color: var(--color-texto-suave);
+}

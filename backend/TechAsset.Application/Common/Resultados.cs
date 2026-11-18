@@ -1,5 +1,7 @@
+using FluentValidation;
 using FluentValidation.Results;
 using TechAsset.Application.DTOs;
+using TechAsset.Application.Interfaces;
 using TechAsset.Domain.Exceptions;
 
 namespace TechAsset.Application.Common;
@@ -119,5 +121,43 @@ public static class ReglasEnServicios
         {
             return ResultadoOperacion<T>.Conflicto(regla);
         }
+    }
+
+    /// <summary>
+    /// El esqueleto que comparten todos los casos de uso con datos de entrada: dto no nulo, rol autorizado (si no, sin permiso),
+    /// normalización opcional, validación (si falla, datos inválidos) y, solo entonces, la operación propia del caso de uso.
+    /// </summary>
+    public static Task<ResultadoOperacion<T>> EjecutarAsync<T, TDto>(
+        TDto dto,
+        bool autorizado,
+        IValidator<TDto> validador,
+        Func<TDto, TDto>? normalizar,
+        Func<TDto, Task<ResultadoOperacion<T>>> operacion,
+        CancellationToken cancellationToken) =>
+        ComoConflictoAsync(async () =>
+        {
+            ArgumentNullException.ThrowIfNull(dto);
+            if (!autorizado)
+            {
+                return ResultadoOperacion<T>.SinPermiso();
+            }
+
+            var solicitud = normalizar is null ? dto : normalizar(dto);
+            if (ResultadoOperacion<T>.SiNoEsValido(await validador.ValidateAsync(solicitud, cancellationToken)) is { } invalido)
+            {
+                return invalido;
+            }
+            return await operacion(solicitud);
+        });
+}
+
+public static class UnidadDeTrabajoExtensions
+{
+    /// <summary>Confirma la transacción y entrega el DTO como resultado exitoso: el final común de los casos de uso que crean o modifican.</summary>
+    public static async Task<ResultadoOperacion<T>> GuardarYDevolverAsync<T>(
+        this IUnidadDeTrabajo unidad, T dto, CancellationToken cancellationToken)
+    {
+        await unidad.GuardarAsync(cancellationToken);
+        return ResultadoOperacion<T>.Exitoso(dto);
     }
 }

@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import Button from '../components/ui/Button.jsx'
-import EstadoVacio from '../components/ui/EstadoVacio.jsx'
 import EtiquetaCodigo from '../components/ui/EtiquetaCodigo.jsx'
 import InsigniaDeEstado from '../components/ui/InsigniaDeEstado.jsx'
 import ModalConfirmacion from '../components/ui/ModalConfirmacion.jsx'
 import PestanasDeEstado from '../components/ui/PestanasDeEstado.jsx'
 import TextInput from '../components/ui/TextInput.jsx'
+import { TEXTOS } from '../constants/messages.js'
 import { ROLES } from '../constants/navegacion.js'
 import { TEXTOS_PRESTAMO } from '../constants/textosEntrada.js'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -165,15 +165,13 @@ export default function PrestamosPage() {
     />
   )
 
-  const vacio = (
-    <EstadoVacio
-      mensaje={
-        esColaborador ? TEXTOS_PRESTAMO.sinPrestamosColaborador : TEXTOS_PRESTAMO.sinPrestamos
-      }
-    >
-      {acciones && esColaborador && <Button to="/prestamos/nuevo">{nuevo}</Button>}
-    </EstadoVacio>
-  )
+  const vacio = {
+    conFiltros: TEXTOS.sinResultadosConFiltros,
+    sinFiltros: esColaborador
+      ? TEXTOS_PRESTAMO.sinPrestamosColaborador
+      : TEXTOS_PRESTAMO.sinPrestamos,
+    accion: acciones && esColaborador ? <Button to="/prestamos/nuevo">{nuevo}</Button> : null,
+  }
 
   const equipoDe = (prestamo) => prestamo?.codigoPatrimonial ?? ''
   const personaDe = (prestamo) => prestamo?.usuarioNombre ?? ''

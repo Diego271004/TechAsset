@@ -50,11 +50,10 @@ public sealed class PrestamosController : ControllerBase
     [ProducesResponseType(typeof(PrestamoDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(MensajeResponse), StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Solicitar([CuerpoOpcional] SolicitarPrestamoDto? dto, CancellationToken cancellationToken)
-    {
-        var solicitud = this.CuerpoOVacio(dto, new SolicitarPrestamoDto(null, null, null));
-        return this.Creado(await _prestamos.SolicitarAsync(solicitud, User.ObtenerActor(), cancellationToken));
-    }
+    public Task<IActionResult> Solicitar([CuerpoOpcional] SolicitarPrestamoDto? dto, CancellationToken cancellationToken) =>
+        this.Ejecutar(
+            dto, new SolicitarPrestamoDto(null, null, null),
+            (solicitud, actor) => _prestamos.SolicitarAsync(solicitud, actor, cancellationToken), creado: true);
 
     /// <summary>S-31: el Responsable registra el préstamo a nombre de un colaborador; queda Activo.</summary>
     [HttpPost("directo")]
@@ -62,11 +61,10 @@ public sealed class PrestamosController : ControllerBase
     [ProducesResponseType(typeof(PrestamoDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(MensajeResponse), StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> RegistrarDirecto([CuerpoOpcional] RegistrarPrestamoDirectoDto? dto, CancellationToken cancellationToken)
-    {
-        var solicitud = this.CuerpoOVacio(dto, new RegistrarPrestamoDirectoDto(null, null, null, null));
-        return this.Creado(await _prestamos.RegistrarDirectoAsync(solicitud, User.ObtenerActor(), cancellationToken));
-    }
+    public Task<IActionResult> RegistrarDirecto([CuerpoOpcional] RegistrarPrestamoDirectoDto? dto, CancellationToken cancellationToken) =>
+        this.Ejecutar(
+            dto, new RegistrarPrestamoDirectoDto(null, null, null, null),
+            (solicitud, actor) => _prestamos.RegistrarDirectoAsync(solicitud, actor, cancellationToken), creado: true);
 
     [HttpPost("{id:guid}/aprobar")]
     [Authorize(Policy = Politicas.DecidirPrestamos)]
@@ -75,19 +73,17 @@ public sealed class PrestamosController : ControllerBase
 
     [HttpPost("{id:guid}/rechazar")]
     [Authorize(Policy = Politicas.DecidirPrestamos)]
-    public async Task<IActionResult> Rechazar(Guid id, [CuerpoOpcional] RechazarPrestamoDto? dto, CancellationToken cancellationToken)
-    {
-        var solicitud = this.CuerpoOVacio(dto, new RechazarPrestamoDto(null));
-        return this.Traducir(await _prestamos.RechazarAsync(id, solicitud, User.ObtenerActor(), cancellationToken));
-    }
+    public Task<IActionResult> Rechazar(Guid id, [CuerpoOpcional] RechazarPrestamoDto? dto, CancellationToken cancellationToken) =>
+        this.Ejecutar(
+            dto, new RechazarPrestamoDto(null),
+            (solicitud, actor) => _prestamos.RechazarAsync(id, solicitud, actor, cancellationToken));
 
     [HttpPost("{id:guid}/devolucion")]
     [Authorize(Policy = Politicas.DecidirPrestamos)]
-    public async Task<IActionResult> Devolver(Guid id, [CuerpoOpcional] DevolverPrestamoDto? dto, CancellationToken cancellationToken)
-    {
-        var solicitud = this.CuerpoOVacio(dto, new DevolverPrestamoDto(null, null));
-        return this.Traducir(await _prestamos.DevolverAsync(id, solicitud, User.ObtenerActor(), cancellationToken));
-    }
+    public Task<IActionResult> Devolver(Guid id, [CuerpoOpcional] DevolverPrestamoDto? dto, CancellationToken cancellationToken) =>
+        this.Ejecutar(
+            dto, new DevolverPrestamoDto(null, null),
+            (solicitud, actor) => _prestamos.DevolverAsync(id, solicitud, actor, cancellationToken));
 
     private async Task<IActionResult> ListarAsync(FiltroPrestamos filtro, CancellationToken cancellationToken) =>
         this.Traducir(await _consultas.ListarPrestamosAsync(filtro, User.ObtenerActor(), cancellationToken));

@@ -1,8 +1,10 @@
+import { useCallback } from 'react'
 import { MENSAJES } from '../constants/messages.js'
 import { TEXTOS_USUARIO } from '../constants/textosEntrada.js'
 import { actualizarUsuario, crearUsuario, obtenerUsuario } from '../services/recursosService.js'
 import { normalizarCorreo, validarUsuario, validarUsuarioEdicion } from '../utils/validators.js'
-import { useFormularioDeEntidad } from './useFormularioDeEntidad.js'
+import { useCargaParaEditar } from './useCargaParaEditar.js'
+import { useFormularioDeRegistro } from './useFormularioDeRegistro.js'
 
 export const RUTA_USUARIOS = '/usuarios'
 
@@ -50,13 +52,25 @@ const MENSAJES_USUARIO = {
 }
 
 /** Registrar (sin id) o editar (con id) un usuario. */
-export const useUsuarioForm = (id) =>
-  useFormularioDeEntidad({
-    id,
-    nuevo: NUEVO,
-    edicion: EDICION,
-    cargar: obtenerUsuario,
-    aValores,
+export function useUsuarioForm(id) {
+  const editando = Boolean(id)
+
+  const enviar = useCallback(
+    (valores, opciones) =>
+      editando ? EDICION.enviar(id, valores, opciones) : NUEVO.enviar(valores, opciones),
+    [editando, id],
+  )
+
+  const formulario = useFormularioDeRegistro({
+    valoresIniciales: editando ? EDICION.valores : NUEVO.valores,
+    validar: editando ? EDICION.validar : NUEVO.validar,
+    enviar,
     rutaListado: RUTA_USUARIOS,
-    mensajes: MENSAJES_USUARIO,
+    mensajeExito: editando ? MENSAJES_USUARIO.actualizado : MENSAJES_USUARIO.registrado,
   })
+
+  const cargarPorId = useCallback(() => obtenerUsuario(id), [id])
+  const carga = useCargaParaEditar(editando ? cargarPorId : null, aValores, formulario.reiniciar)
+
+  return { ...formulario, editando, carga }
+}
