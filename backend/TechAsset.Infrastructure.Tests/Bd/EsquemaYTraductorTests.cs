@@ -175,4 +175,34 @@ public class EsquemaYTraductorTests : IAsyncLifetime
 
     private static PostgresException Postgres(string sqlState, string? restriccion = null) =>
         new("mensaje", "ERROR", "ERROR", sqlState, constraintName: restriccion);
+
+    /// <summary>RN-06: un equipo (o un usuario) con historial de préstamos no se elimina. Dos defensas, probadas por separado.</summary>
+    [FactBd]
+    public async Task RN06_un_equipo_y_un_usuario_con_historial_no_se_pueden_borrar_ni_con_el_rol_de_la_aplicacion_ni_con_el_administrador()
+    {
+        var equipos = await EntornoBd.ContarAsync("SELECT count(*) FROM equipos");
+        var usuarios = await EntornoBd.ContarAsync("SELECT count(*) FROM usuarios");
+        var borrarEquipo = "DELETE FROM equipos WHERE id = (SELECT equipo_id FROM prestamos LIMIT 1)";
+        var borrarUsuario = "DELETE FROM usuarios WHERE id = (SELECT usuario_id FROM prestamos LIMIT 1)";
+
+        // 1) El rol de la aplicación no tiene permiso DELETE (S-08): 42501.
+        foreach (var sql in new[] { borrarEquipo, borrarUsuario })
+        {
+            await using var conexion = new NpgsqlConnection(EntornoBd.AplicacionObligatoria);
+            await conexion.OpenAsync();
+            await using var comando = new NpgsqlCommand(sql, conexion);
+            var error = await Assert.ThrowsAsync<PostgresException>(() => comando.ExecuteNonQueryAsync());
+            Assert.Equal("42501", error.SqlState);
+        }
+
+        // 2) Aun con privilegios de administración, la clave foránea ON DELETE RESTRICT lo impide: 23001.
+        foreach (var sql in new[] { borrarEquipo, borrarUsuario })
+        {
+            var error = await Assert.ThrowsAsync<PostgresException>(() => EntornoBd.EjecutarComoAdminAsync(sql));
+            Assert.Equal("23001", error.SqlState);
+        }
+
+        Assert.Equal(equipos, await EntornoBd.ContarAsync("SELECT count(*) FROM equipos"));
+        Assert.Equal(usuarios, await EntornoBd.ContarAsync("SELECT count(*) FROM usuarios"));
+    }
 }

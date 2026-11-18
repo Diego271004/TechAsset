@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using TechAsset.Application.Common;
 using TechAsset.Application.Interfaces;
 using TechAsset.Domain.Entities;
 
@@ -13,7 +14,7 @@ namespace TechAsset.Infrastructure.Security;
 /// </summary>
 public sealed class JwtTokenGenerator : ITokenGenerator
 {
-    public const string ClaimRol = "rol";
+    public const string ClaimRol = NombresDeClaims.Rol;
 
     private readonly JwtOptions _opciones;
     private readonly TimeProvider _reloj;

@@ -8,7 +8,6 @@ using TechAsset.API.Contracts;
 using TechAsset.Application.Common;
 using TechAsset.Domain.Common;
 using TechAsset.Domain.Enums;
-using TechAsset.Infrastructure.Security;
 
 namespace TechAsset.API.Controllers;
 
@@ -85,7 +84,7 @@ public static class ControllerBaseExtensions
         Guid.Parse(usuario.FindFirst(JwtRegisteredClaimNames.Sub)!.Value);
 
     public static RolUsuario ObtenerRol(this ClaimsPrincipal usuario) =>
-        Enum.Parse<RolUsuario>(usuario.FindFirst(JwtTokenGenerator.ClaimRol)!.Value);
+        Enum.Parse<RolUsuario>(usuario.FindFirst(NombresDeClaims.Rol)!.Value);
 
     public static Actor ObtenerActor(this ClaimsPrincipal usuario) => new(usuario.ObtenerUsuarioId(), usuario.ObtenerRol());
 

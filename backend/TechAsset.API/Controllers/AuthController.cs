@@ -7,7 +7,6 @@ using TechAsset.API.Contracts;
 using TechAsset.Application.Common;
 using TechAsset.Application.DTOs;
 using TechAsset.Application.Interfaces;
-using TechAsset.Infrastructure.Security;
 
 namespace TechAsset.API.Controllers;
 

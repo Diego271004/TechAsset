@@ -1,5 +1,5 @@
 // Comprobaciones de presentación que las pruebas de jsdom no pueden hacer (necesitan un navegador real).
-import { ok, registrarResultado } from './lib.mjs'
+import { ok, registrarResultado } from "./lib.mjs"
 
 export async function sinPalabrasPartidas(pagina, nombre) {
   const partidas = await pagina.evaluate(() => {

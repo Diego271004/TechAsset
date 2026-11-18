@@ -129,16 +129,18 @@ export async function capturar(pagina, destino, nombre, ancho) {
   const medida = await medirDesbordamiento(pagina);
   const desborda = medida.ancho > medida.visible;
   const destinoPermitido = destinoSeguro(destino);
+  // Los guiones ya pueden traer el ancho en el nombre («5-inventario-1280»): no se repite en el archivo.
+  const base = nombre.endsWith(`-${ancho}`) ? nombre : `${nombre}-${ancho}`;
   mkdirSync(destinoPermitido, { recursive: true });
   await pagina.screenshot({
-    path: resolve(destinoPermitido, `${nombre}-${ancho}.png`),
+    path: resolve(destinoPermitido, `${base}.png`),
     fullPage: true,
   });
-  resultados.push({ nombre: `${nombre}-${ancho}`, desborda });
+  resultados.push({ nombre: base, desborda });
   const detalle = `${medida.ancho}px de contenido en ${medida.visible}px visibles`;
   if (desborda)
-    console.log(`   FALLO  ${nombre}-${ancho}: scroll horizontal (${detalle})`);
-  else ok(`${nombre}-${ancho}.png sin scroll horizontal (${detalle})`);
+    console.log(`   FALLO  ${base}: scroll horizontal (${detalle})`);
+  else ok(`${base}.png sin scroll horizontal (${detalle})`);
 }
 
 export const registrarResultado = (nombre, desborda) =>

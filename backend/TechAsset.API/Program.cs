@@ -52,6 +52,8 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
         bearer.MapInboundClaims = false;
         // El 401 no explica por qué falló el token (expirado, firma, emisor...).
         bearer.IncludeErrorDetails = false;
+        // Deshabilitar a alguien o cambiarle el rol corta su sesión en la siguiente petición (ver SesionVigente).
+        bearer.Events = new JwtBearerEvents { OnTokenValidated = SesionVigente.ValidarAsync };
         bearer.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -63,7 +65,7 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
             IssuerSigningKey = jwt.Value.ObtenerClaveFirma(),
             ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
             NameClaimType = JwtRegisteredClaimNames.Name,
-            RoleClaimType = JwtTokenGenerator.ClaimRol,
+            RoleClaimType = NombresDeClaims.Rol,
             ClockSkew = TimeSpan.Zero,
         };
     });
@@ -101,6 +103,7 @@ if (builder.Environment.IsDevelopment())
 var app = builder.Build();
 
 // Primero: cualquier excepción no controlada termina en un 500 sin detalles internos.
+app.UseMiddleware<CabecerasDeSeguridadMiddleware>();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseStatusCodePages();
 

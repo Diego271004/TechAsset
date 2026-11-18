@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TEXTOS } from '../constants/messages.js'
 import { TEXTOS_EQUIPO } from '../constants/textosEntrada.js'
@@ -80,6 +80,17 @@ describe('Listados de salida: la vista vive en la URL', () => {
 
     await waitFor(() => expect(ubicacion()).toHaveTextContent('estado=Baja'))
     expect(ubicacion()).not.toHaveTextContent('pagina')
+  })
+
+  it('el texto que llega tras su pausa y un filtro elegido en ese mismo lapso quedan los dos en la URL', async () => {
+    montarEquipos()
+    await screen.findByText('Equipo 1')
+
+    await userEvent.type(screen.getByLabelText('Buscar equipos'), 'dell')
+    await userEvent.selectOptions(screen.getByLabelText('Estado'), 'Baja') // antes de que pase la pausa del texto
+
+    await waitFor(() => expect(ubicacion()).toHaveTextContent('texto=dell'))
+    expect(ubicacion()).toHaveTextContent('estado=Baja')
   })
 
   it('pulsar un encabezado ordena en el servidor: ascendente, descendente y sin orden', async () => {
@@ -192,5 +203,54 @@ describe('Movimientos (RF-17)', () => {
 
     expect(await screen.findByText(TEXTOS.fechaFormatoInvalido)).toBeInTheDocument()
     expect(ubicacion()).not.toHaveTextContent('hasta')
+  })
+})
+
+describe('Listados de salida: los chips no desaparecen mientras se recarga', () => {
+  it('al cambiar un filtro, los chips y el total siguen en pantalla hasta que llega la lista nueva', async () => {
+    montarEquipos('/equipos?estado=Prestado')
+    await screen.findByText('Equipo 1')
+    let responder
+    listarEquipos.mockReturnValue(new Promise((resolver) => (responder = resolver)))
+
+    await userEvent.selectOptions(screen.getByLabelText('Categoría'), 'Laptops')
+
+    await waitFor(() => expect(ubicacion()).toHaveTextContent('categoria=Laptops'))
+    expect(screen.getByRole('button', { name: TEXTOS.quitarFiltro('Estado') })).toBeInTheDocument()
+    expect(screen.getByText('31 resultados')).toBeInTheDocument()
+    responder(exito(pagina([equipo(1)], 1)))
+    expect(await screen.findByText('1 resultado')).toBeInTheDocument()
+  })
+})
+
+describe('Listados de salida: escribir con pausas no pierde letras', () => {
+  it('si el texto anterior llega a la URL justo cuando se escribe una letra más, el campo conserva lo escrito', async () => {
+    montarEquipos()
+    await screen.findByText('Equipo 1')
+    const campo = screen.getByLabelText('Buscar equipos')
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      fireEvent.change(campo, { target: { value: 'INV-00' } })
+      // En el mismo instante en que vence la pausa de «INV-00» (y pasa a la URL) se escribe una letra más.
+      act(() => {
+        vi.advanceTimersByTime(300)
+        fireEvent.change(campo, { target: { value: 'INV-002' } })
+      })
+      expect(campo).toHaveValue('INV-002')
+      act(() => {
+        vi.advanceTimersByTime(300)
+      })
+      expect(campo).toHaveValue('INV-002')
+      expect(ubicacion()).toHaveTextContent('texto=INV-002')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('un cambio de la URL desde fuera (por ejemplo el botón «Atrás») sí se copia al campo', async () => {
+    montarEquipos('/equipos?texto=dell')
+    await screen.findByText('Equipo 1')
+    expect(screen.getByLabelText('Buscar equipos')).toHaveValue('dell')
   })
 })
