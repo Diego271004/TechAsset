@@ -35,3 +35,5 @@ TechAsset_archivo/
 # Configuración local de agentes (no es parte del sistema)
 CLAUDE.md
 .claude/
+
+tools/demo/.estado/
