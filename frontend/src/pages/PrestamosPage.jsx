@@ -36,6 +36,7 @@ export default function PrestamosPage() {
   const decide = sesion.rol === ROLES.responsable
   const listado = useListado({
     listar: listarPrestamos,
+    claves: ['estado', 'desde', 'hasta'],
     filtrosIniciales: esColaborador ? {} : { estado: 'Pendiente' },
   })
   const [motivo, setMotivo] = useState('')
@@ -63,6 +64,7 @@ export default function PrestamosPage() {
   const columnas = [
     {
       clave: 'equipo',
+      ordenable: 'equipo',
       titulo: TEXTOS_PRESTAMO.columnaEquipo,
       render: (p) => (
         <span className={estilos.equipo}>
@@ -76,6 +78,7 @@ export default function PrestamosPage() {
       : [
           {
             clave: 'persona',
+            ordenable: 'persona',
             titulo: TEXTOS_PRESTAMO.columnaPersona,
             render: (p) => (
               <span className={estilos.equipo}>
@@ -87,6 +90,7 @@ export default function PrestamosPage() {
         ]),
     {
       clave: 'fechas',
+      ordenable: 'fechaPrestamo',
       titulo: TEXTOS_PRESTAMO.columnaFechas,
       render: (p) => (
         <span className={estilos.equipo}>
@@ -101,6 +105,7 @@ export default function PrestamosPage() {
     },
     {
       clave: 'estado',
+      ordenable: 'estado',
       titulo: TEXTOS_PRESTAMO.columnaEstado,
       render: (p) => (
         <span className={estilos.acciones}>
@@ -156,7 +161,7 @@ export default function PrestamosPage() {
   const acciones =
     sesion.rol === ROLES.administrador ? null : <Button to="/prestamos/nuevo">{nuevo}</Button>
 
-  const controles = esColaborador ? null : (
+  const pestanas = esColaborador ? null : (
     <PestanasDeEstado
       pestanas={PESTANAS}
       activa={listado.filtros.estado ?? ''}
@@ -170,6 +175,7 @@ export default function PrestamosPage() {
     sinFiltros: esColaborador
       ? TEXTOS_PRESTAMO.sinPrestamosColaborador
       : TEXTOS_PRESTAMO.sinPrestamos,
+    ilustracion: 'sinPrestamos',
     accion: acciones && esColaborador ? <Button to="/prestamos/nuevo">{nuevo}</Button> : null,
   }
 
@@ -180,7 +186,16 @@ export default function PrestamosPage() {
     <ListadoPage
       titulo={esColaborador ? TEXTOS_PRESTAMO.tituloMios : TEXTOS_PRESTAMO.titulo}
       acciones={acciones}
-      controles={controles}
+      pestanas={pestanas}
+      busqueda={{
+        id: 'prestamos',
+        etiqueta: TEXTOS_PRESTAMO.buscar,
+        ayuda: TEXTOS_PRESTAMO.ayudaBuscar,
+        filtros: [
+          { clave: 'desde', etiqueta: TEXTOS_PRESTAMO.filtroDesde, tipo: 'fecha' },
+          { clave: 'hasta', etiqueta: TEXTOS_PRESTAMO.filtroHasta, tipo: 'fecha' },
+        ],
+      }}
       listado={listado}
       columnas={columnas}
       vacio={vacio}

@@ -26,20 +26,23 @@ public sealed class PrestamosController : ControllerBase
     }
 
     [HttpGet]
+    [ParametrosDeConsultaValidos]
     [ProducesResponseType(typeof(Paginado<PrestamoDto>), StatusCodes.Status200OK)]
     public Task<IActionResult> Listar(
         [FromQuery] string? estado, [FromQuery] Guid? equipoId, [FromQuery] Guid? usuarioId, [FromQuery] DateOnly? desde,
-        [FromQuery] DateOnly? hasta, [FromQuery] int pagina = 1, [FromQuery] int tamano = Pagina.TamanoPorDefecto,
+        [FromQuery] DateOnly? hasta, [FromQuery] string? texto, [FromQuery] string? orden, [FromQuery] string? direccion, [FromQuery] int pagina = 1, [FromQuery] int tamano = Pagina.TamanoPorDefecto,
         CancellationToken cancellationToken = default) =>
-        ListarAsync(new FiltroPrestamos(estado, equipoId, usuarioId, desde, hasta, false, pagina, tamano), cancellationToken);
+        ListarAsync(new FiltroPrestamos(estado, equipoId, usuarioId, desde, hasta, false, pagina, tamano, texto, orden, direccion), cancellationToken);
 
     /// <summary>RF-12: los préstamos Activo, los más próximos a vencer primero.</summary>
     [HttpGet("activos")]
+    [ParametrosDeConsultaValidos]
     [Authorize(Policy = Politicas.Gestion)]
     public Task<IActionResult> Activos(
-        [FromQuery] Guid? equipoId, [FromQuery] Guid? usuarioId, [FromQuery] int pagina = 1,
+        [FromQuery] Guid? equipoId, [FromQuery] Guid? usuarioId, [FromQuery] string? texto, [FromQuery] string? orden,
+        [FromQuery] string? direccion, [FromQuery] int pagina = 1,
         [FromQuery] int tamano = Pagina.TamanoPorDefecto, CancellationToken cancellationToken = default) =>
-        ListarAsync(new FiltroPrestamos(null, equipoId, usuarioId, null, null, true, pagina, tamano), cancellationToken);
+        ListarAsync(new FiltroPrestamos(null, equipoId, usuarioId, null, null, true, pagina, tamano, texto, orden, direccion), cancellationToken);
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Obtener(Guid id, CancellationToken cancellationToken) =>

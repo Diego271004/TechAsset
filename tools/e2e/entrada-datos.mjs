@@ -8,7 +8,9 @@ import {
   BASE,
   abrirNavegador,
   api,
-  capturar as capturarLib,
+  abrirRegistrandoConsola,
+  capturarPaginaCompleta,
+  verificarConsola,
   carpeta,
   crearVerificador,
   sesionesPorRol,
@@ -17,14 +19,7 @@ import {
   terminar,
 } from "./lib.mjs";
 
-/** Captura la página completa: primero se agranda la ventana al alto del documento (así la barra y el menú fijos no se parten). */
-async function capturar(pagina, destino, nombre, ancho) {
-  const vista = pagina.viewportSize();
-  const alto = await pagina.evaluate(() => document.documentElement.scrollHeight);
-  await pagina.setViewportSize({ width: vista.width, height: Math.max(vista.height, alto) });
-  await capturarLib(pagina, destino, nombre, ancho);
-  await pagina.setViewportSize(vista);
-}
+const capturar = capturarPaginaCompleta;
 
 const evidencias = carpeta("../TechAsset_archivo/evidencias/entrada-datos");
 const navegador = await abrirNavegador();
@@ -34,20 +29,7 @@ const CORREO_NUEVO = `e2e.${marca.toLowerCase()}@innovatech.com.pe`;
 const CODIGO_NUEVO = `E2E-${marca}`;
 const erroresDeConsola = [];
 
-/** Abre una página con la sesión indicada y registra los errores de consola (los 4xx esperados no cuentan). */
-async function abrir(sesion, ruta, ancho = "escritorio", tema = "claro") {
-  const pagina = await nuevaPagina(navegador, ancho, sesion, tema);
-  pagina.on("pageerror", (e) => erroresDeConsola.push(`${ruta}: ${e.message}`));
-  pagina.on(
-    "console",
-    (m) =>
-      m.type() === "error" &&
-      !/Failed to load resource/.test(m.text()) &&
-      erroresDeConsola.push(`${ruta}: ${m.text()}`),
-  );
-  await pagina.goto(`${BASE}${ruta}`);
-  return pagina;
-}
+const abrir = (...argumentos) => abrirRegistrandoConsola(navegador, erroresDeConsola, ...argumentos);
 const cerrar = (pagina) => pagina.context().close();
 const textoDeError = (pagina, etiqueta) =>
   pagina.getByLabel(etiqueta, { exact: true }).evaluate((campo) => {
@@ -355,8 +337,7 @@ try {
   await capturar(p, evidencias, "4-devolucion-formulario-oscuro", "1280");
   await cerrar(p);
 
-  paso("Consola");
-  verificar(erroresDeConsola.length === 0, `cero errores de consola en todos los recorridos (${erroresDeConsola.length}${erroresDeConsola.length ? ": " + erroresDeConsola[0] : ""})`);
+  verificarConsola(verificar, erroresDeConsola);
 } finally {
   await navegador.close();
 }

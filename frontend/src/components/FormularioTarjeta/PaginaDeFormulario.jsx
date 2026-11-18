@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { TEXTOS } from '../../constants/messages.js'
-import AlertMessage from '../ui/AlertMessage.jsx'
-import Button from '../ui/Button.jsx'
+import AvisoDeError from '../AvisoDeError/AvisoDeError.jsx'
 import EsqueletoDeLista from '../ui/EsqueletoDeLista.jsx'
 import ModalConfirmacion from '../ui/ModalConfirmacion.jsx'
 import FormularioTarjeta from './FormularioTarjeta.jsx'
@@ -27,12 +26,7 @@ export default function PaginaDeFormulario({
     return carga.cargando ? (
       <EsqueletoDeLista texto={TEXTOS.cargando} />
     ) : (
-      <AlertMessage tipo="error">
-        {carga.error ?? mensajeSinDatos}{' '}
-        <Button variante="enlace" onClick={carga.recargar}>
-          {TEXTOS.reintentar}
-        </Button>
-      </AlertMessage>
+      <AvisoDeError mensaje={carga.error ?? mensajeSinDatos} alReintentar={carga.recargar} />
     )
   }
 

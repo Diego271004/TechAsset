@@ -56,6 +56,7 @@ const partesEnLima = (ahora) =>
       month: '2-digit',
       day: '2-digit',
       hour: '2-digit',
+      minute: '2-digit',
       hourCycle: 'h23',
     })
       .formatToParts(ahora)
@@ -65,6 +66,15 @@ const partesEnLima = (ahora) =>
 export function hoyEnLima(ahora = new Date()) {
   const { day, month, year } = partesEnLima(ahora)
   return `${day}/${month}/${year}`
+}
+
+/** «18/11/2026 14:35», en hora de Lima, para fechas con hora (historial de movimientos). */
+export function fechaHoraEnLima(iso) {
+  if (!iso) return ''
+  const fecha = new Date(iso)
+  if (Number.isNaN(fecha.getTime())) return ''
+  const { day, month, year, hour, minute } = partesEnLima(fecha)
+  return `${day}/${month}/${year} ${hour}:${minute}`
 }
 
 export const horaEnLima = (ahora = new Date()) => Number(partesEnLima(ahora).hour)

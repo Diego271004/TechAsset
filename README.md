@@ -2,7 +2,7 @@
 
 Sistema web de inventario y préstamo de equipos tecnológicos de Innovatech Solutions S.A.C. (caso práctico integrador del curso Construcción de Software). Backend en ASP.NET Core (.NET 8) con Clean Architecture, PostgreSQL y frontend en React + Vite.
 
-> **Estado: Fase 5 (reutilización y refinamiento) construida.** Sobre la entrada de datos de la Fase 4 (usuarios, equipos, préstamos y devoluciones, por la interfaz y contra la API real), la Fase 5 refactoriza el backend (servicios, validadores y controladores comparten su esqueleto), mide la duplicación con configuración versionada (`.jscpd.*.json`), agrega a los formularios el aviso de campos obligatorios y la confirmación al salir con cambios sin guardar (evaluación heurística propia) y demuestra el principio abierto/cerrado con una regla de préstamo nueva que no toca las demás. Los reportes, los indicadores del dashboard y el historial llegan en la Fase 6. Este README se completa en la Fase 8.
+> **Estado: Fase 6 (salida de datos) construida.** Además de la entrada de datos, ya se consulta todo por la interfaz y contra la API real: listados de equipos, usuarios, préstamos (historial y activos, con los vencidos marcados con texto) y movimientos, con búsqueda, filtros combinables, orden, paginación y total en el servidor, chips de filtros activos y una URL que conserva la vista; Inicio con los seis indicadores del caso y tres gráficos con su tabla alternativa; y Reportes (equipos disponibles y prestados, préstamos por área y movimientos) con exportación a CSV (UTF-8 con BOM, sin inyección de fórmulas) y vista imprimible. Faltan las pruebas finales de integración, el empaquetado y el README completo (Fases 7 y 8).
 
 ```
 backend/    TechAsset.Domain · .Application · .Infrastructure · .API y sus proyectos de pruebas
@@ -114,7 +114,8 @@ Pruebas de extremo a extremo de la entrada de datos (escenarios 1 a 4 del caso c
 ```bash
 cd tools/e2e
 CLAVE_PRUEBA=<clave de prueba> node entrada-datos.mjs   # registrar usuario, equipo, préstamo y devolución, con capturas
-CLAVE_PRUEBA=<clave de prueba> node axe-entrada.mjs     # axe (WCAG 2.2 AA) en 19 pantallas, claro y oscuro, 1280, 375 y 320 px
+CLAVE_PRUEBA=<clave de prueba> node axe-entrada.mjs     # axe (WCAG 2.2 AA) en 30 pantallas, claro y oscuro, 1280, 375 y 320 px
+CLAVE_PRUEBA=<clave de prueba> node salida-datos.mjs      # escenarios 5 a 7: inventario, préstamos, dashboard, reportes (CSV e impresión) y movimientos, cada número contra la API
 ```
 
 Medir la duplicación (jscpd; los parámetros y la política sobre los `using` de C# están en los archivos de configuración de la raíz):

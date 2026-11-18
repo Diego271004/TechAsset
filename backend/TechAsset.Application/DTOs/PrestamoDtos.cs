@@ -33,4 +33,5 @@ public sealed record PrestamoDto(
 
 /// <summary>Para el Colaborador el servidor fuerza UsuarioId a su propio Id.</summary>
 public sealed record FiltroPrestamos(
-    string? Estado, Guid? EquipoId, Guid? UsuarioId, DateOnly? Desde, DateOnly? Hasta, bool SoloActivos, int Pagina, int TamanoPagina);
+    string? Estado, Guid? EquipoId, Guid? UsuarioId, DateOnly? Desde, DateOnly? Hasta, bool SoloActivos, int Pagina, int TamanoPagina,
+    string? Texto = null, string? Orden = null, string? Direccion = null);

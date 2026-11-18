@@ -12,8 +12,10 @@ import LoginPage from './pages/LoginPage.jsx'
 import DevolucionPage from './pages/DevolucionPage.jsx'
 import EquipoFormPage from './pages/EquipoFormPage.jsx'
 import EquiposPage from './pages/EquiposPage.jsx'
+import MovimientosPage from './pages/MovimientosPage.jsx'
 import PrestamoFormPage from './pages/PrestamoFormPage.jsx'
 import PrestamosPage from './pages/PrestamosPage.jsx'
+import ReportesPage from './pages/ReportesPage.jsx'
 import UsuarioFormPage from './pages/UsuarioFormPage.jsx'
 import UsuariosPage from './pages/UsuariosPage.jsx'
 import RutaProtegida from './routes/RutaProtegida.jsx'
@@ -37,6 +39,8 @@ const PANTALLAS = {
   '/prestamos': PrestamosPage,
   '/prestamos/nuevo': PrestamoFormPage,
   '/prestamos/:id/devolver': DevolucionPage,
+  '/reportes': ReportesPage,
+  '/movimientos': MovimientosPage,
 }
 
 export default function App() {

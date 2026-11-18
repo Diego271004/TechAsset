@@ -70,6 +70,7 @@ export const TEXTOS_EQUIPO = Object.freeze({
   buscar: 'Buscar equipos',
   ayudaBuscar: 'Busca por código, nombre o marca',
   filtroEstado: 'Estado',
+  filtroMarca: 'Marca',
   filtroCategoria: 'Categoría',
   todosLosEstados: 'Todos los estados',
   todasLasCategorias: 'Todas las categorías',
@@ -113,6 +114,12 @@ export const MOTIVO_NO_PRESTABLE = Object.freeze({
 })
 
 export const TEXTOS_PRESTAMO = Object.freeze({
+  misActivos: 'Mis préstamos activos',
+  misPendientes: 'Mis solicitudes pendientes',
+  buscar: 'Buscar préstamos',
+  ayudaBuscar: 'Por código o nombre del equipo, o por persona.',
+  filtroDesde: 'Prestado desde',
+  filtroHasta: 'Prestado hasta',
   titulo: 'Préstamos',
   tituloMios: 'Mis préstamos',
   solicitar: 'Solicitar préstamo',

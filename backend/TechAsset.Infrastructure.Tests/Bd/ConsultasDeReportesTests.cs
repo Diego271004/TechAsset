@@ -116,7 +116,9 @@ public class ConsultasDeReportesTests : IAsyncLifetime
         var laptopsDell = await Consultar(s => s.ListarEquiposAsync(new FiltroEquipos("dell", null, "Laptops", 1, 100), CancellationToken.None));
         var porCodigo = await Consultar(s => s.ListarEquiposAsync(new FiltroEquipos("inv-0013", null, null, 1, 10), CancellationToken.None));
 
-        Assert.Equal((30, 10, 10), (pagina1.Total, pagina1.Elementos.Count, pagina2.Elementos.Count));
+        // El total sale de contar la tabla, no de un número fijo: otras pruebas y los e2e pueden haber agregado equipos.
+        var total = await EntornoBd.ContarAsync("SELECT count(*) FROM equipos");
+        Assert.Equal((total, Math.Min(10, total), Math.Clamp(total - 10, 0, 10)), (pagina1.Total, (long)pagina1.Elementos.Count, (long)pagina2.Elementos.Count));
         Assert.Empty(pagina1.Elementos.Select(e => e.Id).Intersect(pagina2.Elementos.Select(e => e.Id)));
         Assert.Equal(await EntornoBd.ContarAsync("SELECT count(*) FROM equipos WHERE estado = 'Prestado'"), prestados.Total);
         Assert.Equal(await EntornoBd.ContarAsync("SELECT count(*) FROM equipos WHERE categoria = 'Laptops' AND marca ILIKE '%dell%'"), laptopsDell.Total);

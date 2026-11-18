@@ -23,3 +23,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Seis indicadores (el Dashboard de gestión): tres por fila en escritorio, dos en tabletas, uno en el móvil. */
+@media (min-width: 1024px) {
+  .tres {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

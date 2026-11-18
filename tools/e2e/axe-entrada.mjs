@@ -50,6 +50,25 @@ const PANTALLAS = [
     esperar: titulo("Registrar usuario"),
     preparar: enviarVacio("Registrar usuario"),
   },
+  // ---- Fase 6: salida de datos
+  { id: "dashboard-gestion", rol: "admin", ruta: "/dashboard", esperar: async (p) => p.getByRole("region", { name: "Equipos por estado" }).waitFor() },
+  {
+    id: "dashboard-tabla-alternativa",
+    rol: "admin",
+    ruta: "/dashboard",
+    esperar: async (p) => p.getByRole("region", { name: "Préstamos por área" }).waitFor(),
+    preparar: async (p) => {
+      while ((await p.getByRole("button", { name: "Ver como tabla" }).count()) > 0) await p.getByRole("button", { name: "Ver como tabla" }).first().click();
+    },
+  },
+  { id: "dashboard-colaborador", rol: "colaborador", ruta: "/dashboard", esperar: async (p) => p.locator('a[href="/prestamos?estado=Activo"]').waitFor() },
+  { id: "equipos-filtrados", rol: "responsable", ruta: "/equipos?estado=Prestado&categoria=Laptops&orden=nombre", esperar: async (p) => p.getByRole("list", { name: "Filtros activos" }).waitFor() },
+  { id: "equipos-sin-resultados", rol: "responsable", ruta: "/equipos?texto=zzzzzz", esperar: async (p) => p.getByText("No hay equipos con esos filtros.").waitFor() },
+  { id: "prestamos-activos", rol: "responsable", ruta: "/prestamos?estado=Activo", esperar: async (p) => p.getByRole("table").waitFor() },
+  { id: "prestamos-historial-filtrado", rol: "responsable", ruta: "/prestamos?estado=&texto=torres&desde=2026-01-01", esperar: async (p) => p.getByRole("list", { name: "Filtros activos" }).waitFor() },
+  { id: "reportes", rol: "admin", ruta: "/reportes", esperar: async (p) => p.getByText(/\d+ filas?/).first().waitFor() },
+  { id: "movimientos", rol: "admin", ruta: "/movimientos", esperar: async (p) => p.getByRole("table").waitFor() },
+  { id: "movimientos-sin-resultados", rol: "admin", ruta: "/movimientos?texto=zzzzzz", esperar: async (p) => p.getByText("No hay resultados con esos filtros.").waitFor() },
   {
     id: "usuario-modal-salir-sin-guardar",
     rol: "admin",

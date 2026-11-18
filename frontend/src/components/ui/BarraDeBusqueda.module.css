@@ -16,3 +16,19 @@
   width: 100%;
   max-width: 220px;
 }
+
+/* «Ordenar por» solo se ve donde los encabezados de la tabla no están (en el móvil la tabla se vuelve tarjetas). */
+.soloMovil {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .soloMovil {
+    display: block;
+  }
+
+  .busqueda,
+  .filtro {
+    max-width: none;
+  }
+}

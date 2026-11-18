@@ -95,6 +95,11 @@ public static class MensajesValidacion
     public const string EquipoCambioConcurrente =
         "El equipo fue modificado por otra persona al mismo tiempo. Actualiza la pantalla e inténtalo de nuevo.";
 
+    public const string ParametroInvalido = "El valor indicado no es válido.";
+    public const string OrdenInvalido = "Elige una columna de la lista para ordenar.";
+    public const string DireccionInvalida = "El orden debe ser ascendente o descendente.";
+    public const string RangoDeFechasInvalido = "La fecha inicial no puede ser posterior a la fecha final.";
+
     public static string CorreoDominioNoInstitucional(string dominio) =>
         $"Usa tu correo institucional (termina en @{dominio}).";
 }

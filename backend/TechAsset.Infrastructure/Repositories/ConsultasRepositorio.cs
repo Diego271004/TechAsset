@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using TechAsset.Application.Common;
 using TechAsset.Application.DTOs;
@@ -51,9 +52,18 @@ public sealed class ConsultasRepositorio : IConsultasRepositorio
             consulta = consulta.Where(usuario => EF.Functions.ILike(usuario.Area, patronArea, "\\"));
         }
 
+        var descendente = Orden.EsDescendente(filtro.Direccion);
+        var ordenada = filtro.Orden switch
+        {
+            "correo" => Ordenar(consulta, usuario => usuario.Correo, descendente),
+            "rol" => Ordenar(consulta, usuario => usuario.Rol, descendente),
+            "area" => Ordenar(consulta, usuario => usuario.Area, descendente),
+            "estado" => Ordenar(consulta, usuario => usuario.Habilitado, descendente),
+            "nombre" when descendente => consulta.OrderByDescending(usuario => usuario.Apellidos).ThenByDescending(usuario => usuario.Nombres),
+            _ => consulta.OrderBy(usuario => usuario.Apellidos).ThenBy(usuario => usuario.Nombres),
+        };
         return await PaginarAsync(
-            consulta.OrderBy(usuario => usuario.Apellidos).ThenBy(usuario => usuario.Nombres).ThenBy(usuario => usuario.Id),
-            filtro.Pagina, filtro.TamanoPagina, usuario => usuario.ADto(), cancellationToken);
+            ordenada.ThenBy(usuario => usuario.Id), filtro.Pagina, filtro.TamanoPagina, usuario => usuario.ADto(), cancellationToken);
     }
 
     public async Task<UsuarioDto?> ObtenerUsuarioAsync(Guid id, CancellationToken cancellationToken) =>
@@ -93,9 +103,23 @@ public sealed class ConsultasRepositorio : IConsultasRepositorio
         {
             consulta = consulta.Where(equipo => equipo.Categoria == filtro.Categoria);
         }
+        if (filtro.Marca is { } marca)
+        {
+            var patronMarca = Patron(marca);
+            consulta = consulta.Where(equipo => EF.Functions.ILike(equipo.Marca, patronMarca, "\\"));
+        }
 
+        var descendente = Orden.EsDescendente(filtro.Direccion);
+        var ordenada = filtro.Orden switch
+        {
+            "nombre" => Ordenar(consulta, equipo => equipo.Nombre, descendente),
+            "categoria" => Ordenar(consulta, equipo => equipo.Categoria, descendente),
+            "marca" => Ordenar(consulta, equipo => equipo.Marca, descendente),
+            "estado" => Ordenar(consulta, equipo => equipo.Estado, descendente),
+            _ => Ordenar(consulta, equipo => equipo.CodigoPatrimonial, descendente),
+        };
         return await PaginarAsync(
-            consulta.OrderBy(equipo => equipo.CodigoPatrimonial), filtro.Pagina, filtro.TamanoPagina, equipo => equipo.ADto(), cancellationToken);
+            ordenada.ThenBy(equipo => equipo.Id), filtro.Pagina, filtro.TamanoPagina, equipo => equipo.ADto(), cancellationToken);
     }
 
     public async Task<EquipoDto?> ObtenerEquipoAsync(Guid id, CancellationToken cancellationToken) =>
@@ -143,10 +167,29 @@ public sealed class ConsultasRepositorio : IConsultasRepositorio
         }
 
         var filas = Filas(prestamos);
-        var ordenadas = filtro.SoloActivos
-            ? filas.OrderBy(fila => fila.Prestamo.FechaDevolucion).ThenBy(fila => fila.Prestamo.Id)
-            : filas.OrderByDescending(fila => fila.Prestamo.FechaPrestamo).ThenBy(fila => fila.Prestamo.Id);
-        return await PaginarAsync(ordenadas, filtro.Pagina, filtro.TamanoPagina, fila => ADto(fila, hoy), cancellationToken);
+        if (filtro.Texto is { } texto)
+        {
+            var patron = Patron(texto);
+            filas = filas.Where(fila =>
+                EF.Functions.ILike(fila.CodigoPatrimonial, patron, "\\") || EF.Functions.ILike(fila.EquipoNombre, patron, "\\")
+                || EF.Functions.ILike(fila.UsuarioNombre, patron, "\\"));
+        }
+
+        // Sin orden pedido: los activos, los que vencen antes primero; el resto, del más reciente al más antiguo.
+        var vencimientoPrimero = filtro.SoloActivos || estado == EstadoPrestamo.Activo;
+        var descendente = filtro.Orden is null ? !vencimientoPrimero : Orden.EsDescendente(filtro.Direccion);
+        var ordenadas = filtro.Orden switch
+        {
+            "fechaDevolucion" => Ordenar(filas, fila => fila.Prestamo.FechaDevolucion, descendente),
+            "equipo" => Ordenar(filas, fila => fila.CodigoPatrimonial, descendente),
+            "persona" => Ordenar(filas, fila => fila.UsuarioNombre, descendente),
+            "estado" => Ordenar(filas, fila => fila.Prestamo.Estado, descendente),
+            "fechaPrestamo" => Ordenar(filas, fila => fila.Prestamo.FechaPrestamo, descendente),
+            _ => vencimientoPrimero
+                ? Ordenar(filas, fila => fila.Prestamo.FechaDevolucion, false)
+                : Ordenar(filas, fila => fila.Prestamo.FechaPrestamo, true),
+        };
+        return await PaginarAsync(ordenadas.ThenBy(fila => fila.Prestamo.Id), filtro.Pagina, filtro.TamanoPagina, fila => ADto(fila, hoy), cancellationToken);
     }
 
     public async Task<PrestamoDto?> ObtenerPrestamoAsync(Guid id, DateOnly hoy, CancellationToken cancellationToken)
@@ -251,10 +294,24 @@ public sealed class ConsultasRepositorio : IConsultasRepositorio
 
         var consulta = from movimiento in movimientos
                        join actor in Usuarios on movimiento.ActorId equals actor.Id
-                       orderby movimiento.FechaHora descending, movimiento.Id
-                       select new { Movimiento = movimiento, ActorNombre = actor.Nombres + " " + actor.Apellidos };
+                       select new FilaMovimiento { Movimiento = movimiento, ActorNombre = actor.Nombres + " " + actor.Apellidos };
+        if (filtro.Texto is { } texto)
+        {
+            var patron = Patron(texto);
+            consulta = consulta.Where(fila =>
+                EF.Functions.ILike(fila.Movimiento.Accion, patron, "\\") || EF.Functions.ILike(fila.ActorNombre, patron, "\\")
+                || (fila.Movimiento.Detalle != null && EF.Functions.ILike(fila.Movimiento.Detalle, patron, "\\")));
+        }
+        var descendente = filtro.Orden is null || filtro.Orden == "fecha" ? filtro.Direccion is null || Orden.EsDescendente(filtro.Direccion) : Orden.EsDescendente(filtro.Direccion);
+        var ordenada = filtro.Orden switch
+        {
+            "actor" => Ordenar(consulta, fila => fila.ActorNombre, descendente),
+            "entidad" => Ordenar(consulta, fila => fila.Movimiento.Entidad, descendente),
+            "accion" => Ordenar(consulta, fila => fila.Movimiento.Accion, descendente),
+            _ => Ordenar(consulta, fila => fila.Movimiento.FechaHora, descendente),
+        };
         return await PaginarAsync(
-            consulta, filtro.Pagina, filtro.TamanoPagina,
+            ordenada.ThenBy(fila => fila.Movimiento.Id), filtro.Pagina, filtro.TamanoPagina,
             fila => new MovimientoDto(
                 fila.Movimiento.Id, fila.Movimiento.FechaHora, fila.Movimiento.ActorId, fila.ActorNombre, fila.Movimiento.Entidad.ToString(),
                 fila.Movimiento.EntidadId, fila.Movimiento.Accion, fila.Movimiento.EstadoAnterior, fila.Movimiento.EstadoNuevo,
@@ -262,7 +319,16 @@ public sealed class ConsultasRepositorio : IConsultasRepositorio
             cancellationToken);
     }
 
+    private sealed class FilaMovimiento
+    {
+        public required Movimiento Movimiento { get; init; }
+        public required string ActorNombre { get; init; }
+    }
+
     // ---------------------------------------------------------------- utilidades
+
+    private static IOrderedQueryable<T> Ordenar<T, TClave>(IQueryable<T> consulta, Expression<Func<T, TClave>> clave, bool descendente) =>
+        descendente ? consulta.OrderByDescending(clave) : consulta.OrderBy(clave);
 
     /// <summary>Patrón de ILIKE «contiene»: escapa % _ y \ para que la búsqueda sea literal.</summary>
     private static string Patron(string texto) =>

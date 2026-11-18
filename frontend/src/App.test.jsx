@@ -134,14 +134,9 @@ describe('listado de Usuarios', () => {
   it('muestra la tabla con el rol legible y el estado con icono y texto', async () => {
     await renderApp('/usuarios', SESIONES.administrador)
     expect(await screen.findByText('carla.rojas@innovatech.com.pe')).toBeInTheDocument()
-    expect(screen.getAllByRole('columnheader').map((c) => c.textContent)).toEqual([
-      'Nombre',
-      'Correo',
-      'Área',
-      'Rol',
-      'Estado',
-      'Acciones',
-    ])
+    expect(
+      screen.getAllByRole('columnheader').map((c) => c.textContent.replace(/[↕▲▼]/g, '')),
+    ).toEqual(['Nombre', 'Correo', 'Área', 'Rol', 'Estado', 'Acciones'])
     const tabla = within(screen.getByRole('table'))
     expect(tabla.getAllByText('Responsable de Tecnología')).toHaveLength(2)
     expect(tabla.getAllByText('Habilitado')).toHaveLength(2)

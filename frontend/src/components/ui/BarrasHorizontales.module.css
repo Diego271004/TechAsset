@@ -1,0 +1,98 @@
+.grafico {
+  padding: var(--espacio-3);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+  box-shadow: var(--elevacion-tarjeta);
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1) var(--espacio-2);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--espacio-2);
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.nota {
+  margin: 0 0 var(--espacio-2);
+  font-size: 0.875rem;
+  color: var(--color-texto-suave);
+}
+
+.lista {
+  display: grid;
+  gap: var(--espacio-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: minmax(150px, 14rem) minmax(60px, 1fr) auto;
+  gap: var(--espacio-2);
+  align-items: center;
+}
+
+.etiqueta {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-texto);
+}
+
+/* La pista y la barra se apoyan en la base (izquierda); la barra tiene el extremo de datos redondeado. */
+.pista {
+  display: block;
+  height: 16px;
+  background: var(--fondo-fila-alterna);
+  border-radius: 0 4px 4px 0;
+}
+
+.barra {
+  display: block;
+  height: 100%;
+  background: var(--color-primario);
+  border-radius: 0 4px 4px 0;
+}
+
+.valor {
+  min-width: 2.5ch;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-texto);
+  text-align: right;
+}
+
+@media (max-width: 599px) {
+  .fila {
+    grid-template-columns: 1fr auto;
+  }
+
+  .pista {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .grafico {
+    padding: var(--espacio-2);
+  }
+}
+
+@media print {
+  .grafico {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+
+  .barra {
+    background: #000;
+    print-color-adjust: exact;
+  }
+}
