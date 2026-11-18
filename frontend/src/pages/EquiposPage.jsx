@@ -28,7 +28,7 @@ export default function EquiposPage() {
   const { sesion } = useAuth()
   const { avisar } = useAvisos()
   const gestiona = sesion.rol !== ROLES.colaborador
-  const listado = useListado({ listar: listarEquipos })
+  const listado = useListado({ listar: listarEquipos, claves: ['estado', 'categoria', 'marca'] })
   const [nuevoEstado, setNuevoEstado] = useState('')
 
   const accion = useAccionConfirmada({
@@ -49,14 +49,16 @@ export default function EquiposPage() {
   const columnas = [
     {
       clave: 'codigoPatrimonial',
+      ordenable: 'codigo',
       titulo: TEXTOS_EQUIPO.columnaCodigo,
       render: (equipo) => <EtiquetaCodigo codigo={equipo.codigoPatrimonial} />,
     },
-    { clave: 'nombre', titulo: TEXTOS_EQUIPO.columnaNombre },
-    { clave: 'categoria', titulo: TEXTOS_EQUIPO.columnaCategoria },
-    { clave: 'marca', titulo: TEXTOS_EQUIPO.columnaMarca },
+    { clave: 'nombre', ordenable: 'nombre', titulo: TEXTOS_EQUIPO.columnaNombre },
+    { clave: 'categoria', ordenable: 'categoria', titulo: TEXTOS_EQUIPO.columnaCategoria },
+    { clave: 'marca', ordenable: 'marca', titulo: TEXTOS_EQUIPO.columnaMarca },
     {
       clave: 'estado',
+      ordenable: 'estado',
       titulo: TEXTOS_EQUIPO.columnaEstado,
       render: (equipo) => <InsigniaDeEstado estado={equipo.estado} />,
     },
@@ -114,6 +116,7 @@ export default function EquiposPage() {
             opciones: OPCIONES_CATEGORIA,
             textoVacio: TEXTOS_EQUIPO.todasLasCategorias,
           },
+          { clave: 'marca', etiqueta: TEXTOS_EQUIPO.filtroMarca, tipo: 'texto' },
         ],
       }}
       listado={listado}
@@ -121,6 +124,7 @@ export default function EquiposPage() {
       vacio={{
         conFiltros: TEXTOS_EQUIPO.sinCoincidencias,
         sinFiltros: gestiona ? TEXTOS_EQUIPO.sinEquipos : TEXTOS.noHayDatos,
+        ilustracion: 'sinEquipos',
         accion: gestiona ? <Button to="/equipos/nuevo">{TEXTOS_EQUIPO.nuevo}</Button> : null,
       }}
       extra={

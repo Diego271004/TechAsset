@@ -50,3 +50,16 @@ export const devolverPrestamo = (id, datos, opciones) =>
 /** Colaboradores habilitados para elegir a quién se registra un préstamo directo (solo el Responsable). */
 export const buscarColaboradores = (texto, { signal } = {}) =>
   llamarApi(`/colaboradores${consulta({ texto })}`, { signal })
+
+// ---- Historial de movimientos (RF-17; solo el Administrador)
+export const listarMovimientos = (filtro, { signal } = {}) =>
+  llamarApi(`/movimientos${consulta(filtro)}`, { signal })
+
+// ---- Dashboard y reportes (RF-13 a RF-16; Administrador y Responsable)
+export const obtenerDashboard = ({ signal } = {}) => llamarApi('/reportes/dashboard', { signal })
+export const equiposPorEstado = ({ signal } = {}) =>
+  llamarApi('/reportes/equipos-por-estado', { signal })
+export const equiposMasUtilizados = (limite = 5, { signal } = {}) =>
+  llamarApi(`/reportes/equipos-mas-utilizados${consulta({ limite })}`, { signal })
+export const prestamosPorArea = ({ signal } = {}) =>
+  llamarApi('/reportes/prestamos-por-area', { signal })

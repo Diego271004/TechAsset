@@ -7,7 +7,7 @@ import Button from '../ui/Button.jsx'
 import { Icono } from '../ui/Icono.jsx'
 import estilos from './Layout.module.css'
 
-const esRutaDeAdministracion = (ruta) => ruta === '/usuarios'
+const esRutaDeAdministracion = (ruta) => ruta === '/usuarios' || ruta === '/movimientos'
 
 function Opcion({ opcion, colapsado, alCerrar }) {
   return (

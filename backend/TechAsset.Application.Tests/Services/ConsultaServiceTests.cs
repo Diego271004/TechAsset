@@ -1,6 +1,7 @@
 using TechAsset.Application.Common;
 using TechAsset.Application.DTOs;
 using TechAsset.Application.Tests.Fakes;
+using TechAsset.Domain.Common;
 using TechAsset.Domain.Enums;
 
 namespace TechAsset.Application.Tests.Services;
@@ -39,6 +40,60 @@ public class ConsultaServiceTests
 
         Assert.Equal(EstadoOperacion.DatosInvalidos, resultado.Estado);
         Assert.Contains(estado is null ? CamposFormulario.Categoria : CamposFormulario.Estado, resultado.Errores.Keys);
+    }
+
+    // ---- orden y rango (Fase 6): solo columnas de la lista, nunca un nombre escrito por quien llama
+
+    [Theory]
+    [InlineData("codigo; DROP TABLE equipos", null, CamposFormulario.Orden, MensajesValidacion.OrdenInvalido)]
+    [InlineData("precio", null, CamposFormulario.Orden, MensajesValidacion.OrdenInvalido)]
+    [InlineData("nombre", "arriba", CamposFormulario.Direccion, MensajesValidacion.DireccionInvalida)]
+    public async Task Un_orden_o_una_direccion_invalidos_devuelven_400_sin_consultar(string orden, string? direccion, string campo, string mensaje)
+    {
+        var resultado = await _mundo.CrearConsultaService().ListarEquiposAsync(
+            new FiltroEquipos(null, null, null, 1, 10, Orden: orden, Direccion: direccion), CancellationToken.None);
+
+        Assert.Equal(EstadoOperacion.DatosInvalidos, resultado.Estado);
+        Assert.Equal(mensaje, resultado.Errores[campo][0]);
+        Assert.Null(_mundo.Consultas.UltimoFiltroEquipos);
+    }
+
+    [Theory]
+    [InlineData("NOMBRE", "DESC", "nombre")]
+    [InlineData(" codigo ", "asc", "codigo")]
+    [InlineData(null, null, null)]
+    public async Task El_orden_valido_se_normaliza_a_la_columna_de_la_lista(string? orden, string? direccion, string? esperado)
+    {
+        await _mundo.CrearConsultaService().ListarEquiposAsync(
+            new FiltroEquipos(null, null, null, 1, 10, Orden: orden, Direccion: direccion), CancellationToken.None);
+
+        Assert.Equal(esperado, _mundo.Consultas.UltimoFiltroEquipos!.Orden);
+    }
+
+    [Fact]
+    public async Task Una_fecha_inicial_posterior_a_la_final_devuelve_400_en_prestamos_y_en_movimientos()
+    {
+        var desde = new DateOnly(2026, 11, 20);
+        var hasta = new DateOnly(2026, 11, 1);
+        var servicio = _mundo.CrearConsultaService();
+
+        var prestamos = await servicio.ListarPrestamosAsync(
+            new FiltroPrestamos(null, null, null, desde, hasta, false, 1, 10), _mundo.ActorResponsable, CancellationToken.None);
+        var movimientos = await servicio.ListarMovimientosAsync(
+            new FiltroMovimientos(null, null, desde, hasta, 1, 10), _mundo.ActorAdministrador, CancellationToken.None);
+
+        Assert.Equal(MensajesValidacion.RangoDeFechasInvalido, prestamos.Errores[CamposFormulario.Desde][0]);
+        Assert.Equal(MensajesValidacion.RangoDeFechasInvalido, movimientos.Errores[CamposFormulario.Desde][0]);
+    }
+
+    [Fact]
+    public async Task La_marca_y_el_texto_de_prestamos_se_recortan_y_el_vacio_queda_sin_filtro()
+    {
+        await _mundo.CrearConsultaService().ListarEquiposAsync(new FiltroEquipos(null, null, null, 1, 10, Marca: "  Dell "), CancellationToken.None);
+        Assert.Equal("Dell", _mundo.Consultas.UltimoFiltroEquipos!.Marca);
+
+        await _mundo.CrearConsultaService().ListarEquiposAsync(new FiltroEquipos(null, null, null, 1, 10, Marca: "  "), CancellationToken.None);
+        Assert.Null(_mundo.Consultas.UltimoFiltroEquipos!.Marca);
     }
 
     [Fact]

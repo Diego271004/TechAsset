@@ -305,3 +305,30 @@ export function cerrarInformeAxe(carpetaDestino, informe, total, detalle) {
   console.log(`\naxe: ${total} violaciones en ${informe.length} combinaciones${detalle}. Informe en ${destino}`);
   process.exit(total === 0 ? 0 : 1);
 }
+
+/** Captura la página completa: primero se agranda la ventana al alto del documento (así la barra y el menú fijos no se parten). */
+export async function capturarPaginaCompleta(pagina, destino, nombre, ancho) {
+  const vista = pagina.viewportSize();
+  const alto = await pagina.evaluate(() => document.documentElement.scrollHeight);
+  await pagina.setViewportSize({ width: vista.width, height: Math.max(vista.height, alto) });
+  await capturar(pagina, destino, nombre, ancho);
+  await pagina.setViewportSize(vista);
+}
+
+/** Abre una página con la sesión indicada y apunta en `errores` los errores de consola (los 4xx esperados no cuentan). */
+export async function abrirRegistrandoConsola(navegador, errores, sesion, ruta, ancho = "escritorio", tema = "claro") {
+  const pagina = await nuevaPagina(navegador, ancho, sesion, tema);
+  pagina.on("pageerror", (e) => errores.push(`${ruta}: ${e.message}`));
+  pagina.on(
+    "console",
+    (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && errores.push(`${ruta}: ${m.text()}`),
+  );
+  await pagina.goto(`${BASE}${ruta}`);
+  return pagina;
+}
+
+/** La comprobación final de todo guion: cero errores de consola en todos los recorridos. */
+export function verificarConsola(verificar, errores) {
+  paso("Consola");
+  verificar(errores.length === 0, `cero errores de consola en todos los recorridos (${errores.length}${errores.length ? ": " + errores[0] : ""})`);
+}

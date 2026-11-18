@@ -13,7 +13,7 @@ export default function GrupoDeIndicadores({
 }) {
   return (
     <section
-      className={`${estilos.grupo} ${columnas === 2 ? estilos.dos : ''}`}
+      className={`${estilos.grupo} ${columnas === 2 ? estilos.dos : ''} ${columnas === 3 ? estilos.tres : ''}`}
       aria-label={etiqueta}
     >
       {indicadores.map(

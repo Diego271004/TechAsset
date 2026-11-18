@@ -37,8 +37,20 @@ public sealed class ConsultaService : IConsultaService
             return ResultadoOperacion<Paginado<UsuarioDto>>.DatosInvalidos(CamposFormulario.Rol, MensajesValidacion.RolInvalido);
         }
 
+        if (Orden.Validar<Paginado<UsuarioDto>>(filtro.Orden, filtro.Direccion, Orden.Usuarios) is { } ordenInvalido)
+        {
+            return ordenInvalido;
+        }
+
         var pagina = Pagina.De(filtro.Pagina, filtro.TamanoPagina);
-        var normalizado = filtro with { Texto = Limpiar(filtro.Texto), Area = Limpiar(filtro.Area), Pagina = pagina.Numero, TamanoPagina = pagina.Tamano };
+        var normalizado = filtro with
+        {
+            Texto = Limpiar(filtro.Texto),
+            Area = Limpiar(filtro.Area),
+            Pagina = pagina.Numero,
+            TamanoPagina = pagina.Tamano,
+            Orden = Orden.Canonico(filtro.Orden, Orden.Usuarios),
+        };
         return ResultadoOperacion<Paginado<UsuarioDto>>.Exitoso(await _consultas.ListarUsuariosAsync(normalizado, cancellationToken));
     }
 
@@ -70,8 +82,20 @@ public sealed class ConsultaService : IConsultaService
             return ResultadoOperacion<Paginado<EquipoDto>>.DatosInvalidos(CamposFormulario.Categoria, MensajesValidacion.CategoriaInvalida);
         }
 
+        if (Orden.Validar<Paginado<EquipoDto>>(filtro.Orden, filtro.Direccion, Orden.Equipos) is { } ordenInvalido)
+        {
+            return ordenInvalido;
+        }
+
         var pagina = Pagina.De(filtro.Pagina, filtro.TamanoPagina);
-        var normalizado = filtro with { Texto = Limpiar(filtro.Texto), Pagina = pagina.Numero, TamanoPagina = pagina.Tamano };
+        var normalizado = filtro with
+        {
+            Texto = Limpiar(filtro.Texto),
+            Marca = Limpiar(filtro.Marca),
+            Pagina = pagina.Numero,
+            TamanoPagina = pagina.Tamano,
+            Orden = Orden.Canonico(filtro.Orden, Orden.Equipos),
+        };
         return ResultadoOperacion<Paginado<EquipoDto>>.Exitoso(await _consultas.ListarEquiposAsync(normalizado, cancellationToken));
     }
 
@@ -90,9 +114,20 @@ public sealed class ConsultaService : IConsultaService
             return ResultadoOperacion<Paginado<PrestamoDto>>.SinPermiso();
         }
 
+        if (Orden.Validar<Paginado<PrestamoDto>>(filtro.Orden, filtro.Direccion, Orden.Prestamos) is { } ordenInvalido)
+        {
+            return ordenInvalido;
+        }
+        if (Orden.ValidarRango<Paginado<PrestamoDto>>(filtro.Desde, filtro.Hasta) is { } rangoInvalido)
+        {
+            return rangoInvalido;
+        }
+
         var pagina = Pagina.De(filtro.Pagina, filtro.TamanoPagina);
         var normalizado = filtro with
         {
+            Texto = Limpiar(filtro.Texto),
+            Orden = Orden.Canonico(filtro.Orden, Orden.Prestamos),
             UsuarioId = actor.Rol == RolUsuario.Colaborador ? actor.Id : filtro.UsuarioId,
             Pagina = pagina.Numero,
             TamanoPagina = pagina.Tamano,
@@ -135,8 +170,23 @@ public sealed class ConsultaService : IConsultaService
             return ResultadoOperacion<Paginado<MovimientoDto>>.DatosInvalidos("entidad", "Selecciona una entidad de la lista.");
         }
 
+        if (Orden.Validar<Paginado<MovimientoDto>>(filtro.Orden, filtro.Direccion, Orden.Movimientos) is { } ordenInvalido)
+        {
+            return ordenInvalido;
+        }
+        if (Orden.ValidarRango<Paginado<MovimientoDto>>(filtro.Desde, filtro.Hasta) is { } rangoInvalido)
+        {
+            return rangoInvalido;
+        }
+
         var pagina = Pagina.De(filtro.Pagina, filtro.TamanoPagina);
-        var normalizado = filtro with { Pagina = pagina.Numero, TamanoPagina = pagina.Tamano };
+        var normalizado = filtro with
+        {
+            Pagina = pagina.Numero,
+            TamanoPagina = pagina.Tamano,
+            Texto = Limpiar(filtro.Texto),
+            Orden = Orden.Canonico(filtro.Orden, Orden.Movimientos),
+        };
         return ResultadoOperacion<Paginado<MovimientoDto>>.Exitoso(await _consultas.ListarMovimientosAsync(normalizado, cancellationToken));
     }
 

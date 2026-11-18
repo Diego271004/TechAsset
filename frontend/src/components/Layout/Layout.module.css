@@ -341,3 +341,23 @@
     padding: var(--espacio-2);
   }
 }
+
+/* Vista imprimible: solo el contenido de la pantalla, sin menú ni barra superior, en blanco y negro sobre papel. */
+@media print {
+  .lateral,
+  .fondo,
+  .columna > header {
+    display: none !important;
+  }
+
+  .contenedor {
+    display: block;
+    min-height: 0;
+  }
+
+  .contenido {
+    padding: 0;
+    color: #000;
+    background: #fff;
+  }
+}

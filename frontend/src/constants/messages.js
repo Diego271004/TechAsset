@@ -2,6 +2,10 @@ export const DOMINIO_INSTITUCIONAL =
   import.meta.env?.VITE_DOMINIO_INSTITUCIONAL ?? 'innovatech.com.pe'
 
 export const MENSAJES = Object.freeze({
+  parametroInvalido: 'El valor indicado no es válido.',
+  ordenInvalido: 'Elige una columna de la lista para ordenar.',
+  direccionInvalida: 'El orden debe ser ascendente o descendente.',
+  rangoDeFechasInvalido: 'La fecha inicial no puede ser posterior a la fecha final.',
   correoVacio: 'Ingresa tu correo institucional.',
   correoFormatoInvalido:
     'El correo no tiene un formato válido. Ejemplo: nombre.apellido@innovatech.com.pe',
@@ -129,6 +133,12 @@ export const TEXTOS = Object.freeze({
   cerrarSesion: 'Cerrar sesión',
   seleccionar: 'Selecciona…',
   guardando: 'Guardando…',
+  ordenarPor: 'Ordenar por',
+  ordenPorDefecto: 'Orden por defecto',
+  resultadosTotal: (n) => (n === 1 ? '1 resultado' : `${n} resultados`),
+  filtrosActivos: 'Filtros activos',
+  quitarFiltro: (nombre) => `Quitar el filtro ${nombre}`,
+  busquedaChip: 'Búsqueda',
   todosObligatorios: 'Todos los campos son obligatorios.',
   salirSinGuardarTitulo: '¿Salir sin guardar?',
   salirSinGuardarResumen: ['Lo que escribiste en este formulario se perderá.'],
@@ -173,6 +183,7 @@ export const TEXTOS = Object.freeze({
   todos: 'Todos',
   limpiar: 'Limpiar',
   limpiarFiltros: 'Limpiar filtros',
+  quitarTodosLosFiltros: 'Quitar todos los filtros',
   anterior: 'Anterior',
   siguiente: 'Siguiente',
   paginacion: 'Paginación',

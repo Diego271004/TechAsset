@@ -23,7 +23,7 @@ const OPCIONES_ESTADO = [
 export default function UsuariosPage() {
   const { sesion } = useAuth()
   const { avisar } = useAvisos()
-  const listado = useListado({ listar: listarUsuarios })
+  const listado = useListado({ listar: listarUsuarios, claves: ['rol', 'habilitado'] })
   const [comprobando, setComprobando] = useState(false)
 
   const accion = useAccionConfirmada({
@@ -59,14 +59,21 @@ export default function UsuariosPage() {
   const columnas = [
     {
       clave: 'nombreCompleto',
+      ordenable: 'nombre',
       titulo: TEXTOS_USUARIO.columnaNombre,
       render: (usuario) => <CeldaDePersona nombre={usuario.nombreCompleto} />,
     },
-    { clave: 'correo', titulo: 'Correo' },
-    { clave: 'area', titulo: TEXTOS_USUARIO.columnaArea },
-    { clave: 'rol', titulo: 'Rol', render: (usuario) => NOMBRE_DE_ROL[usuario.rol] ?? usuario.rol },
+    { clave: 'correo', ordenable: 'correo', titulo: 'Correo' },
+    { clave: 'area', ordenable: 'area', titulo: TEXTOS_USUARIO.columnaArea },
+    {
+      clave: 'rol',
+      ordenable: 'rol',
+      titulo: 'Rol',
+      render: (usuario) => NOMBRE_DE_ROL[usuario.rol] ?? usuario.rol,
+    },
     {
       clave: 'habilitado',
+      ordenable: 'estado',
       titulo: 'Estado',
       render: (usuario) =>
         usuario.habilitado ? (
@@ -140,6 +147,7 @@ export default function UsuariosPage() {
       vacio={{
         conFiltros: TEXTOS.sinResultadosConFiltros,
         sinFiltros: TEXTOS.sinUsuarios,
+        ilustracion: 'sinUsuarios',
         accion: <Button to="/usuarios/nuevo">{TEXTOS.nuevoUsuario}</Button>,
       }}
       extra={

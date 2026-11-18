@@ -75,6 +75,20 @@ const TRAZOS = {
       <path d="M8 17c0-2 1.8-3 4-3s4 1 4 3" />
     </>
   ),
+  reportes: (
+    <>
+      <path d="M4 20h16" />
+      <rect x="5" y="11" width="3" height="9" />
+      <rect x="10.5" y="5" width="3" height="15" />
+      <rect x="16" y="14" width="3" height="6" />
+    </>
+  ),
+  historial: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 8v4l3 2" />
+    </>
+  ),
   ayuda: (
     <>
       <path d={ETIQUETA} />

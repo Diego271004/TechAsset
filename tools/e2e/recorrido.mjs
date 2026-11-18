@@ -49,6 +49,11 @@ try {
 
   paso("Alta de usuario, Ayuda, vacío y errores (Administrador)");
   ({ contexto, pagina, errores } = await nuevaSesion(SESION_ADMIN));
+  // El Inicio ahora pide indicadores a la API: aquí se simulan (este recorrido es de controles, sin servidor).
+  await pagina.route("**/api/reportes/dashboard", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ totalEquipos: 0, equiposDisponibles: 0, equiposPrestados: 0, equiposEnMantenimiento: 0, totalPrestamos: 0, areaMayorUso: null, prestamosAreaMayorUso: 0 }) }));
+  await pagina.route("**/api/reportes/equipos-por-estado", (r) => r.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+  await pagina.route("**/api/reportes/equipos-mas-utilizados**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+  await pagina.route("**/api/reportes/prestamos-por-area", (r) => r.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
   await pagina.route("**/api/usuarios**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ elementos: [], total: 0, pagina: 1, tamano: 10, totalPaginas: 0 }) }));
   await pagina.goto(`${BASE}/usuarios`);
   await pagina.getByText("Aún no hay usuarios").waitFor();

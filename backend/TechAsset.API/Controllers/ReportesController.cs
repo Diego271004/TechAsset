@@ -42,10 +42,11 @@ public sealed class ReportesController : ControllerBase
         this.Traducir(await _consultas.PrestamosPorAreaAsync(User.ObtenerActor(), cancellationToken));
 
     [HttpGet("api/movimientos")]
+    [ParametrosDeConsultaValidos]
     [Authorize(Policy = Politicas.Movimientos)]
     public async Task<IActionResult> Movimientos(
         [FromQuery] string? entidad, [FromQuery] Guid? actorId, [FromQuery] DateOnly? desde, [FromQuery] DateOnly? hasta,
-        [FromQuery] int pagina = 1, [FromQuery] int tamano = Pagina.TamanoPorDefecto, CancellationToken cancellationToken = default) =>
+        [FromQuery] string? texto, [FromQuery] string? orden, [FromQuery] string? direccion, [FromQuery] int pagina = 1, [FromQuery] int tamano = Pagina.TamanoPorDefecto, CancellationToken cancellationToken = default) =>
         this.Traducir(await _consultas.ListarMovimientosAsync(
-            new FiltroMovimientos(entidad, actorId, desde, hasta, pagina, tamano), User.ObtenerActor(), cancellationToken));
+            new FiltroMovimientos(entidad, actorId, desde, hasta, pagina, tamano, orden, direccion, texto), User.ObtenerActor(), cancellationToken));
 }

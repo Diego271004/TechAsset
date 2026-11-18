@@ -128,3 +128,32 @@
     transition: none;
   }
 }
+
+.ordenar {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radio);
+}
+
+.ordenar:hover {
+  background: var(--fondo-fila-alterna);
+}
+
+.ordenar:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.flecha {
+  font-size: 0.75rem;
+}

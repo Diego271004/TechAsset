@@ -251,9 +251,36 @@ public class FlujosDelCasoTests : IAsyncLifetime
         var filtrado = await Leer(await colaborador.GetAsync("/api/equipos?estado=Prestado&categoria=Laptops"));
         var invalido = await colaborador.GetAsync("/api/equipos?estado=Perdido");
 
-        Assert.Equal((30, 12, 2), (pagina.GetProperty("total").GetInt32(), pagina.GetProperty("elementos").GetArrayLength(), pagina.GetProperty("pagina").GetInt32()));
+        // El total sale de contar la tabla, no de un número fijo: otras pruebas y los e2e pueden haber agregado equipos.
+        var total = await EntornoBd.ContarAsync("SELECT count(*) FROM equipos");
+        Assert.Equal((total, Math.Clamp(total - 12, 0, 12), 2), (pagina.GetProperty("total").GetInt64(), (long)pagina.GetProperty("elementos").GetArrayLength(), pagina.GetProperty("pagina").GetInt32()));
         Assert.Equal(await EntornoBd.ContarAsync("SELECT count(*) FROM equipos WHERE estado = 'Prestado' AND categoria = 'Laptops'"), filtrado.GetProperty("total").GetInt64());
         Assert.Equal(HttpStatusCode.BadRequest, invalido.StatusCode);
+    }
+
+    [FactBd]
+    public async Task Escenario5b_el_orden_y_los_rangos_se_validan_con_400_y_el_tamano_de_pagina_tiene_tope()
+    {
+        using var api = new ApiFactory();
+        var responsable = await api.ClienteComoAsync(EntornoBd.Responsable);
+        var admin = await api.ClienteComoAsync(EntornoBd.Administrador);
+
+        var ordenInvalido = await responsable.GetAsync("/api/equipos?orden=precio");
+        var direccionInvalida = await responsable.GetAsync("/api/equipos?orden=nombre&direccion=arriba");
+        var rangoInvalido = await responsable.GetAsync("/api/prestamos?desde=2026-12-01&hasta=2026-01-01");
+        var fechaMalEscrita = await responsable.GetAsync("/api/prestamos?desde=ayer");
+        var movimientosRangoInvalido = await admin.GetAsync("/api/movimientos?desde=2026-12-01&hasta=2026-01-01");
+        var tope = await Leer(await responsable.GetAsync("/api/equipos?tamano=100000"));
+        var porNombre = await Leer(await responsable.GetAsync("/api/equipos?orden=nombre&direccion=desc&tamano=5"));
+
+        Assert.Equal(
+            [HttpStatusCode.BadRequest, HttpStatusCode.BadRequest, HttpStatusCode.BadRequest, HttpStatusCode.BadRequest, HttpStatusCode.BadRequest],
+            new[] { ordenInvalido, direccionInvalida, rangoInvalido, fechaMalEscrita, movimientosRangoInvalido }.Select(r => r.StatusCode));
+        Assert.Contains("orden", await ordenInvalido.Content.ReadAsStringAsync());
+        Assert.Equal(100, tope.GetProperty("tamanoPagina").GetInt32());
+        Assert.Equal(
+            (await EntornoBd.ConsultarComoAdminAsync("SELECT codigo_patrimonial FROM equipos ORDER BY nombre DESC, id LIMIT 5")).Select(fila => (string)fila[0]!),
+            porNombre.GetProperty("elementos").EnumerateArray().Select(elemento => elemento.GetProperty("codigoPatrimonial").GetString()!));
     }
 
     [FactBd]

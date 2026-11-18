@@ -1,5 +1,6 @@
 import { TEXTOS } from './messages.js'
 import { ROLES } from './navegacion.js'
+import { TEXTOS_MOVIMIENTO, TEXTOS_REPORTE } from './textosSalida.js'
 import { TEXTOS_EQUIPO, TEXTOS_PRESTAMO, TEXTOS_USUARIO } from './textosEntrada.js'
 
 const { administrador, responsable, colaborador } = ROLES
@@ -37,6 +38,8 @@ export const RUTAS = Object.freeze([
     contextual: true,
   },
   { ruta: '/prestamos', titulo: TEXTOS_PRESTAMO.titulo, roles: todos },
+  { ruta: '/reportes', titulo: TEXTOS_REPORTE.titulo, roles: gestion },
+  { ruta: '/movimientos', titulo: TEXTOS_MOVIMIENTO.titulo, roles: [administrador] },
   {
     ruta: '/prestamos/nuevo',
     titulo: TEXTOS_PRESTAMO.tituloSolicitar,

@@ -174,3 +174,14 @@ CREATE INDEX IF NOT EXISTS ix_equipos_estado_categoria ON equipos (estado, categ
 CREATE INDEX IF NOT EXISTS ix_usuarios_rol_estado ON usuarios (rol, estado);
 CREATE INDEX IF NOT EXISTS ix_movimientos_fecha ON movimientos (fecha_hora DESC);
 CREATE INDEX IF NOT EXISTS ix_movimientos_entidad ON movimientos (entidad, entidad_id);
+
+-- Fase 6: índices de los listados (S-17), solo los que la medición justifica (ver mediciones/explain: con 20 000 equipos,
+-- 5 000 usuarios, 60 000 préstamos y 120 000 movimientos cada uno redujo el tiempo de su consulta):
+--  · RF-12, préstamos activos «los que vencen antes primero»: índice parcial, solo filas Activo;
+--  · RF-11, historial de préstamos del más reciente al más antiguo: B-tree por fecha (desempate por id);
+--  · RF-17, movimientos de un actor, del más reciente al más antiguo.
+-- No se crearon índices trigram para la búsqueda ILIKE '%texto%': a este volumen el planificador no los eligió y la
+-- búsqueda tarda unos 7 ms; se reevalúa si el inventario crece unas 50 veces.
+CREATE INDEX IF NOT EXISTS ix_prestamos_fecha_prestamo ON prestamos (fecha_prestamo DESC, id);
+CREATE INDEX IF NOT EXISTS ix_prestamos_activos_vencimiento ON prestamos (fecha_devolucion, id) WHERE estado = 'Activo';
+CREATE INDEX IF NOT EXISTS ix_movimientos_actor_fecha ON movimientos (actor_id, fecha_hora DESC);

@@ -3,8 +3,10 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using TechAsset.API.Contracts;
 using TechAsset.Application.Common;
+using TechAsset.Domain.Common;
 using TechAsset.Domain.Enums;
 using TechAsset.Infrastructure.Security;
 
@@ -39,6 +41,28 @@ public static class Politicas
         opciones.AddPolicy(DecidirPrestamos, politica => politica.RequireRole(Roles.ResponsableTecnologia));
         opciones.AddPolicy(Gestion, politica => politica.RequireRole(Roles.Administrador, Roles.ResponsableTecnologia));
         opciones.AddPolicy(Movimientos, politica => politica.RequireRole(Roles.Administrador));
+    }
+}
+
+/// <summary>
+/// Un parámetro de la URL que no se puede leer (por ejemplo una fecha mal escrita) responde 400 con el campo, en el mismo
+/// formato que los demás errores; sin esto el valor se ignoraría en silencio y el listado saldría sin ese filtro.
+/// </summary>
+[AttributeUsage(AttributeTargets.Method)]
+public sealed class ParametrosDeConsultaValidosAttribute : ActionFilterAttribute
+{
+    public override void OnActionExecuting(ActionExecutingContext contexto)
+    {
+        if (contexto.ModelState.IsValid)
+        {
+            return;
+        }
+        var errores = contexto.ModelState
+            .Where(campo => campo.Value?.Errors.Count > 0)
+            .ToDictionary(
+                campo => campo.Key.Length == 0 ? "consulta" : char.ToLowerInvariant(campo.Key[0]) + campo.Key[1..],
+                _ => new[] { MensajesValidacion.ParametroInvalido });
+        contexto.Result = ControllerBaseExtensions.DatosInvalidos(errores);
     }
 }
 

@@ -23,11 +23,13 @@ public sealed class EquiposController : ControllerBase
     }
 
     [HttpGet]
+    [ParametrosDeConsultaValidos]
     [ProducesResponseType(typeof(Paginado<EquipoDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> Listar(
-        [FromQuery] string? texto, [FromQuery] string? estado, [FromQuery] string? categoria,
+        [FromQuery] string? texto, [FromQuery] string? estado, [FromQuery] string? categoria, [FromQuery] string? marca,
+        [FromQuery] string? orden, [FromQuery] string? direccion,
         [FromQuery] int pagina = 1, [FromQuery] int tamano = Pagina.TamanoPorDefecto, CancellationToken cancellationToken = default) =>
-        this.Traducir(await _consultas.ListarEquiposAsync(new FiltroEquipos(texto, estado, categoria, pagina, tamano), cancellationToken));
+        this.Traducir(await _consultas.ListarEquiposAsync(new FiltroEquipos(texto, estado, categoria, pagina, tamano, marca, orden, direccion), cancellationToken));
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Obtener(Guid id, CancellationToken cancellationToken) =>

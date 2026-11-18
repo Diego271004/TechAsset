@@ -5,6 +5,8 @@ import estilos from './TableList.module.css'
  * Tabla única del sistema. `columnas`: [{ clave, titulo, render? }]; `render(fila)` permite mostrar una
  * insignia o un botón. Encabezados en negrita con mayúscula inicial. En móvil cada fila se vuelve una
  * tarjeta apilada (cada celda lleva su título en data-etiqueta), así que nunca hay desplazamiento horizontal.
+ * Una columna con `ordenable` (el nombre de la columna en la API) es un botón en el encabezado que pide el orden al servidor
+ * (`orden`, `direccion` y `alOrdenar(ordenable)`); el estado se anuncia con aria-sort y con una flecha.
  * Con `alActivarFila` toda la fila responde al puntero (el botón de la fila sigue siendo el camino del teclado).
  */
 export default function TableList({
@@ -14,6 +16,9 @@ export default function TableList({
   claveFila = 'id',
   textoVacio = TEXTOS.noHayDatos,
   alActivarFila = null,
+  orden = '',
+  direccion = 'asc',
+  alOrdenar = null,
 }) {
   return (
     <div className={estilos.contenedor}>
@@ -22,8 +27,34 @@ export default function TableList({
         <thead>
           <tr>
             {columnas.map((columna) => (
-              <th key={columna.clave} scope="col" data-alineacion={columna.alineacion}>
-                {columna.titulo}
+              <th
+                key={columna.clave}
+                scope="col"
+                data-alineacion={columna.alineacion}
+                aria-sort={
+                  columna.ordenable && alOrdenar
+                    ? orden === columna.ordenable
+                      ? direccion === 'desc'
+                        ? 'descending'
+                        : 'ascending'
+                      : 'none'
+                    : undefined
+                }
+              >
+                {columna.ordenable && alOrdenar ? (
+                  <button
+                    type="button"
+                    className={estilos.ordenar}
+                    onClick={() => alOrdenar(columna.ordenable)}
+                  >
+                    {columna.titulo}
+                    <span aria-hidden="true" className={estilos.flecha}>
+                      {orden === columna.ordenable ? (direccion === 'desc' ? '▼' : '▲') : '↕'}
+                    </span>
+                  </button>
+                ) : (
+                  columna.titulo
+                )}
               </th>
             ))}
           </tr>

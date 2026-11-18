@@ -1,0 +1,51 @@
+.pestanas {
+  margin-bottom: var(--espacio-2);
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: var(--espacio-1);
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.descripcion {
+  margin: 4px 0 0;
+  color: var(--color-texto-suave);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1);
+}
+
+.total {
+  margin: 0 0 var(--espacio-1);
+  font-weight: 700;
+}
+
+/* «Generado el … por …» solo aparece al imprimir: en pantalla la fecha ya está en la barra superior. */
+.generado {
+  display: none;
+  margin: 0 0 var(--espacio-2);
+  font-size: 0.875rem;
+}
+
+@media print {
+  .generado {
+    display: block;
+  }
+
+  .acciones,
+  .pestanas {
+    display: none;
+  }
+}

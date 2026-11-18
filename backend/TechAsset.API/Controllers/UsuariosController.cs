@@ -23,12 +23,14 @@ public sealed class UsuariosController : ControllerBase
     }
 
     [HttpGet]
+    [ParametrosDeConsultaValidos]
     [ProducesResponseType(typeof(Paginado<UsuarioDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> Listar(
         [FromQuery] string? texto, [FromQuery] string? rol, [FromQuery] bool? habilitado, [FromQuery] string? area,
+        [FromQuery] string? orden, [FromQuery] string? direccion,
         [FromQuery] int pagina = 1, [FromQuery] int tamano = Pagina.TamanoPorDefecto, CancellationToken cancellationToken = default) =>
         this.Traducir(await _consultas.ListarUsuariosAsync(
-            new FiltroUsuarios(texto, rol, habilitado, area, pagina, tamano), User.ObtenerActor(), cancellationToken));
+            new FiltroUsuarios(texto, rol, habilitado, area, pagina, tamano, orden, direccion), User.ObtenerActor(), cancellationToken));
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Obtener(Guid id, CancellationToken cancellationToken) =>

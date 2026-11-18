@@ -24,4 +24,9 @@ public static class CamposFormulario
     public const string FechaDevolucionReal = "fechaDevolucionReal";
     public const string Observaciones = "observaciones";
     public const string Motivo = "motivo";
+
+    public const string Orden = "orden";
+    public const string Direccion = "direccion";
+    public const string Desde = "desde";
+    public const string Hasta = "hasta";
 }

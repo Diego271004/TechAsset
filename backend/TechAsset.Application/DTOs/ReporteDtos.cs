@@ -28,4 +28,6 @@ public sealed record MovimientoDto(
     string? EstadoNuevo,
     string? Detalle);
 
-public sealed record FiltroMovimientos(string? Entidad, Guid? ActorId, DateOnly? Desde, DateOnly? Hasta, int Pagina, int TamanoPagina);
+public sealed record FiltroMovimientos(
+    string? Entidad, Guid? ActorId, DateOnly? Desde, DateOnly? Hasta, int Pagina, int TamanoPagina,
+    string? Orden = null, string? Direccion = null, string? Texto = null);

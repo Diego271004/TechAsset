@@ -52,11 +52,7 @@ export default function CardIndicador({
   )
 
   return href ? (
-    <Link
-      className={`${estilos.enlace} ${ancha ? estilos.ancha : ''}`}
-      to={href}
-      aria-label={`${descripcion}: ${valor}`}
-    >
+    <Link className={`${estilos.enlace} ${ancha ? estilos.ancha : ''}`} to={href}>
       <article className={estilos.tarjeta}>{contenido}</article>
     </Link>
   ) : (

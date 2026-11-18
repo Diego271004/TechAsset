@@ -23,10 +23,12 @@ describe('identidad visual: iconos e ilustraciones propios', () => {
     }
   })
 
-  it('hay seis ilustraciones y todas son decorativas', () => {
+  it('hay ocho ilustraciones y todas son decorativas', () => {
     expect(NOMBRES_ILUSTRACION).toEqual([
       'sinEquipos',
       'sinPrestamos',
+      'sinUsuarios',
+      'sinMovimientos',
       'sinResultados',
       'error',
       'sinPermiso',

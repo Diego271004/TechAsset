@@ -46,6 +46,23 @@ const DIBUJOS = {
       <path className={estilos.discontinuo} d="M84 62h-6" />
     </>
   ),
+  sinUsuarios: (
+    <>
+      <path d={SUELO} />
+      <circle className={estilos.relleno} cx="62" cy="42" r="16" />
+      <path d="M32 98c0-20 13-30 30-30s30 10 30 30" />
+      <path className={estilos.acento} d="M114 40v20M104 50h20" />
+    </>
+  ),
+  sinMovimientos: (
+    <>
+      <path d={SUELO} />
+      <rect className={estilos.relleno} x="34" y="22" width="64" height="76" rx="2" />
+      <path d="M46 42h40M46 56h40M46 70h24" />
+      <circle cx="112" cy="70" r="20" className={estilos.discontinuo} />
+      <path className={estilos.acento} d="M112 58v12l8 5" />
+    </>
+  ),
   sinResultados: (
     <>
       <path d={SUELO} />
