@@ -205,3 +205,20 @@ describe('Movimientos (RF-17)', () => {
     expect(ubicacion()).not.toHaveTextContent('hasta')
   })
 })
+
+describe('Listados de salida: los chips no desaparecen mientras se recarga', () => {
+  it('al cambiar un filtro, los chips y el total siguen en pantalla hasta que llega la lista nueva', async () => {
+    montarEquipos('/equipos?estado=Prestado')
+    await screen.findByText('Equipo 1')
+    let responder
+    listarEquipos.mockReturnValue(new Promise((resolver) => (responder = resolver)))
+
+    await userEvent.selectOptions(screen.getByLabelText('Categoría'), 'Laptops')
+
+    await waitFor(() => expect(ubicacion()).toHaveTextContent('categoria=Laptops'))
+    expect(screen.getByRole('button', { name: TEXTOS.quitarFiltro('Estado') })).toBeInTheDocument()
+    expect(screen.getByText('31 resultados')).toBeInTheDocument()
+    responder(exito(pagina([equipo(1)], 1)))
+    expect(await screen.findByText('1 resultado')).toBeInTheDocument()
+  })
+})

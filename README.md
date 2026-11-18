@@ -2,13 +2,14 @@
 
 Sistema web de inventario y préstamo de equipos tecnológicos de Innovatech Solutions S.A.C. (caso práctico integrador del curso Construcción de Software). Backend en ASP.NET Core (.NET 8) con Clean Architecture, PostgreSQL y frontend en React + Vite.
 
-> **Estado: Fase 6 (salida de datos) construida.** Además de la entrada de datos, ya se consulta todo por la interfaz y contra la API real: listados de equipos, usuarios, préstamos (historial y activos, con los vencidos marcados con texto) y movimientos, con búsqueda, filtros combinables, orden, paginación y total en el servidor, chips de filtros activos y una URL que conserva la vista; Inicio con los seis indicadores del caso y tres gráficos con su tabla alternativa; y Reportes (equipos disponibles y prestados, préstamos por área y movimientos) con exportación a CSV (UTF-8 con BOM, sin inyección de fórmulas) y vista imprimible. Faltan las pruebas finales de integración, el empaquetado y el README completo (Fases 7 y 8).
+> **Estado: Fase 7 (integración y evaluación funcional) construida.** Todo el sistema se levanta con un comando (`node tools/demo/demo.mjs iniciar`) sobre una sola instancia de PostgreSQL; los 7 escenarios del caso corren en un solo guion contra la API, la base y el navegador reales y generan su informe (`node tools/demo/demo.mjs e2e escenarios.mjs`); hay una revisión de seguridad con evidencia (`tools/e2e/seguridad.mjs`): la sesión se corta al deshabilitar o cambiar de rol a una persona, la API envía cabeceras de seguridad y no quedan dependencias con vulnerabilidades conocidas. La entrada de datos (Fase 4), la salida de datos (Fase 6), los reportes con CSV e impresión y el historial de movimientos ya funcionan por la interfaz. El README completo y el empaquetado final llegan en la Fase 8.
 
 ```
 backend/    TechAsset.Domain · .Application · .Infrastructure · .API y sus proyectos de pruebas
 frontend/   React + Vite (JavaScript, CSS Modules con tokens de diseño)
 database/   scripts SQL numerados, ejecutados con psql
-tools/e2e/  pruebas de extremo a extremo (Playwright)
+tools/demo/ arranque único de la demostración (PostgreSQL + API + frontend)
+tools/e2e/  pruebas de extremo a extremo (Playwright): escenarios, seguridad, axe y recorridos
 ```
 
 ## Alcance del caso
@@ -29,6 +30,8 @@ node tools/demo/demo.mjs clave              # imprime la clave de los usuarios d
 node tools/demo/demo.mjs estado             # qué está en marcha
 node tools/demo/demo.mjs detener [todo]     # detiene la API y el frontend (con «todo», también PostgreSQL)
 node tools/demo/demo.mjs e2e escenarios.mjs # los 7 escenarios del caso en un guion, con informe
+node tools/demo/demo.mjs e2e seguridad.mjs   # revisión de seguridad contra la API real (matriz de roles, SQL hostil, login, cabeceras, CORS, registros, token)
+node tools/e2e/repetir-escenarios.mjs 3      # repite los 7 escenarios 3 veces desde datos iniciales y compara
 ```
 
 **Ruta de la demostración: WSL.** PostgreSQL 18 y la API corren dentro de WSL; el frontend corre en Windows y llega a la API por `localhost:5263`. Es la única ruta probada de punta a punta, y la razón es técnica: Smart App Control de Windows bloquea los binarios .NET compilados en Windows, y desde WSL no se alcanza el PostgreSQL de Windows (`localhost:5432`). **La base de Windows no participa en la demostración**: los scripts `database/` se ejecutaron y verificaron también sobre ella (sección «Base de datos»), pero la API no se prueba contra ella.

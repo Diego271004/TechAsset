@@ -92,7 +92,7 @@ export default function ListadoPage({
       )}
       {alerta && <AlertMessage tipo={alerta.tipo}>{alerta.mensaje}</AlertMessage>}
       {error && <AvisoDeError mensaje={error} alReintentar={recargar} />}
-      {!cargando && !error && (
+      {listado.cargado && !error && (
         <ChipsDeFiltros
           total={datos.total}
           chips={chipsDe(busqueda, listado)}

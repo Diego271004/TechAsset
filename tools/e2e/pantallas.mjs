@@ -17,10 +17,21 @@ export const SESION_COLABORADOR = JSON.stringify({
   expiraEn: new Date(Date.now() + 3600_000).toISOString(),
 });
 
-const respuestaVacia = (pagina) =>
-  pagina.route("**/api/usuarios**", (ruta) =>
-    ruta.fulfill({ status: 200, contentType: "application/json", body: "[]" }),
-  );
+const json = (cuerpo) => ({ status: 200, contentType: "application/json", body: JSON.stringify(cuerpo) });
+const PAGINA_VACIA = { elementos: [], total: 0, pagina: 1, tamanoPagina: 10, totalPaginas: 0 };
+const INDICADORES_EN_CERO = {
+  totalEquipos: 0, equiposDisponibles: 0, equiposPrestados: 0, equiposEnMantenimiento: 0, totalPrestamos: 0, areaMayorUso: null, prestamosAreaMayorUso: 0,
+};
+
+// Estas pantallas se capturan sin servidor: las consultas de la API se simulan vacías con el contrato actual (listados
+// paginados e indicadores del Inicio).
+const respuestaVacia = async (pagina) => {
+  await pagina.route("**/api/usuarios**", (ruta) => ruta.fulfill(json(PAGINA_VACIA)));
+  await pagina.route("**/api/reportes/dashboard", (ruta) => ruta.fulfill(json(INDICADORES_EN_CERO)));
+  await pagina.route("**/api/reportes/equipos-por-estado", (ruta) => ruta.fulfill(json([])));
+  await pagina.route("**/api/reportes/equipos-mas-utilizados**", (ruta) => ruta.fulfill(json([])));
+  await pagina.route("**/api/reportes/prestamos-por-area", (ruta) => ruta.fulfill(json([])));
+};
 
 export const PANTALLAS = [
   { id: "landing", ruta: "/", esperar: { nivel: 1, nombre: /Cada equipo/ } },
@@ -30,6 +41,7 @@ export const PANTALLAS = [
     ruta: "/dashboard",
     sesion: SESION_ADMIN,
     esperar: { nivel: 1, nombre: "Inicio" },
+    antes: respuestaVacia,
   },
   {
     id: "alta-usuario",

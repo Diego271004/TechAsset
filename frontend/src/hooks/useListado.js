@@ -94,6 +94,9 @@ export function useListado({
     [listar, base, filtros, textoUrl, orden, direccion, pagina, tamano],
   )
   const { datos, cargando, error, recargar } = useCarga(cargar, SIN_DATOS)
+  // Si ya llegó una respuesta, los chips y el total se quedan en pantalla mientras se vuelve a pedir la lista (no parpadean ni
+  // pierden el foco del teclado en cada cambio de filtro): useCarga conserva los datos anteriores durante la recarga.
+  const cargado = datos !== SIN_DATOS
 
   const buscar = useCallback((nuevo) => setTexto(nuevo), [])
   const filtrar = useCallback((clave, valor) => actualizar({ [clave]: valor }), [actualizar])
@@ -132,6 +135,7 @@ export function useListado({
   return {
     datos,
     cargando,
+    cargado,
     error,
     recargar,
     texto,

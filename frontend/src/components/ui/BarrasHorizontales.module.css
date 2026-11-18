@@ -96,3 +96,19 @@
     print-color-adjust: exact;
   }
 }
+
+/* Con el texto muy ampliado (400 %, unos 190 px útiles) ni la etiqueta ni el número caben en la misma línea: cada uno va en la suya. */
+@media (max-width: 399px) {
+  .fila {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .pista {
+    grid-row: auto;
+  }
+
+  .valor {
+    text-align: left;
+  }
+}
