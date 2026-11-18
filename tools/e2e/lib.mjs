@@ -77,7 +77,7 @@ export async function nuevaPagina(
 ) {
   const contexto = await navegador.newContext({
     locale: "es-PE",
-    viewport: ANCHOS[ancho],
+    viewport: typeof ancho === "object" ? ancho : ANCHOS[ancho],
   });
   if (tema === "oscuro") {
     await contexto.addInitScript(() =>
