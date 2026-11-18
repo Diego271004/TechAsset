@@ -17,6 +17,7 @@ public static class CamposFormulario
     public const string Marca = "marca";
     public const string Estado = "estado";
 
+    public const string UsuarioId = "usuarioId";
     public const string EquipoId = "equipoId";
     public const string FechaPrestamo = "fechaPrestamo";
     public const string FechaDevolucion = "fechaDevolucion";

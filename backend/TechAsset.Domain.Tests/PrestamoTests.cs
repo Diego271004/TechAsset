@@ -229,4 +229,50 @@ public class PrestamoTests
     {
         Assert.False(Pendiente(EquipoDisponible()).EstaVencido(Hoy.AddDays(100)));
     }
+
+
+    [Fact]
+    public void S31_el_registro_directo_deja_el_prestamo_Activo_con_el_responsable_como_aprobador_y_el_equipo_Prestado()
+    {
+        var equipo = EquipoDisponible();
+
+        var prestamo = Prestamo.RegistrarDirecto(Colaborador, equipo.Id, Hoy, Hoy.AddDays(4), Responsable, equipo, Hoy, Ahora);
+
+        Assert.Equal((EstadoPrestamo.Activo, Colaborador, Responsable, EstadoEquipo.Prestado),
+            (prestamo.Estado, prestamo.UsuarioId, prestamo.AprobadoPorId, equipo.Estado));
+    }
+
+    [Theory]
+    [InlineData(EstadoEquipo.Prestado, CodigosRegla.Rn01)]
+    [InlineData(EstadoEquipo.Mantenimiento, CodigosRegla.Rn02)]
+    [InlineData(EstadoEquipo.Baja, CodigosRegla.Rn03)]
+    public void S31_RN01_a_RN03_el_registro_directo_sobre_un_equipo_no_disponible_se_rechaza_en_el_Domain(EstadoEquipo estado, string codigo)
+    {
+        var equipo = EquipoDisponible();
+        if (estado == EstadoEquipo.Prestado)
+        {
+            equipo.MarcarPrestado();
+        }
+        else
+        {
+            equipo.CambiarEstado(estado, false);
+        }
+
+        var error = Falla(() => Prestamo.RegistrarDirecto(Colaborador, equipo.Id, Hoy, Hoy.AddDays(4), Responsable, equipo, Hoy, Ahora));
+
+        Assert.Equal(codigo, error.Codigo);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-2)]
+    public void S31_RN04_el_registro_directo_exige_devolucion_posterior_y_no_toca_el_equipo(int dias)
+    {
+        var equipo = EquipoDisponible();
+
+        var error = Falla(() => Prestamo.RegistrarDirecto(Colaborador, equipo.Id, Hoy, Hoy.AddDays(dias), Responsable, equipo, Hoy, Ahora));
+
+        Assert.Equal(CodigosRegla.Rn04, error.Codigo);
+        Assert.Equal(EstadoEquipo.Disponible, equipo.Estado);
+    }
 }

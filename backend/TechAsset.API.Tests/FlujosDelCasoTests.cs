@@ -299,6 +299,64 @@ public class FlujosDelCasoTests : IAsyncLifetime
         Assert.All(movimientos.GetProperty("elementos").EnumerateArray(), m => Assert.Equal("Equipo", m.GetProperty("entidad").GetString()));
         Assert.Contains(movimientos.GetProperty("elementos").EnumerateArray(), m => m.GetProperty("entidadId").GetGuid() == equipoId && m.GetProperty("accion").GetString() == "Registrar");
     }
+
+    // ------------------------------------------------------------ S-31: el Responsable registra a nombre de un colaborador
+
+    [FactBd]
+    public async Task S31_el_Responsable_registra_un_prestamo_directo_que_queda_Activo_con_el_como_aprobador()
+    {
+        using var api = new ApiFactory();
+        var responsable = await api.ClienteComoAsync(EntornoBd.Responsable);
+        var ana = await api.UsuarioAsync(EntornoBd.Colaborador);
+        var equipoId = (await Leer(await responsable.PostAsJsonAsync("/api/equipos", EquipoNuevo(LimpiezaBd.CodigoUnico())))).GetProperty("id").GetGuid();
+
+        var respuesta = await responsable.PostAsJsonAsync("/api/prestamos/directo", new { usuarioId = ana.Id, equipoId, fechaPrestamo = Hoy, fechaDevolucion = EnDias(4) });
+
+        Assert.Equal(HttpStatusCode.Created, respuesta.StatusCode);
+        var cuerpo = await Leer(respuesta);
+        Assert.Equal(("Activo", ana.Id, (await api.UsuarioAsync(EntornoBd.Responsable)).Id),
+            (cuerpo.GetProperty("estado").GetString(), cuerpo.GetProperty("usuarioId").GetGuid(), cuerpo.GetProperty("aprobadoPorId").GetGuid()));
+        Assert.Equal("Prestado", await DatosTst.EstadoDeEquipoAsync(equipoId));
+    }
+
+    [FactBd]
+    public async Task S31_las_reglas_RN01_a_RN04_y_los_datos_incorrectos_se_responden_con_su_codigo()
+    {
+        using var api = new ApiFactory();
+        var responsable = await api.ClienteComoAsync(EntornoBd.Responsable);
+        var ana = await api.UsuarioAsync(EntornoBd.Colaborador);
+        async Task<Guid> IdDe(string codigo) => (Guid)(await EntornoBd.ConsultarComoAdminAsync($"SELECT id FROM equipos WHERE codigo_patrimonial = '{codigo}'"))[0][0]!;
+        async Task<HttpResponseMessage> Directo(Guid usuarioId, Guid equipoId, string devolucion) =>
+            await responsable.PostAsJsonAsync("/api/prestamos/directo", new { usuarioId, equipoId, fechaPrestamo = Hoy, fechaDevolucion = devolucion });
+
+        var prestado = await Directo(ana.Id, await IdDe("INV-0002"), EnDias(3));
+        var mantenimiento = await Directo(ana.Id, await IdDe("INV-0005"), EnDias(3));
+        var baja = await Directo(ana.Id, await IdDe("INV-0006"), EnDias(3));
+        var fechas = await Directo(ana.Id, await IdDe("INV-0001"), Hoy);
+        var deshabilitado = await Directo((await api.UsuarioAsync(EntornoBd.Deshabilitado)).Id, await IdDe("INV-0001"), EnDias(3));
+        var noEsColaborador = await Directo((await api.UsuarioAsync(EntornoBd.Responsable)).Id, await IdDe("INV-0001"), EnDias(3));
+
+        foreach (var (respuesta, codigo) in new[] { (prestado, "RN-01"), (mantenimiento, "RN-02"), (baja, "RN-03") })
+        {
+            Assert.Equal(HttpStatusCode.Conflict, respuesta.StatusCode);
+            Assert.Equal(codigo, (await Leer(respuesta)).GetProperty("codigo").GetString());
+        }
+        Assert.Equal(MensajesValidacion.FechaDevolucionNoPosterior, (await Leer(fechas)).GetProperty("errors").GetProperty("fechaDevolucion")[0].GetString());
+        Assert.Equal(MensajesValidacion.ColaboradorNoEncontrado, (await Leer(deshabilitado)).GetProperty("errors").GetProperty("usuarioId")[0].GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, noEsColaborador.StatusCode);
+    }
+
+    [FactBd]
+    public async Task S31_el_Responsable_busca_colaboradores_y_el_Administrador_no_puede()
+    {
+        using var api = new ApiFactory();
+
+        var lista = await Leer(await (await api.ClienteComoAsync(EntornoBd.Responsable)).GetAsync("/api/colaboradores?texto=torres"));
+        var prohibido = await (await api.ClienteComoAsync(EntornoBd.Administrador)).GetAsync("/api/colaboradores");
+
+        Assert.Equal(EntornoBd.Colaborador, Assert.Single(lista.EnumerateArray().ToList()).GetProperty("correo").GetString());
+        Assert.Equal(HttpStatusCode.Forbidden, prohibido.StatusCode);
+    }
 }
 
 internal static class ExtensionesDeHttp

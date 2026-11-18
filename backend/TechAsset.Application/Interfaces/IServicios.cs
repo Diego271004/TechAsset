@@ -28,6 +28,7 @@ public interface IEquipoService
 public interface IPrestamoService
 {
     Task<ResultadoOperacion<PrestamoDto>> SolicitarAsync(SolicitarPrestamoDto dto, Actor actor, CancellationToken cancellationToken);
+    Task<ResultadoOperacion<PrestamoDto>> RegistrarDirectoAsync(RegistrarPrestamoDirectoDto dto, Actor actor, CancellationToken cancellationToken);
     Task<ResultadoOperacion<PrestamoDto>> AprobarAsync(Guid id, Actor actor, CancellationToken cancellationToken);
     Task<ResultadoOperacion<PrestamoDto>> RechazarAsync(Guid id, RechazarPrestamoDto dto, Actor actor, CancellationToken cancellationToken);
     Task<ResultadoOperacion<PrestamoDto>> DevolverAsync(Guid id, DevolverPrestamoDto dto, Actor actor, CancellationToken cancellationToken);
@@ -38,6 +39,8 @@ public interface IConsultaService
 {
     Task<ResultadoOperacion<Paginado<UsuarioDto>>> ListarUsuariosAsync(FiltroUsuarios filtro, Actor actor, CancellationToken cancellationToken);
     Task<ResultadoOperacion<UsuarioDto>> ObtenerUsuarioAsync(Guid id, Actor actor, CancellationToken cancellationToken);
+
+    Task<ResultadoOperacion<IReadOnlyList<ColaboradorDto>>> ListarColaboradoresAsync(string? texto, Actor actor, CancellationToken cancellationToken);
 
     Task<ResultadoOperacion<Paginado<EquipoDto>>> ListarEquiposAsync(FiltroEquipos filtro, CancellationToken cancellationToken);
     Task<ResultadoOperacion<EquipoDto>> ObtenerEquipoAsync(Guid id, CancellationToken cancellationToken);

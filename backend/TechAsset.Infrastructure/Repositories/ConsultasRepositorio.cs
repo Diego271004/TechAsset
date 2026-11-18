@@ -59,6 +59,20 @@ public sealed class ConsultasRepositorio : IConsultasRepositorio
     public async Task<UsuarioDto?> ObtenerUsuarioAsync(Guid id, CancellationToken cancellationToken) =>
         (await Usuarios.FirstOrDefaultAsync(usuario => usuario.Id == id, cancellationToken))?.ADto();
 
+    public async Task<IReadOnlyList<ColaboradorDto>> ListarColaboradoresAsync(string? texto, int limite, CancellationToken cancellationToken)
+    {
+        var colaboradores = Usuarios.Where(usuario => usuario.Rol == RolUsuario.Colaborador && usuario.Habilitado);
+        if (texto is not null)
+        {
+            var patron = Patron(texto);
+            colaboradores = colaboradores.Where(usuario =>
+                EF.Functions.ILike(usuario.Nombres + " " + usuario.Apellidos, patron, "\\") || EF.Functions.ILike(usuario.Correo, patron, "\\"));
+        }
+        var filas = await colaboradores.OrderBy(usuario => usuario.Apellidos).ThenBy(usuario => usuario.Nombres).ThenBy(usuario => usuario.Id)
+            .Take(limite).ToListAsync(cancellationToken);
+        return filas.Select(usuario => new ColaboradorDto(usuario.Id, usuario.NombreCompleto, usuario.Correo, usuario.Area)).ToList();
+    }
+
     // ---------------------------------------------------------------- equipos
 
     public async Task<Paginado<EquipoDto>> ListarEquiposAsync(FiltroEquipos filtro, CancellationToken cancellationToken)

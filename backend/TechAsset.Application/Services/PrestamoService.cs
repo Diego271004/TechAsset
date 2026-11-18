@@ -17,6 +17,7 @@ namespace TechAsset.Application.Services;
 public sealed class PrestamoService : IPrestamoService
 {
     private readonly IValidator<SolicitarPrestamoDto> _validadorSolicitud;
+    private readonly IValidator<RegistrarPrestamoDirectoDto> _validadorDirecto;
     private readonly IValidator<RechazarPrestamoDto> _validadorRechazo;
     private readonly IValidator<DevolverPrestamoDto> _validadorDevolucion;
     private readonly IPrestamoRepository _prestamos;
@@ -30,6 +31,7 @@ public sealed class PrestamoService : IPrestamoService
 
     public PrestamoService(
         IValidator<SolicitarPrestamoDto> validadorSolicitud,
+        IValidator<RegistrarPrestamoDirectoDto> validadorDirecto,
         IValidator<RechazarPrestamoDto> validadorRechazo,
         IValidator<DevolverPrestamoDto> validadorDevolucion,
         IPrestamoRepository prestamos,
@@ -42,6 +44,7 @@ public sealed class PrestamoService : IPrestamoService
         IReloj reloj)
     {
         _validadorSolicitud = validadorSolicitud;
+        _validadorDirecto = validadorDirecto;
         _validadorRechazo = validadorRechazo;
         _validadorDevolucion = validadorDevolucion;
         _prestamos = prestamos;
@@ -92,6 +95,43 @@ public sealed class PrestamoService : IPrestamoService
             return await ComoDtoAsync(prestamo.Id, cancellationToken);
         });
 
+    /// <summary>S-31: el Responsable registra el préstamo a nombre de un colaborador y queda Activo con él como aprobador.</summary>
+    public Task<ResultadoOperacion<PrestamoDto>> RegistrarDirectoAsync(
+        RegistrarPrestamoDirectoDto dto, Actor actor, CancellationToken cancellationToken) =>
+        ReglasEnServicios.ComoConflictoAsync(async () =>
+        {
+            ArgumentNullException.ThrowIfNull(dto);
+            if (actor.Rol != RolUsuario.ResponsableTecnologia)
+            {
+                return ResultadoOperacion<PrestamoDto>.SinPermiso();
+            }
+            if (ResultadoOperacion<PrestamoDto>.SiNoEsValido(await _validadorDirecto.ValidateAsync(dto, cancellationToken)) is { } invalido)
+            {
+                return invalido;
+            }
+
+            var colaborador = await _usuarios.ObtenerPorIdAsync(dto.UsuarioId!.Value, cancellationToken);
+            if (colaborador is not { Rol: RolUsuario.Colaborador, Habilitado: true })
+            {
+                return ResultadoOperacion<PrestamoDto>.DatosInvalidos(CamposFormulario.UsuarioId, MensajesValidacion.ColaboradorNoEncontrado);
+            }
+            var equipo = await _equipos.ObtenerPorIdAsync(dto.EquipoId!.Value, cancellationToken);
+            if (equipo is null)
+            {
+                return ResultadoOperacion<PrestamoDto>.DatosInvalidos(CamposFormulario.EquipoId, MensajesValidacion.EquipoNoEncontrado);
+            }
+
+            var prestamo = Prestamo.RegistrarDirecto(
+                colaborador.Id, equipo.Id, dto.FechaPrestamo!.Value, dto.FechaDevolucion!.Value, actor.Id, equipo, _reloj.Hoy, _reloj.Ahora);
+            _prestamos.Agregar(prestamo);
+            _movimientos.Registrar(
+                actor.Id, EntidadMovimiento.Prestamo, prestamo.Id, "RegistrarDirecto", null, prestamo.Estado.ToString(), equipo.CodigoPatrimonial);
+            _movimientos.Registrar(
+                actor.Id, EntidadMovimiento.Equipo, equipo.Id, "Prestar", EstadoEquipo.Disponible.ToString(), equipo.Estado.ToString(),
+                equipo.CodigoPatrimonial);
+            return await GuardarAprobacionAsync(prestamo.Id, equipo.Id, cancellationToken);
+        });
+
     public Task<ResultadoOperacion<PrestamoDto>> AprobarAsync(Guid id, Actor actor, CancellationToken cancellationToken) =>
         ReglasEnServicios.ComoConflictoAsync(async () =>
         {
@@ -121,18 +161,7 @@ public sealed class PrestamoService : IPrestamoService
             _movimientos.Registrar(
                 actor.Id, EntidadMovimiento.Equipo, equipo.Id, "Prestar", estadoEquipo, equipo.Estado.ToString(), equipo.CodigoPatrimonial);
 
-            try
-            {
-                await _unidad.GuardarAsync(cancellationToken);
-            }
-            catch (ReglaDeNegocioException ex) when (ex.Codigo == CodigosRegla.Concurrencia)
-            {
-                // Otra aprobación del mismo equipo pudo ganar la carrera: para quien perdió, es la regla RN-01.
-                return await _prestamos.ExistePrestamoActivoAsync(equipo.Id, cancellationToken)
-                    ? ResultadoOperacion<PrestamoDto>.Conflicto(MensajesValidacion.EquipoYaPrestado, CodigosRegla.Rn01)
-                    : ResultadoOperacion<PrestamoDto>.Conflicto(ex);
-            }
-            return await ComoDtoAsync(prestamo.Id, cancellationToken);
+            return await GuardarAprobacionAsync(prestamo.Id, equipo.Id, cancellationToken);
         });
 
     public Task<ResultadoOperacion<PrestamoDto>> RechazarAsync(
@@ -201,6 +230,22 @@ public sealed class PrestamoService : IPrestamoService
             await _unidad.GuardarAsync(cancellationToken);
             return await ComoDtoAsync(prestamo.Id, cancellationToken);
         });
+
+    /// <summary>Confirma la aprobación; si otra aprobación del mismo equipo ganó la carrera, para quien perdió es la regla RN-01.</summary>
+    private async Task<ResultadoOperacion<PrestamoDto>> GuardarAprobacionAsync(Guid prestamoId, Guid equipoId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _unidad.GuardarAsync(cancellationToken);
+        }
+        catch (ReglaDeNegocioException ex) when (ex.Codigo == CodigosRegla.Concurrencia)
+        {
+            return await _prestamos.ExistePrestamoActivoAsync(equipoId, cancellationToken)
+                ? ResultadoOperacion<PrestamoDto>.Conflicto(MensajesValidacion.EquipoYaPrestado, CodigosRegla.Rn01)
+                : ResultadoOperacion<PrestamoDto>.Conflicto(ex);
+        }
+        return await ComoDtoAsync(prestamoId, cancellationToken);
+    }
 
     private async Task<ResultadoOperacion<PrestamoDto>?> PrimeraReglaIncumplidaAsync(
         Prestamo prestamo, Equipo equipo, CancellationToken cancellationToken)
