@@ -1,38 +1,18 @@
 // R-35: recorrido de cada control de las pantallas de la Fase 0C, uno por uno, con registro de errores de consola.
 // Uso: CLAVE_PRUEBA=x node recorrido.mjs   (el frontend debe estar en :5180). Sin API: sesión simulada.
-import { BASE, abrirNavegador, ok, paso } from "./lib.mjs";
+import { BASE, abrirNavegador, comprobarAccesosDeLaLanding, crearVerificador, nuevaSesionConConsola, paso, terminar } from "./lib.mjs";
 import { SESION_ADMIN } from "./pantallas.mjs";
 
 const navegador = await abrirNavegador();
-const fallos = [];
-const verificar = (condicion, texto) => {
-  if (condicion) ok(texto);
-  else {
-    fallos.push(texto);
-    console.log(`   FALLO  ${texto}`);
-  }
-};
-
-async function nuevaSesion(sesion = null) {
-  const contexto = await navegador.newContext({ locale: "es-PE", viewport: { width: 1280, height: 900 } });
-  await contexto.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
-  if (sesion) await contexto.addInitScript((t) => sessionStorage.setItem("techasset.sesion", t), sesion);
-  const pagina = await contexto.newPage();
-  const errores = [];
-  pagina.on("pageerror", (e) => errores.push(e.message));
-  pagina.on("console", (m) => m.type() === "error" && errores.push(m.text()));
-  return { contexto, pagina, errores };
-}
+const { verificar, fallos } = crearVerificador();
+// Aquí se registran todos los errores de consola: más abajo se descartan solo los de red esperados.
+const nuevaSesion = (sesion = null) =>
+  nuevaSesionConConsola(navegador, { sesion, permisos: ["clipboard-read", "clipboard-write"], ignorar: /(?!)/ });
 
 try {
   paso("Landing");
   let { contexto, pagina, errores } = await nuevaSesion();
-  for (const [indice, lugar] of [[0, "encabezado"], [1, "portada"], [2, "cierre"]]) {
-    await pagina.goto(BASE);
-    await pagina.getByRole("link", { name: "Iniciar sesión" }).nth(indice).click();
-    await pagina.waitForURL("**/login");
-    verificar(true, `«Iniciar sesión» del ${lugar} -> /login`);
-  }
+  await comprobarAccesosDeLaLanding(pagina, verificar);
   await pagina.goto(BASE);
   await pagina.keyboard.press("Tab");
   await pagina.keyboard.press("Enter");
@@ -69,7 +49,7 @@ try {
 
   paso("Alta de usuario, Ayuda, vacío y errores (Administrador)");
   ({ contexto, pagina, errores } = await nuevaSesion(SESION_ADMIN));
-  await pagina.route("**/api/usuarios**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+  await pagina.route("**/api/usuarios**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ elementos: [], total: 0, pagina: 1, tamano: 10, totalPaginas: 0 }) }));
   await pagina.goto(`${BASE}/usuarios`);
   await pagina.getByText("Aún no hay usuarios").waitFor();
   await pagina.getByRole("link", { name: "Nuevo usuario" }).last().click();
@@ -88,7 +68,7 @@ try {
   await pagina.getByRole("button", { name: /Ocultar contraseña/ }).click();
   verificar((await campo.getAttribute("type")) === "password", "«Ocultar contraseña» en el alta");
   await pagina.getByRole("button", { name: "Registrar usuario" }).click();
-  verificar(await pagina.getByText(/Ingresa el nombre/).isVisible().catch(() => false), "enviar con campos vacíos muestra errores junto a los campos");
+  verificar(await pagina.getByText("Ingresa los nombres.").isVisible().catch(() => false), "enviar con campos vacíos muestra errores junto a los campos");
   await pagina.getByRole("button", { name: "Volver" }).click();
   await pagina.waitForURL("**/usuarios");
   verificar(true, "«Volver» -> /usuarios");
@@ -109,8 +89,4 @@ try {
 } finally {
   await navegador.close();
 }
-if (fallos.length) {
-  console.error(`\n${fallos.length} control(es) fallaron`);
-  process.exit(1);
-}
-console.log("\nRecorrido: todos los controles responden como se espera.");
+terminar(fallos, "Recorrido: todos los controles responden como se espera.");

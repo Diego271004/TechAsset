@@ -40,7 +40,7 @@ function traducir({ ok, status, data }) {
   if (status === 404) return { tipo: RESULTADO.noEncontrado }
   if (status === 409) {
     return typeof data?.mensaje === 'string'
-      ? { tipo: RESULTADO.conflicto, mensaje: data.mensaje }
+      ? { tipo: RESULTADO.conflicto, mensaje: data.mensaje, codigo: data.codigo, campo: data.campo }
       : { tipo: RESULTADO.errorServidor }
   }
   if (status === 429) return { tipo: RESULTADO.demasiadosIntentos }

@@ -34,6 +34,8 @@ public class AutorizacionTests
         ["GET", "/api/prestamos/activos", true, true, false],
         ["GET", $"/api/prestamos/{Id}", true, true, true],
         ["POST", "/api/prestamos", false, false, true],
+        ["POST", "/api/prestamos/directo", false, true, false],
+        ["GET", "/api/colaboradores", false, true, false],
         ["POST", $"/api/prestamos/{Id}/aprobar", false, true, false],
         ["POST", $"/api/prestamos/{Id}/rechazar", false, true, false],
         ["POST", $"/api/prestamos/{Id}/devolucion", false, true, false],

@@ -70,6 +70,8 @@ public static class MensajesValidacion
     public const string TransicionDeEstadoInvalida = "El equipo no puede pasar a ese estado desde el estado actual.";
 
     // Préstamos
+    public const string ColaboradorVacio = "Selecciona al colaborador que recibe el equipo.";
+    public const string ColaboradorNoEncontrado = "El colaborador seleccionado no existe o está deshabilitado.";
     public const string EquipoVacio = "Selecciona un equipo.";
     public const string EquipoNoEncontrado = "El equipo seleccionado no existe.";
     public const string FechaPrestamoVacia = "Ingresa la fecha del préstamo.";

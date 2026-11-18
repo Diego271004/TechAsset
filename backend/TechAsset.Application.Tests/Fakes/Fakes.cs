@@ -136,6 +136,9 @@ public sealed class FakeConsultasRepositorio : IConsultasRepositorio
     public Task<UsuarioDto?> ObtenerUsuarioAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(_usuarios.Usuarios.FirstOrDefault(usuario => usuario.Id == id)?.ADto());
 
+    public Task<IReadOnlyList<ColaboradorDto>> ListarColaboradoresAsync(string? texto, int limite, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<ColaboradorDto>>([]);
+
     public Task<Paginado<EquipoDto>> ListarEquiposAsync(FiltroEquipos filtro, CancellationToken cancellationToken)
     {
         UltimoFiltroEquipos = filtro;

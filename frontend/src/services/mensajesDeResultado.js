@@ -1,4 +1,4 @@
-import { MENSAJES } from '../constants/messages.js'
+import { ACCION_POR_CODIGO, MENSAJES } from '../constants/messages.js'
 import { RESULTADO } from './llamarApi.js'
 
 const SIN_MENSAJE = new Set([
@@ -14,7 +14,8 @@ export function mensajeDeError(resultado, { noEncontrado = MENSAJES.errorServido
     case RESULTADO.sinPermiso:
       return MENSAJES.sinPermiso
     case RESULTADO.conflicto:
-      return resultado.mensaje // una regla de negocio (RN-01, RN-06): el servidor dice por qué
+      // una regla de negocio (RN-01, RN-06...): el servidor dice por qué y aquí se agrega qué hacer
+      return [resultado.mensaje, ACCION_POR_CODIGO[resultado.codigo]].filter(Boolean).join(' ')
     case RESULTADO.demasiadosIntentos:
       return MENSAJES.demasiadosIntentos
     case RESULTADO.errorServidor:

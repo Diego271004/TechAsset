@@ -12,6 +12,8 @@ public interface IConsultasRepositorio
     Task<Paginado<UsuarioDto>> ListarUsuariosAsync(FiltroUsuarios filtro, CancellationToken cancellationToken);
     Task<UsuarioDto?> ObtenerUsuarioAsync(Guid id, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<ColaboradorDto>> ListarColaboradoresAsync(string? texto, int limite, CancellationToken cancellationToken);
+
     Task<Paginado<EquipoDto>> ListarEquiposAsync(FiltroEquipos filtro, CancellationToken cancellationToken);
     Task<EquipoDto?> ObtenerEquipoAsync(Guid id, CancellationToken cancellationToken);
 

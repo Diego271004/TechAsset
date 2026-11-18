@@ -15,6 +15,12 @@ public sealed class ReportesController : ControllerBase
 
     public ReportesController(IConsultaService consultas) => _consultas = consultas;
 
+    /// <summary>Colaboradores habilitados (máximo 20, con búsqueda) para registrar un préstamo directo (S-31).</summary>
+    [HttpGet("api/colaboradores")]
+    [Authorize(Policy = Politicas.DecidirPrestamos)]
+    public async Task<IActionResult> Colaboradores([FromQuery] string? texto, CancellationToken cancellationToken) =>
+        this.Traducir(await _consultas.ListarColaboradoresAsync(texto, User.ObtenerActor(), cancellationToken));
+
     [HttpGet("api/reportes/dashboard")]
     [Authorize(Policy = Politicas.Gestion)]
     public async Task<IActionResult> Dashboard(CancellationToken cancellationToken) =>

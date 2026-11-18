@@ -58,6 +58,20 @@ public sealed class Prestamo
         };
     }
 
+    /// <summary>
+    /// S-31: el Responsable registra el préstamo a nombre de un colaborador y queda Activo de una vez, con el propio Responsable
+    /// como aprobador. Pasa por las mismas validaciones y reglas que solicitar y aprobar (RN-01 a RN-04 en el Domain).
+    /// </summary>
+    public static Prestamo RegistrarDirecto(
+        Guid usuarioId, Guid equipoId, DateOnly fechaPrestamo, DateOnly fechaDevolucion, Guid responsableId, Equipo equipo,
+        DateOnly hoy, DateTimeOffset ahora)
+    {
+        ArgumentNullException.ThrowIfNull(equipo);
+        var prestamo = Solicitar(usuarioId, equipoId, fechaPrestamo, fechaDevolucion, hoy, ahora);
+        prestamo.Aprobar(responsableId, equipo);
+        return prestamo;
+    }
+
     /// <summary>Pasa a Activo y deja el equipo Prestado (el equipo aplica RN-01, RN-02 y RN-03).</summary>
     public void Aprobar(Guid aprobadorId, Equipo equipo)
     {

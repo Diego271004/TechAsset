@@ -1,8 +1,22 @@
 // Landing y login con la API y la base REALES (sin sesión simulada ni rutas interceptadas).
 // Requiere: frontend en :5180, API en :5263 y la base creada con los scripts de database/.
 // Uso: CLAVE_PRUEBA=<clave de prueba> node login-real.mjs
-import { API, BASE, abrirNavegador, api, capturar, carpeta, ok, paso, tokenDe } from "./lib.mjs";
-import { CLAVE } from "./lib.mjs";
+import {
+  API,
+  BASE,
+  CLAVE,
+  abrirNavegador,
+  api,
+  capturar,
+  carpeta,
+  comprobarAccesosDeLaLanding,
+  iniciarSesion,
+  crearVerificador,
+  nuevaSesionConConsola,
+  paso,
+  terminar,
+  tokenDe,
+} from "./lib.mjs";
 
 const CREDENCIALES_INVALIDAS =
   "El correo o la contraseña no son correctos. Revisa ambos datos e inténtalo de nuevo.";
@@ -14,26 +28,10 @@ const USUARIOS = [
 ];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const evidencias = carpeta("login-real");
+const evidencias = carpeta("../TechAsset_archivo/evidencias/login-real");
 const navegador = await abrirNavegador();
-const fallos = [];
-const verificar = (condicion, texto) => {
-  if (condicion) ok(texto);
-  else {
-    fallos.push(texto);
-    console.log(`   FALLO  ${texto}`);
-  }
-};
-
-async function nuevaSesion() {
-  const contexto = await navegador.newContext({ locale: "es-PE", viewport: { width: 1280, height: 900 } });
-  const pagina = await contexto.newPage();
-  const errores = [];
-  pagina.on("pageerror", (e) => errores.push(e.message));
-  // Los 401 y 429 del login generan «Failed to load resource»: son la respuesta esperada, no un error de la página.
-  pagina.on("console", (m) => m.type() === "error" && !/Failed to load resource/.test(m.text()) && errores.push(m.text()));
-  return { contexto, pagina, errores };
-}
+const { verificar, fallos } = crearVerificador();
+const nuevaSesion = () => nuevaSesionConConsola(navegador);
 
 // La API limita el login a 5 intentos por minuto y por IP: el guion espera la ventana en vez de saltarse el límite.
 const VENTANA_MS = 61_000;
@@ -52,10 +50,7 @@ async function cupo(necesarios = 1) {
 async function entrar(pagina, correo, clave, { forzar = false } = {}) {
   if (!forzar) await cupo();
   intentos.push(Date.now());
-  await pagina.goto(`${BASE}/login`);
-  await pagina.getByLabel("Correo institucional").fill(correo);
-  await pagina.getByLabel("Contraseña", { exact: true }).fill(clave);
-  await pagina.getByRole("button", { name: "Ingresar" }).click();
+  await iniciarSesion(pagina, correo, clave);
 }
 
 try {
@@ -65,12 +60,7 @@ try {
 
   paso("1. Landing: los tres accesos llevan al login");
   let { contexto, pagina, errores } = await nuevaSesion();
-  for (const [indice, lugar] of [[0, "encabezado"], [1, "portada"], [2, "cierre"]]) {
-    await pagina.goto(BASE);
-    await pagina.getByRole("link", { name: "Iniciar sesión" }).nth(indice).click();
-    await pagina.waitForURL("**/login");
-    verificar(true, `«Iniciar sesión» del ${lugar} -> /login`);
-  }
+  await comprobarAccesosDeLaLanding(pagina, verificar);
   await pagina.goto(BASE);
   await capturar(pagina, evidencias, "01-landing", "1280");
   verificar(errores.length === 0, `landing sin errores de consola (${errores.length})`);
@@ -149,8 +139,4 @@ try {
 } finally {
   await navegador.close();
 }
-if (fallos.length) {
-  console.error(`\n${fallos.length} comprobación(es) fallaron`);
-  process.exit(1);
-}
-console.log("\nLogin real: todas las comprobaciones pasaron.");
+terminar(fallos, "Login real: todas las comprobaciones pasaron.");

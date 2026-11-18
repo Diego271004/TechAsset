@@ -369,4 +369,108 @@ public class PrestamoServiceTests
 
         Assert.Equal(EstadoOperacion.SinPermiso, resultado.Estado);
     }
+
+
+    // ------------------------------------------------------------------ registro directo del Responsable (S-31)
+
+    private Task<ResultadoOperacion<PrestamoDto>> Directo(Guid? usuarioId, Guid? equipoId, int dias = 5, Actor? actor = null) =>
+        _mundo.CrearPrestamoService().RegistrarDirectoAsync(
+            new RegistrarPrestamoDirectoDto(usuarioId, equipoId, Hoy, Hoy.AddDays(dias)), actor ?? _mundo.ActorResponsable, CancellationToken.None);
+
+    [Fact]
+    public async Task S31_el_Responsable_registra_un_prestamo_a_nombre_de_un_colaborador_y_queda_Activo_con_el_como_aprobador()
+    {
+        var equipo = _mundo.Equipos.Sembrar();
+
+        var resultado = await Directo(_mundo.Colaborador.Id, equipo.Id);
+
+        Assert.Equal(EstadoOperacion.Exitoso, resultado.Estado);
+        Assert.Equal(("Activo", _mundo.Colaborador.Id, _mundo.Responsable.Id), (resultado.Valor!.Estado, resultado.Valor.UsuarioId, resultado.Valor.AprobadoPorId));
+        Assert.Equal(EstadoEquipo.Prestado, equipo.Estado);
+        Assert.Equal(["RegistrarDirecto", "Prestar"], _mundo.Movimientos.Movimientos.Select(m => m.Accion).ToArray());
+        Assert.Equal(1, _mundo.Unidad.Guardados);
+    }
+
+    [Theory]
+    [InlineData(RolUsuario.Administrador)]
+    [InlineData(RolUsuario.Colaborador)]
+    public async Task S31_solo_el_Responsable_registra_prestamos_directos(RolUsuario rol)
+    {
+        var equipo = _mundo.Equipos.Sembrar();
+
+        var resultado = await Directo(_mundo.Colaborador.Id, equipo.Id, actor: new Actor(Guid.NewGuid(), rol));
+
+        Assert.Equal(EstadoOperacion.SinPermiso, resultado.Estado);
+        Assert.Empty(_mundo.Prestamos.Prestamos);
+    }
+
+    [Fact]
+    public async Task S31_sin_datos_devuelve_un_error_por_campo_incluido_el_colaborador()
+    {
+        var resultado = await _mundo.CrearPrestamoService().RegistrarDirectoAsync(
+            new RegistrarPrestamoDirectoDto(null, null, null, null), _mundo.ActorResponsable, CancellationToken.None);
+
+        Assert.Equal(MensajesValidacion.ColaboradorVacio, resultado.Errores[CamposFormulario.UsuarioId][0]);
+        Assert.Equal(MensajesValidacion.EquipoVacio, resultado.Errores[CamposFormulario.EquipoId][0]);
+        Assert.Equal(MensajesValidacion.FechaPrestamoVacia, resultado.Errores[CamposFormulario.FechaPrestamo][0]);
+        Assert.Equal(MensajesValidacion.FechaDevolucionVacia, resultado.Errores[CamposFormulario.FechaDevolucion][0]);
+    }
+
+    [Fact]
+    public async Task S31_el_destinatario_debe_ser_un_colaborador_habilitado_que_exista()
+    {
+        var equipo = _mundo.Equipos.Sembrar();
+        var deshabilitado = _mundo.Usuarios.Sembrar("miguel.soto@innovatech.com.pe", habilitado: false);
+
+        foreach (var id in new[] { Guid.NewGuid(), deshabilitado.Id, _mundo.Responsable.Id, _mundo.Administrador.Id })
+        {
+            var resultado = await Directo(id, equipo.Id);
+
+            Assert.Equal(MensajesValidacion.ColaboradorNoEncontrado, resultado.Errores[CamposFormulario.UsuarioId][0]);
+        }
+        Assert.Empty(_mundo.Prestamos.Prestamos);
+        Assert.Equal(EstadoEquipo.Disponible, equipo.Estado);
+    }
+
+    [Theory]
+    [InlineData(EstadoEquipo.Prestado, CodigosRegla.Rn01)]
+    [InlineData(EstadoEquipo.Mantenimiento, CodigosRegla.Rn02)]
+    [InlineData(EstadoEquipo.Baja, CodigosRegla.Rn03)]
+    public async Task S31_RN01_a_RN03_el_registro_directo_sobre_un_equipo_no_disponible_es_409(EstadoEquipo estado, string codigo)
+    {
+        var equipo = _mundo.Equipos.Sembrar(estado: estado == EstadoEquipo.Prestado ? EstadoEquipo.Disponible : estado);
+        if (estado == EstadoEquipo.Prestado)
+        {
+            _mundo.SembrarPrestamo(equipo, EstadoPrestamo.Activo, _mundo.Usuarios.Sembrar("otra@innovatech.com.pe"));
+        }
+        var movimientos = _mundo.Movimientos.Movimientos.Count;
+
+        var resultado = await Directo(_mundo.Colaborador.Id, equipo.Id);
+
+        Assert.Equal((EstadoOperacion.Conflicto, codigo), (resultado.Estado, resultado.Codigo));
+        Assert.Equal(movimientos, _mundo.Movimientos.Movimientos.Count);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task S31_RN04_la_devolucion_debe_ser_posterior_al_prestamo(int dias)
+    {
+        var equipo = _mundo.Equipos.Sembrar();
+
+        var resultado = await Directo(_mundo.Colaborador.Id, equipo.Id, dias);
+
+        Assert.Equal(MensajesValidacion.FechaDevolucionNoPosterior, resultado.Errores[CamposFormulario.FechaDevolucion][0]);
+    }
+
+    [Fact]
+    public async Task S31_si_la_base_detecta_que_otra_aprobacion_gano_la_carrera_responde_RN01()
+    {
+        var equipo = _mundo.Equipos.Sembrar();
+        _mundo.Unidad.FalloAlGuardar = new ReglaDeNegocioException(CodigosRegla.Rn01, MensajesValidacion.EquipoYaPrestado);
+
+        var resultado = await Directo(_mundo.Colaborador.Id, equipo.Id);
+
+        Assert.Equal((EstadoOperacion.Conflicto, CodigosRegla.Rn01), (resultado.Estado, resultado.Codigo));
+    }
 }

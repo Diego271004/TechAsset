@@ -55,7 +55,7 @@ public sealed class Mundo
         Equipos, Prestamos, Unidad, Registrador);
 
     public PrestamoService CrearPrestamoService(IEnumerable<IReglaPrestamo>? reglas = null) => new(
-        new SolicitarPrestamoValidator(Reloj), new RechazarPrestamoValidator(), new DevolverPrestamoValidator(),
+        new SolicitarPrestamoValidator(Reloj), new RegistrarPrestamoDirectoValidator(Reloj), new RechazarPrestamoValidator(), new DevolverPrestamoValidator(),
         Prestamos, Equipos, Usuarios, Consultas, reglas ?? TodasLasReglas, Unidad, Registrador, Reloj);
 
     public ConsultaService CrearConsultaService() => new(Consultas, Reloj);

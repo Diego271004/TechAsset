@@ -157,4 +157,81 @@ public class FlujoDePrestamoBdTests : IAsyncLifetime
         Assert.All(activos.Valor.Elementos, p => Assert.False(string.IsNullOrEmpty(p.AprobadoPorNombre)));
         Assert.All(activos.Valor.Elementos, p => Assert.False(string.IsNullOrEmpty(p.UsuarioNombre)));
     }
+
+
+    [FactBd]
+    public async Task S31_el_registro_directo_deja_Activo_el_prestamo_Prestado_el_equipo_y_el_historial_de_dos_movimientos()
+    {
+        var equipo = await DatosTst.EquipoAsync(_servicios);
+        var colaborador = await DatosTst.UsuarioAsync(_servicios);
+        var responsable = await ActorAsync(EntornoBd.Responsable);
+        var reloj = _servicios.GetRequiredService<IReloj>();
+
+        var resultado = await Con(sp => sp.GetRequiredService<IPrestamoService>().RegistrarDirectoAsync(
+            new RegistrarPrestamoDirectoDto(colaborador.Id, equipo.Id, reloj.Hoy, reloj.Hoy.AddDays(3)), responsable, CancellationToken.None));
+
+        Assert.Equal(EstadoOperacion.Exitoso, resultado.Estado);
+        Assert.Equal(("Activo", "Prestado"), (await DatosTst.EstadoDePrestamoAsync(resultado.Valor!.Id), await DatosTst.EstadoDeEquipoAsync(equipo.Id)));
+        var fila = (await EntornoBd.ConsultarComoAdminAsync($"SELECT usuario_id, aprobado_por FROM prestamos WHERE id = '{resultado.Valor.Id}'"))[0];
+        Assert.Equal((colaborador.Id, responsable.Id), ((Guid)fila[0]!, (Guid)fila[1]!));
+        Assert.Equal(2, await EntornoBd.ContarAsync($"SELECT count(*) FROM movimientos WHERE accion IN ('RegistrarDirecto', 'Prestar') AND entidad_id IN ('{resultado.Valor.Id}', '{equipo.Id}')"));
+    }
+
+    [FactBd]
+    public async Task S31_RN01_la_base_rechaza_un_segundo_registro_directo_aunque_se_salten_el_Domain_y_las_reglas()
+    {
+        var equipo = await DatosTst.EquipoAsync(_servicios);
+        var colaborador = await DatosTst.UsuarioAsync(_servicios);
+        var responsable = await EntornoBd.UsuarioSembradoAsync(_servicios, EntornoBd.Responsable);
+        var reloj = _servicios.GetRequiredService<IReloj>();
+        await Con(sp => sp.GetRequiredService<IPrestamoService>().RegistrarDirectoAsync(
+            new RegistrarPrestamoDirectoDto(colaborador.Id, equipo.Id, reloj.Hoy, reloj.Hoy.AddDays(3)), EntornoBd.ComoActor(responsable), CancellationToken.None));
+
+        var error = await Assert.ThrowsAsync<ReglaDeNegocioException>(() => Con(async sp =>
+        {
+            var equipoViejo = Equipo.Registrar(equipo.CodigoPatrimonial, "Copia", "Laptops", "Dell"); // «Disponible» en memoria, ya no en la base
+            typeof(Equipo).GetProperty(nameof(Equipo.Id))!.SetValue(equipoViejo, equipo.Id);
+            sp.GetRequiredService<IPrestamoRepository>().Agregar(Prestamo.RegistrarDirecto(
+                colaborador.Id, equipo.Id, reloj.Hoy, reloj.Hoy.AddDays(3), responsable.Id, equipoViejo, reloj.Hoy, reloj.Ahora));
+            await sp.GetRequiredService<IUnidadDeTrabajo>().GuardarAsync(CancellationToken.None);
+            return 0;
+        }));
+
+        Assert.Equal(CodigosRegla.Rn01, error.Codigo);
+    }
+
+    [TheoryBd]
+    [InlineData("Mantenimiento", CodigosRegla.Rn02)]
+    [InlineData("Baja", CodigosRegla.Rn03)]
+    public async Task S31_RN02_y_RN03_el_trigger_rechaza_el_INSERT_de_un_prestamo_Activo_sobre_un_equipo_no_prestable(string estado, string codigo)
+    {
+        var equipo = await DatosTst.EquipoAsync(_servicios);
+        var colaborador = await DatosTst.UsuarioAsync(_servicios);
+        var responsable = await EntornoBd.UsuarioSembradoAsync(_servicios, EntornoBd.Responsable);
+        var reloj = _servicios.GetRequiredService<IReloj>();
+        await EntornoBd.EjecutarComoAdminAsync($"UPDATE equipos SET estado = '{estado}' WHERE id = '{equipo.Id}'");
+
+        var error = await Assert.ThrowsAsync<ReglaDeNegocioException>(() => Con(async sp =>
+        {
+            var equipoViejo = Equipo.Registrar(equipo.CodigoPatrimonial, "Copia", "Laptops", "Dell");
+            typeof(Equipo).GetProperty(nameof(Equipo.Id))!.SetValue(equipoViejo, equipo.Id);
+            sp.GetRequiredService<IPrestamoRepository>().Agregar(Prestamo.RegistrarDirecto(
+                colaborador.Id, equipo.Id, reloj.Hoy, reloj.Hoy.AddDays(3), responsable.Id, equipoViejo, reloj.Hoy, reloj.Ahora));
+            await sp.GetRequiredService<IUnidadDeTrabajo>().GuardarAsync(CancellationToken.None);
+            return 0;
+        }));
+
+        Assert.Equal(codigo, error.Codigo);
+    }
+
+    [FactBd]
+    public async Task S31_la_lista_de_colaboradores_trae_solo_colaboradores_habilitados_y_busca_por_texto()
+    {
+        var todos = await Con(sp => sp.GetRequiredService<IConsultaService>().ListarColaboradoresAsync(null, new Actor(Guid.NewGuid(), RolUsuario.ResponsableTecnologia), CancellationToken.None));
+        var filtrados = await Con(sp => sp.GetRequiredService<IConsultaService>().ListarColaboradoresAsync("torres", new Actor(Guid.NewGuid(), RolUsuario.ResponsableTecnologia), CancellationToken.None));
+
+        Assert.Equal(await EntornoBd.ContarAsync("SELECT count(*) FROM usuarios WHERE rol = 'Colaborador' AND estado"), todos.Valor!.Count);
+        Assert.DoesNotContain(todos.Valor, c => c.Correo == EntornoBd.Deshabilitado);
+        Assert.Equal(EntornoBd.Colaborador, Assert.Single(filtrados.Valor!).Correo);
+    }
 }

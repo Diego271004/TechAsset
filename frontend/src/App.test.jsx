@@ -1,43 +1,49 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, screen, waitFor } from '@testing-library/react'
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MENSAJES, TEXTOS } from './constants/messages.js'
 import { RESULTADO } from './services/llamarApi.js'
 import { listarUsuarios } from './services/recursosService.js'
 import { SESIONES, renderApp } from './test/utils.jsx'
 
-vi.mock('./services/recursosService.js', () => ({
+vi.mock('./services/recursosService.js', async (importOriginal) => ({
+  ...(await importOriginal()),
   crearUsuario: vi.fn(),
   listarUsuarios: vi.fn(),
 }))
 
+const unUsuario = (id, nombres, apellidos, rol, habilitado) => ({
+  id,
+  nombres,
+  apellidos,
+  nombreCompleto: `${nombres} ${apellidos}`,
+  correo: `${nombres.toLowerCase()}.${apellidos.toLowerCase()}@innovatech.com.pe`,
+  area: 'Tecnología',
+  rol,
+  habilitado,
+})
+const pagina = (elementos) => ({ elementos, total: elementos.length, pagina: 1, tamanoPagina: 10 })
 const usuarios = [
-  {
-    id: 1,
-    nombreCompleto: 'Carla Rojas',
-    correo: 'carla.rojas@innovatech.com.pe',
-    rol: 'Administrador',
-    activo: true,
-  },
-  {
-    id: 3,
-    nombreCompleto: 'Mario Huamán',
-    correo: 'mario.huaman@innovatech.com.pe',
-    rol: 'ResponsableTecnologia',
-    activo: true,
-  },
-  {
-    id: 4,
-    nombreCompleto: 'Rosa Chávez',
-    correo: 'rosa.chavez@innovatech.com.pe',
-    rol: 'ResponsableTecnologia',
-    activo: false,
-  },
+  unUsuario('11111111-1111-4111-8111-111111111111', 'Carla', 'Rojas', 'Administrador', true),
+  unUsuario(
+    '33333333-3333-4333-8333-333333333333',
+    'Mario',
+    'Huamán',
+    'ResponsableTecnologia',
+    true,
+  ),
+  unUsuario(
+    '44444444-4444-4444-8444-444444444444',
+    'Rosa',
+    'Chávez',
+    'ResponsableTecnologia',
+    false,
+  ),
 ]
 
 beforeEach(() => {
   vi.resetAllMocks()
-  listarUsuarios.mockResolvedValue({ tipo: RESULTADO.exito, data: usuarios })
+  listarUsuarios.mockResolvedValue({ tipo: RESULTADO.exito, data: pagina(usuarios) })
 })
 afterEach(() => vi.unstubAllGlobals())
 
@@ -129,19 +135,22 @@ describe('listado de Usuarios', () => {
     await renderApp('/usuarios', SESIONES.administrador)
     expect(await screen.findByText('carla.rojas@innovatech.com.pe')).toBeInTheDocument()
     expect(screen.getAllByRole('columnheader').map((c) => c.textContent)).toEqual([
-      'Nombre completo',
+      'Nombre',
       'Correo',
+      'Área',
       'Rol',
       'Estado',
+      'Acciones',
     ])
-    expect(screen.getAllByText('Responsable de Tecnología')).toHaveLength(2)
-    expect(screen.getAllByText('Activo')).toHaveLength(2)
-    expect(screen.getByText('Inactivo')).toBeInTheDocument()
+    const tabla = within(screen.getByRole('table'))
+    expect(tabla.getAllByText('Responsable de Tecnología')).toHaveLength(2)
+    expect(tabla.getAllByText('Habilitado')).toHaveLength(2)
+    expect(tabla.getByText('Deshabilitado')).toBeInTheDocument()
   })
 
   it('"Nuevo usuario" lleva al formulario', async () => {
     await renderApp('/usuarios', SESIONES.administrador)
-    await userEvent.click(await screen.findByRole('button', { name: 'Nuevo usuario' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Nuevo usuario' }))
     expect(ubicacion()).toHaveTextContent('/usuarios/nuevo')
     expect(screen.getByRole('heading', { name: 'Registrar usuario' })).toBeInTheDocument()
   })
@@ -165,7 +174,7 @@ describe('listado de Usuarios', () => {
   })
 
   it('sin registros muestra el texto de estado vacío', async () => {
-    listarUsuarios.mockResolvedValue({ tipo: RESULTADO.exito, data: [] })
+    listarUsuarios.mockResolvedValue({ tipo: RESULTADO.exito, data: pagina([]) })
     await renderApp('/usuarios', SESIONES.administrador)
     expect(await screen.findByText(TEXTOS.sinUsuarios)).toBeInTheDocument()
   })

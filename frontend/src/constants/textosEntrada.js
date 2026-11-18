@@ -1,0 +1,182 @@
+/**
+ * Textos de las pantallas de entrada de datos (usuarios, equipos y préstamos). Los mensajes de validación y de reglas
+ * NO están aquí: salen de constants/messages.js (espejo del backend). Aquí solo van títulos, etiquetas, ayudas y avisos.
+ */
+
+export const TEXTOS_USUARIO = Object.freeze({
+  tituloEditar: 'Editar usuario',
+  guardarCambios: 'Guardar cambios',
+  usuarioActualizado: 'Usuario actualizado.',
+  etiquetaNombres: 'Nombres',
+  ayudaNombres: 'Ejemplo: Ana María',
+  etiquetaApellidos: 'Apellidos',
+  ayudaApellidos: 'Ejemplo: Torres Quiroz',
+  etiquetaArea: 'Área',
+  ayudaArea: 'El área donde trabaja. Ejemplo: Finanzas',
+  etiquetaCorreo: 'Correo institucional',
+  correoNoSeCambia:
+    'El correo no se puede cambiar: es el usuario con el que la persona inicia sesión.',
+  etiquetaEstado: 'Estado de la cuenta',
+  ayudaEstadoNuevo: 'Una cuenta deshabilitada no puede iniciar sesión. Puedes cambiarlo después.',
+  columnaNombre: 'Nombre',
+  columnaArea: 'Área',
+  columnaAcciones: 'Acciones',
+  editar: 'Editar',
+  deshabilitar: 'Deshabilitar',
+  habilitar: 'Habilitar',
+  habilitado: 'Habilitado',
+  deshabilitado: 'Deshabilitado',
+  usuarioHabilitado: 'Usuario habilitado.',
+  usuarioDeshabilitado: 'Usuario deshabilitado.',
+  noPuedesDeshabilitarte: 'No puedes deshabilitar tu propia cuenta.',
+  sinPermisoParaEstaAccion: 'Solo un Administrador puede cambiar el estado de una cuenta.',
+  tituloDeshabilitar: (nombre) => `¿Deshabilitar a ${nombre}?`,
+  resumenDeshabilitar: (nombre) => [
+    `${nombre} ya no podrá iniciar sesión ni pedir equipos.`,
+    'Sus préstamos activos se conservan: igual deben devolverse.',
+    'Puedes volver a habilitar la cuenta cuando quieras.',
+  ],
+  tituloHabilitar: (nombre) => `¿Habilitar a ${nombre}?`,
+  resumenHabilitar: (nombre) => [`${nombre} podrá volver a iniciar sesión con su contraseña.`],
+  comprobandoAdministradores: 'Comprobando cuántos Administradores hay habilitados…',
+  filtroRol: 'Rol',
+  filtroEstado: 'Estado',
+  ayudaBuscar: 'Busca por nombre o correo',
+  resumen: (total, habilitados) =>
+    `${total === 1 ? '1 usuario' : `${total} usuarios`} · ${habilitados === 1 ? '1 habilitado' : `${habilitados} habilitados`} en esta página`,
+})
+
+export const TEXTOS_EQUIPO = Object.freeze({
+  titulo: 'Equipos',
+  nuevo: 'Nuevo equipo',
+  tituloRegistrar: 'Registrar equipo',
+  registrar: 'Registrar equipo',
+  tituloEditar: 'Editar equipo',
+  guardarCambios: 'Guardar cambios',
+  equipoRegistrado: 'Equipo registrado.',
+  equipoActualizado: 'Equipo actualizado.',
+  etiquetaCodigo: 'Código patrimonial',
+  ayudaCodigo:
+    'Ejemplo: INV-0042. Letras, números y los signos . _ / -, sin espacios. Hasta 50 caracteres.',
+  codigoNoSeCambia: 'El código no se puede cambiar: identifica al equipo en el inventario.',
+  etiquetaNombre: 'Nombre del equipo',
+  ayudaNombre: 'Ejemplo: Laptop Latitude 5440',
+  etiquetaCategoria: 'Categoría',
+  etiquetaMarca: 'Marca',
+  ayudaMarca: 'Ejemplo: Dell',
+  etiquetaEstadoInicial: 'Estado inicial',
+  ayudaEstadoInicial:
+    'Todo equipo nuevo empieza Disponible. Después puedes pasarlo a Mantenimiento o a Baja.',
+  buscar: 'Buscar equipos',
+  ayudaBuscar: 'Busca por código, nombre o marca',
+  filtroEstado: 'Estado',
+  filtroCategoria: 'Categoría',
+  todosLosEstados: 'Todos los estados',
+  todasLasCategorias: 'Todas las categorías',
+  columnaCodigo: 'Código',
+  columnaNombre: 'Equipo',
+  columnaCategoria: 'Categoría',
+  columnaMarca: 'Marca',
+  columnaEstado: 'Estado',
+  columnaAcciones: 'Acciones',
+  editar: 'Editar',
+  cambiarEstado: 'Cambiar estado',
+  sinEquipos: 'Aún no hay equipos. Registra el primero.',
+  sinCoincidencias: 'No hay equipos con esos filtros.',
+  resumen: (total) => (total === 1 ? '1 equipo' : `${total} equipos`),
+  tituloCambiarEstado: (codigo) => `Cambiar el estado de ${codigo}`,
+  etiquetaNuevoEstado: 'Nuevo estado',
+  confirmarCambio: 'Cambiar estado',
+  estadoCambiado: 'Estado del equipo actualizado.',
+  sinTransiciones: {
+    Prestado:
+      'Un equipo prestado no cambia de estado a mano: pasa a Disponible cuando se registra la devolución del préstamo.',
+    Baja: 'Un equipo dado de baja ya no cambia de estado. Su historial se conserva.',
+  },
+  advertenciaBaja:
+    'Dar de baja es definitivo: el equipo ya no se podrá prestar ni cambiar de estado.',
+  resumenCambio: (codigo, desde, hacia) => [
+    `${codigo} pasará de ${desde} a ${hacia}.`,
+    hacia === 'Mantenimiento'
+      ? 'Mientras esté en mantenimiento no se podrá prestar.'
+      : hacia === 'Disponible'
+        ? 'Quedará disponible para solicitarse.'
+        : 'Dejará de aparecer entre los equipos que se pueden prestar.',
+  ],
+})
+
+/** Por qué un equipo no se puede elegir al pedir un préstamo (el estado ya lo dice la insignia). */
+export const MOTIVO_NO_PRESTABLE = Object.freeze({
+  Prestado: 'Lo tiene otra persona. Podrás pedirlo cuando lo devuelva.',
+  Mantenimiento: 'Está en mantenimiento. No se presta hasta que vuelva a Disponible.',
+  Baja: 'Está dado de baja. Ya no se presta.',
+})
+
+export const TEXTOS_PRESTAMO = Object.freeze({
+  titulo: 'Préstamos',
+  tituloMios: 'Mis préstamos',
+  solicitar: 'Solicitar préstamo',
+  registrarDirecto: 'Registrar préstamo',
+  tituloSolicitar: 'Solicitar préstamo',
+  tituloRegistrarDirecto: 'Registrar préstamo a nombre de un colaborador',
+  textoSolicitar: 'Enviar solicitud',
+  textoRegistrarDirecto: 'Registrar préstamo',
+  solicitudEnviada: 'Solicitud enviada. Tecnología la revisará.',
+  prestamoRegistrado: 'Préstamo registrado. El equipo ya está prestado.',
+  ayudaRegistroDirecto:
+    'El préstamo queda activo de inmediato, a nombre del colaborador y aprobado por ti.',
+  etiquetaColaborador: 'Colaborador',
+  buscarColaborador: 'Buscar colaborador',
+  ayudaBuscarColaborador: 'Escribe parte del nombre o del correo',
+  sinColaboradores: 'No hay colaboradores habilitados con ese texto.',
+  etiquetaEquipo: 'Equipo',
+  buscarEquipo: 'Buscar equipo',
+  ayudaBuscarEquipo: 'Solo se pueden elegir los equipos Disponibles. Los demás indican por qué no.',
+  sinEquipos: 'No hay equipos con ese texto.',
+  etiquetaFechaPrestamo: 'Fecha del préstamo',
+  etiquetaFechaDevolucion: 'Fecha de devolución',
+  ayudaFecha: 'Formato dd/mm/aaaa. Ejemplo: 25/11/2026.',
+  ayudaFechaDevolucion: 'Debe ser posterior a la fecha del préstamo.',
+  pestanaPendientes: 'Pendientes',
+  pestanaActivos: 'Activos',
+  pestanaHistorial: 'Historial',
+  columnaEquipo: 'Equipo',
+  columnaPersona: 'Persona',
+  columnaFechas: 'Fechas',
+  columnaEstado: 'Estado',
+  columnaAcciones: 'Acciones',
+  aprobar: 'Aprobar',
+  rechazar: 'Rechazar',
+  devolver: 'Registrar devolución',
+  vencido: 'Vencido',
+  sinPrestamos: 'Aún no hay préstamos en esta pestaña.',
+  sinPrestamosColaborador: 'Todavía no pediste ningún equipo. Pide el primero.',
+  tituloAprobar: (equipo, persona) => `¿Aprobar el préstamo de ${equipo} a ${persona}?`,
+  resumenAprobar: [
+    'El equipo quedará Prestado y nadie más podrá pedirlo.',
+    'Si ese equipo ya se prestó a otra persona, te avisaremos y no se cambia nada.',
+  ],
+  confirmarAprobar: 'Aprobar préstamo',
+  prestamoAprobado: 'Préstamo aprobado.',
+  tituloRechazar: (equipo, persona) => `¿Rechazar el pedido de ${equipo} de ${persona}?`,
+  resumenRechazar: [
+    'El equipo seguirá Disponible.',
+    'La persona verá que su pedido fue rechazado.',
+  ],
+  etiquetaMotivo: 'Motivo (opcional)',
+  ayudaMotivo: 'Ayuda a la persona a entender la decisión. Hasta 500 caracteres.',
+  confirmarRechazar: 'Rechazar pedido',
+  prestamoRechazado: 'Pedido rechazado.',
+  tituloDevolucion: 'Registrar devolución',
+  guardarDevolucion: 'Registrar devolución',
+  devolucionRegistrada: 'Devolución registrada. El equipo vuelve a estar Disponible.',
+  etiquetaFechaReal: 'Fecha de devolución',
+  ayudaFechaReal: 'Hoy por defecto. Formato dd/mm/aaaa.',
+  etiquetaObservaciones: 'Observaciones',
+  ayudaObservaciones:
+    'Obligatorias. En qué estado vuelve el equipo y qué accesorios se entregaron. Hasta 500 caracteres.',
+  resumenDelPrestamo: 'Préstamo que se devuelve',
+  prestamoNoDisponible: 'No pudimos cargar el préstamo.',
+  prestamoDe: (equipo, persona, desde, hasta) =>
+    `${equipo} · ${persona} · del ${desde} al ${hasta}`,
+})

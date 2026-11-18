@@ -125,6 +125,16 @@ export function useFormulario({
           else setAlerta({ tipo: 'error', mensaje: MENSAJES.errorServidor })
           return
         }
+        case RESULTADO.conflicto:
+          // Un conflicto asociado a un campo (código o correo repetido) se muestra junto a ese campo, con foco.
+          if (resultado.campo && resultado.campo in valoresRef.current) {
+            terminar()
+            setErrores({ [resultado.campo]: resultado.mensaje })
+            enfocar(resultado.campo)
+            return
+          }
+          terminar(alertaDeResultado(resultado))
+          return
         default:
           terminar(alertaDeResultado(resultado))
       }

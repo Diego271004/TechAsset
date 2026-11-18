@@ -56,6 +56,18 @@ public sealed class PrestamosController : ControllerBase
         return this.Creado(await _prestamos.SolicitarAsync(solicitud, User.ObtenerActor(), cancellationToken));
     }
 
+    /// <summary>S-31: el Responsable registra el préstamo a nombre de un colaborador; queda Activo.</summary>
+    [HttpPost("directo")]
+    [Authorize(Policy = Politicas.DecidirPrestamos)]
+    [ProducesResponseType(typeof(PrestamoDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(typeof(MensajeResponse), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> RegistrarDirecto([CuerpoOpcional] RegistrarPrestamoDirectoDto? dto, CancellationToken cancellationToken)
+    {
+        var solicitud = this.CuerpoOVacio(dto, new RegistrarPrestamoDirectoDto(null, null, null, null));
+        return this.Creado(await _prestamos.RegistrarDirectoAsync(solicitud, User.ObtenerActor(), cancellationToken));
+    }
+
     [HttpPost("{id:guid}/aprobar")]
     [Authorize(Policy = Politicas.DecidirPrestamos)]
     public async Task<IActionResult> Aprobar(Guid id, CancellationToken cancellationToken) =>

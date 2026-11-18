@@ -1,0 +1,18 @@
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--espacio-2);
+}
+
+.busqueda {
+  width: 100%;
+  max-width: 440px;
+}
+
+.filtro {
+  width: 100%;
+  max-width: 220px;
+}

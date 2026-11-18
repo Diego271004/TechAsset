@@ -14,14 +14,21 @@ export const PESTANAS = Object.freeze([
  * Patrón de pestañas WAI-ARIA: una sola pestaña entra en el orden del Tab (la activa) y las flechas, Inicio y Fin mueven
  * el foco y activan la pestaña. `conteos` puede ser null mientras carga (se muestra «…» en vez de un número falso).
  */
-export default function PestanasDeEstado({ activa, conteos, alElegir, idPanel }) {
+export default function PestanasDeEstado({
+  activa,
+  conteos,
+  alElegir,
+  idPanel,
+  pestanas = PESTANAS,
+  etiqueta = TEXTOS.etiquetaFiltroEstado,
+}) {
   const prefijo = useId()
   const refs = useRef([])
 
   const elegirPorIndice = (indice) => {
-    const siguiente = (indice + PESTANAS.length) % PESTANAS.length
+    const siguiente = (indice + pestanas.length) % pestanas.length
     refs.current[siguiente]?.focus()
-    alElegir(PESTANAS[siguiente].valor)
+    alElegir(pestanas[siguiente].valor)
   }
 
   const alPulsar = (evento, indice) => {
@@ -29,7 +36,7 @@ export default function PestanasDeEstado({ activa, conteos, alElegir, idPanel })
       ArrowRight: indice + 1,
       ArrowLeft: indice - 1,
       Home: 0,
-      End: PESTANAS.length - 1,
+      End: pestanas.length - 1,
     }
     if (!(evento.key in teclas)) return
     evento.preventDefault()
@@ -39,10 +46,11 @@ export default function PestanasDeEstado({ activa, conteos, alElegir, idPanel })
   const total = conteos ? Object.values(conteos).reduce((suma, n) => suma + n, 0) : null
 
   return (
-    <div role="tablist" aria-label={TEXTOS.etiquetaFiltroEstado} className={estilos.pestanas}>
-      {PESTANAS.map((pestana, indice) => {
+    <div role="tablist" aria-label={etiqueta} className={estilos.pestanas}>
+      {pestanas.map((pestana, indice) => {
         const seleccionada = pestana.valor === activa
         const cantidad = pestana.valor === '' ? total : conteos?.[pestana.valor]
+        const mostrarConteo = conteos !== undefined
         return (
           <button
             key={pestana.valor || 'todas'}
@@ -60,7 +68,7 @@ export default function PestanasDeEstado({ activa, conteos, alElegir, idPanel })
             onKeyDown={(evento) => alPulsar(evento, indice)}
           >
             {pestana.texto}
-            <span className={estilos.conteo}>{cantidad ?? '…'}</span>
+            {mostrarConteo && <span className={estilos.conteo}>{cantidad ?? '…'}</span>}
           </button>
         )
       })}

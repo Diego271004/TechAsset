@@ -1,0 +1,38 @@
+.sinResultados {
+  padding: var(--espacio-4);
+  font-size: 0.9375rem;
+  font-style: italic;
+  color: var(--color-texto-suave);
+  text-align: center;
+  background: var(--color-superficie);
+  border: 1px dashed var(--color-borde-control);
+  border-radius: var(--radio-tarjeta);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1);
+  align-items: center;
+}
+
+.nota {
+  font-size: 0.875rem;
+  color: var(--color-texto-suave);
+}
+
+.equipo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+
+.vencido {
+  padding: 2px 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radio);
+}

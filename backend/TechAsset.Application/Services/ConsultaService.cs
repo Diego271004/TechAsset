@@ -14,6 +14,7 @@ public sealed class ConsultaService : IConsultaService
 {
     private const int LimitePorDefecto = 10;
     private const int LimiteMaximo = 50;
+    private const int LimiteColaboradores = 20;
 
     private readonly IConsultasRepositorio _consultas;
     private readonly IReloj _reloj;
@@ -49,6 +50,14 @@ public sealed class ConsultaService : IConsultaService
         }
         return Resultado(await _consultas.ObtenerUsuarioAsync(id, cancellationToken));
     }
+
+    /// <summary>Solo el Responsable (quien registra préstamos directos) necesita elegir colaborador: máximo 20 resultados.</summary>
+    public async Task<ResultadoOperacion<IReadOnlyList<ColaboradorDto>>> ListarColaboradoresAsync(
+        string? texto, Actor actor, CancellationToken cancellationToken) =>
+        actor.Rol != RolUsuario.ResponsableTecnologia
+            ? ResultadoOperacion<IReadOnlyList<ColaboradorDto>>.SinPermiso()
+            : ResultadoOperacion<IReadOnlyList<ColaboradorDto>>.Exitoso(
+                await _consultas.ListarColaboradoresAsync(Limpiar(texto), LimiteColaboradores, cancellationToken));
 
     public async Task<ResultadoOperacion<Paginado<EquipoDto>>> ListarEquiposAsync(FiltroEquipos filtro, CancellationToken cancellationToken)
     {

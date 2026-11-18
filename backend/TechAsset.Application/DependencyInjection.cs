@@ -24,6 +24,7 @@ public static class DependencyInjection
         servicios.AddScoped<IValidator<ActualizarEquipoDto>, ActualizarEquipoValidator>();
         servicios.AddScoped<IValidator<CambiarEstadoEquipoDto>, CambiarEstadoEquipoValidator>();
         servicios.AddScoped<IValidator<SolicitarPrestamoDto>, SolicitarPrestamoValidator>();
+        servicios.AddScoped<IValidator<RegistrarPrestamoDirectoDto>, RegistrarPrestamoDirectoValidator>();
         servicios.AddScoped<IValidator<RechazarPrestamoDto>, RechazarPrestamoValidator>();
         servicios.AddScoped<IValidator<DevolverPrestamoDto>, DevolverPrestamoValidator>();
 

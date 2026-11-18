@@ -2,7 +2,7 @@
 
 Sistema web de inventario y préstamo de equipos tecnológicos de Innovatech Solutions S.A.C. (caso práctico integrador del curso Construcción de Software). Backend en ASP.NET Core (.NET 8) con Clean Architecture, PostgreSQL y frontend en React + Vite.
 
-> **Estado: Fase 3 (dominio y backend) construida.** Están listos el análisis, la landing, el sistema visual, la base de datos del caso y el backend completo: entidades con comportamiento, reglas RN-01 a RN-10 en tres capas (base, Domain y Application), API con autorización por rol y reportes. El login funciona de punta a punta con la API y la base reales. Los formularios de usuarios, equipos y préstamos, los listados y el dashboard del frontend llegan en las Fases 4 a 6 (el formulario de usuario actual todavía envía los campos del esquema anterior). Este README se completa en la Fase 8.
+> **Estado: Fase 4 (entrada de datos) construida.** Además del análisis, la landing, el sistema visual, la base de datos y el backend, ya funcionan por la interfaz y contra la API real: registrar y editar usuarios (solo el Administrador, con generador de contraseña y confirmación al deshabilitar), registrar y editar equipos (código con formato y ayuda ilustrada, cambio de estado con transiciones válidas), solicitar préstamos (Colaborador), registrarlos directo, aprobarlos o rechazarlos (Responsable de Tecnología) y registrar devoluciones con observaciones obligatorias. Los reportes, los indicadores del dashboard y el historial llegan en la Fase 6. Este README se completa en la Fase 8.
 
 ```
 backend/    TechAsset.Domain · .Application · .Infrastructure · .API y sus proyectos de pruebas
@@ -92,12 +92,14 @@ No existe `DELETE` de ningún recurso: un usuario se deshabilita y un equipo se 
 
 ## Pruebas
 ```bash
-# Backend: 71 de Domain, 151 de Application (sin base de datos) y 132 con la base real (Infrastructure y API)
-cd backend && dotnet build TechAsset.sln && dotnet test TechAsset.sln -m:1
+# Backend, TODAS las pruebas con la base real (desde WSL): falla si falta una variable, si una prueba falla o si alguna se omite
+bash backend/probar-backend.sh
 
 # Frontend
 cd frontend && npm run build && npm run lint && npm run test
 ```
+
+`probar-backend.sh` compila, ejecuta los cuatro proyectos de prueba con `-m:1` y termina con código **0** solo si todo pasó y no hubo omitidas; **1** si hay pruebas fallidas u omitidas; **2** si faltan las variables; **3** si no compila. Lee las variables de la sesión o, si no están, de `~/.techasset/entorno.env` (un archivo fuera del repositorio que las exporta; créalo con las tres líneas `export …` de abajo). Corre sobre una copia en `~/techasset` cuando el repositorio está en el disco de Windows.
 
 Las pruebas con base real leen tres variables de entorno (nunca se guardan en archivos): `TECHASSET_TEST_DB` (cadena de conexión con el rol `techasset_app`), `TECHASSET_TEST_DB_ADMIN` (cadena con un rol que pueda borrar, solo para limpiar lo que crean las pruebas) y `TECHASSET_TEST_PASSWORD` (la clave de prueba de los usuarios sembrados). Sin ellas esas pruebas se **omiten** y el resultado lo dice. La base se crea con los scripts `database/00` a `05`; las pruebas crean filas con las marcas `tst.` y `TST-` y las borran al terminar. Se ejecutan con `-m:1` porque los proyectos de pruebas comparten la misma base.
 
@@ -105,4 +107,12 @@ Prueba de extremo a extremo del login real (API y base reales, frontend en el pu
 
 ```bash
 cd tools/e2e && CLAVE_PRUEBA=<clave de prueba> node login-real.mjs
+```
+
+Pruebas de extremo a extremo de la entrada de datos (escenarios 1 a 4 del caso con la API y la base reales; el rate limit del login es de 5 por minuto, los guiones esperan solos):
+
+```bash
+cd tools/e2e
+CLAVE_PRUEBA=<clave de prueba> node entrada-datos.mjs   # registrar usuario, equipo, préstamo y devolución, con capturas
+CLAVE_PRUEBA=<clave de prueba> node axe-entrada.mjs     # axe (WCAG 2.2 AA) en 19 pantallas, claro y oscuro, 1280, 375 y 320 px
 ```

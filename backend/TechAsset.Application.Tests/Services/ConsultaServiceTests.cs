@@ -132,4 +132,23 @@ public class ConsultaServiceTests
 
         Assert.Equal(MensajesValidacion.RolInvalido, resultado.Errores[CamposFormulario.Rol][0]);
     }
+
+
+    [Theory]
+    [InlineData(RolUsuario.Administrador)]
+    [InlineData(RolUsuario.Colaborador)]
+    public async Task S31_solo_el_Responsable_lista_colaboradores_para_elegir(RolUsuario rol)
+    {
+        var resultado = await _mundo.CrearConsultaService().ListarColaboradoresAsync(null, new Actor(Guid.NewGuid(), rol), CancellationToken.None);
+
+        Assert.Equal(EstadoOperacion.SinPermiso, resultado.Estado);
+    }
+
+    [Fact]
+    public async Task S31_el_Responsable_lista_colaboradores()
+    {
+        var resultado = await _mundo.CrearConsultaService().ListarColaboradoresAsync(" ana ", _mundo.ActorResponsable, CancellationToken.None);
+
+        Assert.Equal(EstadoOperacion.Exitoso, resultado.Estado);
+    }
 }

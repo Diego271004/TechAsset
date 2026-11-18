@@ -1,5 +1,6 @@
 // Utilidades comunes de las pruebas de extremo a extremo. Las claves llegan por variables de entorno.
-import { existsSync, mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
@@ -188,6 +189,28 @@ export const esperar = (condicion, mensaje) => {
   ok(mensaje);
 };
 
+/** Las sesiones reales de los tres roles (claves admin, responsable y colaborador) y una función que da el token de cada una. */
+export async function sesionesPorRol(navegador) {
+  const { administrador, responsable, colaborador } = await iniciarSesionDeLosRoles(navegador);
+  const sesiones = { admin: administrador, responsable, colaborador };
+  return { sesiones, token: (rol) => tokenDe(sesiones[rol]) };
+}
+
+/** Todas las combinaciones tema × ancho que se miden, en el orden en que se recorren. */
+export function* combinaciones(anchos) {
+  for (const tema of ["claro", "oscuro"]) for (const ancho of anchos) yield [tema, ancho];
+}
+
+/** Los tres accesos «Iniciar sesión» de la landing (encabezado, portada y cierre) llevan al login. */
+export async function comprobarAccesosDeLaLanding(pagina, verificar) {
+  for (const [indice, lugar] of [[0, "encabezado"], [1, "portada"], [2, "cierre"]]) {
+    await pagina.goto(BASE);
+    await pagina.getByRole("link", { name: "Iniciar sesión" }).nth(indice).click();
+    await pagina.waitForURL("**/login");
+    verificar(true, `«Iniciar sesión» del ${lugar} -> /login`);
+  }
+}
+
 export async function iniciarSesionDeLosRoles(navegador) {
   const sesiones = {};
   for (const [rol, correo] of [
@@ -202,4 +225,83 @@ export async function iniciarSesionDeLosRoles(navegador) {
     await pagina.context().close();
   }
   return sesiones;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Utilidades compartidas por los guiones de comprobación (recorrido, login-real, entrada-datos, axe y axe-entrada).
+
+/** Un verificador: `verificar(condición, texto)` imprime OK o FALLO y acumula los fallos. */
+export function crearVerificador() {
+  const fallos = [];
+  const verificar = (condicion, texto) => {
+    if (condicion) ok(texto);
+    else {
+      fallos.push(texto);
+      console.log(`   FALLO  ${texto}`);
+    }
+  };
+  return { verificar, fallos };
+}
+
+/** Termina el proceso con el resultado de las comprobaciones. */
+export function terminar(fallos, mensajeExito) {
+  if (fallos.length) {
+    console.error(`\n${fallos.length} comprobación(es) fallaron`);
+    process.exit(1);
+  }
+  console.log(`\n${mensajeExito}`);
+}
+
+/**
+ * Un contexto nuevo con una página que registra los errores de consola y de la página en `errores`.
+ * Los 4xx esperados de la API («Failed to load resource») no cuentan salvo que se pida lo contrario.
+ */
+export async function nuevaSesionConConsola(navegador, { sesion = null, permisos = [], ignorar = /Failed to load resource/ } = {}) {
+  const contexto = await navegador.newContext({ locale: "es-PE", viewport: ANCHOS.escritorio });
+  if (permisos.length) await contexto.grantPermissions(permisos, { origin: BASE });
+  if (sesion) await contexto.addInitScript((t) => sessionStorage.setItem("techasset.sesion", t), sesion);
+  const pagina = await contexto.newPage();
+  const errores = [];
+  pagina.on("pageerror", (e) => errores.push(e.message));
+  pagina.on("console", (m) => m.type() === "error" && !ignorar.test(m.text()) && errores.push(m.text()));
+  return { contexto, pagina, errores };
+}
+
+const rutaAxe = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+const ETIQUETAS_AXE = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+/** axe-core (WCAG 2.0, 2.1 y 2.2, A y AA) sobre la página; espera a que termine la animación de entrada (no mide contraste a media opacidad). */
+export async function correrAxe(pagina) {
+  await pagina.waitForTimeout(1000);
+  await pagina.addScriptTag({ path: rutaAxe });
+  return pagina.evaluate((etiquetas) => axe.run(document, { runOnly: { type: "tag", values: etiquetas } }), ETIQUETAS_AXE);
+}
+
+/** Registra el resultado de axe de una combinación en el informe, lo imprime y devuelve cuántas violaciones hubo. */
+export function registrarAxe(informe, clave, resultado, extra = {}) {
+  informe.push({
+    pantalla: clave,
+    violaciones: resultado.violations.map((v) => ({
+      regla: v.id,
+      impacto: v.impact,
+      elementos: v.nodes.map((n) => n.target.join(" ")).slice(0, 5),
+    })),
+    ...extra,
+    reglasAprobadas: resultado.passes.length,
+  });
+  paso(`${clave}: ${resultado.violations.length} violaciones (${resultado.passes.length} reglas aprobadas)`);
+  for (const v of resultado.violations) {
+    console.log(`   FALLO  ${v.id} (${v.impact}): ${v.help}`);
+    for (const n of v.nodes.slice(0, 3)) console.log(`          ${n.target.join(" ")}`);
+  }
+  return resultado.violations.length;
+}
+
+/** Guarda el informe de axe en las evidencias y termina con código 1 si hubo violaciones. */
+export function cerrarInformeAxe(carpetaDestino, informe, total, detalle) {
+  const destino = destinoSeguro(carpetaDestino);
+  mkdirSync(destino, { recursive: true });
+  writeFileSync(resolve(destino, "axe-informe.json"), JSON.stringify(informe, null, 2));
+  console.log(`\naxe: ${total} violaciones en ${informe.length} combinaciones${detalle}. Informe en ${destino}`);
+  process.exit(total === 0 ? 0 : 1);
 }
