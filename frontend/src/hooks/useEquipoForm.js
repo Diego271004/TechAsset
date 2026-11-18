@@ -1,7 +1,9 @@
+import { useCallback } from 'react'
 import { TEXTOS_EQUIPO } from '../constants/textosEntrada.js'
 import { actualizarEquipo, crearEquipo, obtenerEquipo } from '../services/recursosService.js'
 import { normalizarCodigo, validarEquipo, validarEquipoEdicion } from '../utils/validators.js'
-import { useFormularioDeEntidad } from './useFormularioDeEntidad.js'
+import { useCargaParaEditar } from './useCargaParaEditar.js'
+import { useFormularioDeRegistro } from './useFormularioDeRegistro.js'
 
 export const RUTA_EQUIPOS = '/equipos'
 
@@ -38,13 +40,25 @@ const MENSAJES_EQUIPO = {
 }
 
 /** Registrar (sin id) o editar (con id) un equipo. */
-export const useEquipoForm = (id) =>
-  useFormularioDeEntidad({
-    id,
-    nuevo: NUEVO,
-    edicion: EDICION,
-    cargar: obtenerEquipo,
-    aValores,
+export function useEquipoForm(id) {
+  const editando = Boolean(id)
+
+  const enviar = useCallback(
+    (valores, opciones) =>
+      editando ? EDICION.enviar(id, valores, opciones) : NUEVO.enviar(valores, opciones),
+    [editando, id],
+  )
+
+  const formulario = useFormularioDeRegistro({
+    valoresIniciales: editando ? EDICION.valores : NUEVO.valores,
+    validar: editando ? EDICION.validar : NUEVO.validar,
+    enviar,
     rutaListado: RUTA_EQUIPOS,
-    mensajes: MENSAJES_EQUIPO,
+    mensajeExito: editando ? MENSAJES_EQUIPO.actualizado : MENSAJES_EQUIPO.registrado,
   })
+
+  const cargarPorId = useCallback(() => obtenerEquipo(id), [id])
+  const carga = useCargaParaEditar(editando ? cargarPorId : null, aValores, formulario.reiniciar)
+
+  return { ...formulario, editando, carga }
+}

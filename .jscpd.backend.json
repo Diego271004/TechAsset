@@ -1,0 +1,19 @@
+{
+  "_comentario": "Medicion completa del backend, incluidas las directivas using. Su par es .jscpd.backend-sin-using.json.",
+  "format": [
+    "csharp"
+  ],
+  "minLines": 4,
+  "minTokens": 30,
+  "ignore": [
+    "**/bin/**",
+    "**/obj/**",
+    "**/Migrations/**",
+    "**/*Tests*/**",
+    "**/*Tests.cs"
+  ],
+  "reporters": [
+    "json"
+  ],
+  "gitignore": false
+}

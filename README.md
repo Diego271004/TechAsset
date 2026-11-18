@@ -2,7 +2,7 @@
 
 Sistema web de inventario y préstamo de equipos tecnológicos de Innovatech Solutions S.A.C. (caso práctico integrador del curso Construcción de Software). Backend en ASP.NET Core (.NET 8) con Clean Architecture, PostgreSQL y frontend en React + Vite.
 
-> **Estado: Fase 4 (entrada de datos) construida.** Además del análisis, la landing, el sistema visual, la base de datos y el backend, ya funcionan por la interfaz y contra la API real: registrar y editar usuarios (solo el Administrador, con generador de contraseña y confirmación al deshabilitar), registrar y editar equipos (código con formato y ayuda ilustrada, cambio de estado con transiciones válidas), solicitar préstamos (Colaborador), registrarlos directo, aprobarlos o rechazarlos (Responsable de Tecnología) y registrar devoluciones con observaciones obligatorias. Los reportes, los indicadores del dashboard y el historial llegan en la Fase 6. Este README se completa en la Fase 8.
+> **Estado: Fase 5 (reutilización y refinamiento) construida.** Sobre la entrada de datos de la Fase 4 (usuarios, equipos, préstamos y devoluciones, por la interfaz y contra la API real), la Fase 5 refactoriza el backend (servicios, validadores y controladores comparten su esqueleto), mide la duplicación con configuración versionada (`.jscpd.*.json`), agrega a los formularios el aviso de campos obligatorios y la confirmación al salir con cambios sin guardar (evaluación heurística propia) y demuestra el principio abierto/cerrado con una regla de préstamo nueva que no toca las demás. Los reportes, los indicadores del dashboard y el historial llegan en la Fase 6. Este README se completa en la Fase 8.
 
 ```
 backend/    TechAsset.Domain · .Application · .Infrastructure · .API y sus proyectos de pruebas
@@ -115,4 +115,12 @@ Pruebas de extremo a extremo de la entrada de datos (escenarios 1 a 4 del caso c
 cd tools/e2e
 CLAVE_PRUEBA=<clave de prueba> node entrada-datos.mjs   # registrar usuario, equipo, préstamo y devolución, con capturas
 CLAVE_PRUEBA=<clave de prueba> node axe-entrada.mjs     # axe (WCAG 2.2 AA) en 19 pantallas, claro y oscuro, 1280, 375 y 320 px
+```
+
+Medir la duplicación (jscpd; los parámetros y la política sobre los `using` de C# están en los archivos de configuración de la raíz):
+
+```bash
+npx jscpd@4 backend --config .jscpd.backend.json -o <salida>             # backend completo
+npx jscpd@4 backend --config .jscpd.backend-sin-using.json -o <salida>   # sin las directivas using (se reportan las dos)
+npx jscpd@4 frontend/src tools/e2e --config .jscpd.frontend.json -o <salida>
 ```

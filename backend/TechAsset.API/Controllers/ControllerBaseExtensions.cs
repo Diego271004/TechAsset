@@ -97,6 +97,18 @@ public static class ControllerBaseExtensions
     public static IActionResult Creado<T>(this ControllerBase controlador, ResultadoOperacion<T> resultado) =>
         controlador.Traducir(resultado, valor => controlador.StatusCode(StatusCodes.Status201Created, valor));
 
+    /// <summary>
+    /// El cuerpo de todo caso de uso con datos: toma el cuerpo (o el vacío), el actor autenticado, llama al caso de uso y
+    /// traduce el resultado a HTTP (201 si <paramref name="creado"/>, 200 si no).
+    /// </summary>
+    public static async Task<IActionResult> Ejecutar<TDto, T>(
+        this ControllerBase controlador, TDto? dto, TDto vacio, Func<TDto, Actor, Task<ResultadoOperacion<T>>> caso, bool creado = false)
+        where TDto : class
+    {
+        var resultado = await caso(controlador.CuerpoOVacio(dto, vacio), controlador.User.ObtenerActor());
+        return creado ? controlador.Creado(resultado) : controlador.Traducir(resultado);
+    }
+
     public static IActionResult Traducir(this ControllerBase controlador, ResultadoAutenticacion resultado) =>
         resultado.Estado switch
         {

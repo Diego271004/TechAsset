@@ -69,9 +69,10 @@ try {
   verificar((await campo.getAttribute("type")) === "password", "«Ocultar contraseña» en el alta");
   await pagina.getByRole("button", { name: "Registrar usuario" }).click();
   verificar(await pagina.getByText("Ingresa los nombres.").isVisible().catch(() => false), "enviar con campos vacíos muestra errores junto a los campos");
-  await pagina.getByRole("button", { name: "Volver" }).click();
+  await pagina.getByRole("button", { name: "Volver" }).click(); // hay una contraseña escrita: pregunta antes de salir
+  await pagina.getByRole("button", { name: "Salir sin guardar" }).click();
   await pagina.waitForURL("**/usuarios");
-  verificar(true, "«Volver» -> /usuarios");
+  verificar(true, "«Volver» con datos escritos pregunta y «Salir sin guardar» -> /usuarios");
   await pagina.getByRole("link", { name: "Ayuda" }).click();
   await pagina.waitForURL("**/ayuda");
   verificar(true, "menú «Ayuda» -> /ayuda");

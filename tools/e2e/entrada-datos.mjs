@@ -92,6 +92,15 @@ try {
 
   await p.getByLabel("Correo institucional", { exact: true }).fill(CORREO_NUEVO.toUpperCase());
   await capturar(p, evidencias, "1-usuario-formulario-lleno", "1280");
+  verificar(await p.getByText("Todos los campos son obligatorios.").isVisible(), "el formulario avisa que todos los campos son obligatorios");
+  await p.getByRole("button", { name: "Volver" }).click();
+  await p.getByRole("dialog", { name: "¿Salir sin guardar?" }).waitFor();
+  await capturar(p, evidencias, "1-usuario-salir-sin-guardar", "1280");
+  await p.getByRole("button", { name: "Seguir editando" }).click();
+  verificar(
+    (await p.getByLabel("Nombres", { exact: true }).inputValue()) !== "" && p.url().endsWith("/usuarios/nuevo"),
+    "con cambios, «Volver» pregunta y «Seguir editando» conserva lo escrito",
+  );
   await p.getByRole("button", { name: "Registrar usuario" }).click();
   await p.waitForURL("**/usuarios");
   await p.getByText("Usuario registrado.").first().waitFor();

@@ -38,24 +38,21 @@ public sealed class UsuariosController : ControllerBase
     [ProducesResponseType(typeof(UsuarioDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(MensajeResponse), StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Crear([CuerpoOpcional] CrearUsuarioDto? dto, CancellationToken cancellationToken)
-    {
-        var solicitud = this.CuerpoOVacio(dto, new CrearUsuarioDto(null, null, null, null, null, null, null));
-        return this.Creado(await _usuarios.CrearAsync(solicitud, User.ObtenerActor(), cancellationToken));
-    }
+    public Task<IActionResult> Crear([CuerpoOpcional] CrearUsuarioDto? dto, CancellationToken cancellationToken) =>
+        this.Ejecutar(
+            dto, new CrearUsuarioDto(null, null, null, null, null, null, null),
+            (solicitud, actor) => _usuarios.CrearAsync(solicitud, actor, cancellationToken), creado: true);
 
     [HttpPut("{id:guid}")]
-    public async Task<IActionResult> Actualizar(Guid id, [CuerpoOpcional] ActualizarUsuarioDto? dto, CancellationToken cancellationToken)
-    {
-        var solicitud = this.CuerpoOVacio(dto, new ActualizarUsuarioDto(null, null, null, null));
-        return this.Traducir(await _usuarios.ActualizarAsync(id, solicitud, User.ObtenerActor(), cancellationToken));
-    }
+    public Task<IActionResult> Actualizar(Guid id, [CuerpoOpcional] ActualizarUsuarioDto? dto, CancellationToken cancellationToken) =>
+        this.Ejecutar(
+            dto, new ActualizarUsuarioDto(null, null, null, null),
+            (solicitud, actor) => _usuarios.ActualizarAsync(id, solicitud, actor, cancellationToken));
 
     /// <summary>Habilita o deshabilita (RN-09). No existe DELETE: un usuario nunca se elimina (S-08).</summary>
     [HttpPatch("{id:guid}/estado")]
-    public async Task<IActionResult> CambiarEstado(Guid id, [CuerpoOpcional] CambiarEstadoUsuarioDto? dto, CancellationToken cancellationToken)
-    {
-        var solicitud = this.CuerpoOVacio(dto, new CambiarEstadoUsuarioDto(null));
-        return this.Traducir(await _usuarios.CambiarEstadoAsync(id, solicitud, User.ObtenerActor(), cancellationToken));
-    }
+    public Task<IActionResult> CambiarEstado(Guid id, [CuerpoOpcional] CambiarEstadoUsuarioDto? dto, CancellationToken cancellationToken) =>
+        this.Ejecutar(
+            dto, new CambiarEstadoUsuarioDto(null),
+            (solicitud, actor) => _usuarios.CambiarEstadoAsync(id, solicitud, actor, cancellationToken));
 }

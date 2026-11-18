@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MENSAJES } from '../constants/messages.js'
+import { MENSAJES, TEXTOS } from '../constants/messages.js'
 import { RESULTADO } from '../services/llamarApi.js'
 import { actualizarUsuario, crearUsuario, obtenerUsuario } from '../services/recursosService.js'
 import { SESIONES, renderEnRuta } from '../test/utils.jsx'
@@ -246,5 +246,55 @@ describe('Usuario: editar', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(MENSAJES.errorServidor)
     await pulsar('Reintentar')
     expect(await screen.findByLabelText('Nombres')).toHaveValue('Rosa')
+  })
+})
+
+describe('Usuario: salir del formulario (refinamiento, hallazgos H1 y H2)', () => {
+  it('avisa arriba que todos los campos son obligatorios', () => {
+    nuevo()
+    expect(screen.getByText(TEXTOS.todosObligatorios)).toBeInTheDocument()
+  })
+
+  it('sin cambios, «Volver» sale directo, sin preguntar', async () => {
+    nuevo()
+    await pulsar('Volver')
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent('/usuarios')
+  })
+
+  it('con cambios, «Volver» pregunta; «Seguir editando» conserva lo escrito y «Salir sin guardar» sale', async () => {
+    nuevo()
+    await escribir('Nombres', 'Rosa')
+    await pulsar('Volver')
+
+    expect(screen.getByRole('dialog', { name: TEXTOS.salirSinGuardarTitulo })).toBeInTheDocument()
+    await pulsar(TEXTOS.seguirEditando)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByLabelText('Nombres')).toHaveValue('Rosa')
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent('/usuarios/nuevo')
+
+    await pulsar('Volver')
+    await pulsar(TEXTOS.salirSinGuardar)
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent('/usuarios')
+    expect(screen.getByTestId('ubicacion')).not.toHaveTextContent('/usuarios/nuevo')
+  })
+
+  it('al editar, solo cuenta como cambio lo que difiere del usuario cargado', async () => {
+    obtenerUsuario.mockResolvedValue(
+      exito({
+        id: ID,
+        nombres: 'Rosa',
+        apellidos: 'Chávez',
+        correo: 'rosa@innovatech.com.pe',
+        area: 'Ventas',
+        rol: 'Colaborador',
+        habilitado: true,
+      }),
+    )
+    editar()
+    await screen.findByDisplayValue('Rosa')
+    await pulsar('Volver')
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 })

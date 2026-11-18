@@ -9,21 +9,7 @@ namespace TechAsset.Application.Validators;
 
 public sealed class ActualizarUsuarioValidator : AbstractValidator<ActualizarUsuarioDto>
 {
-    public ActualizarUsuarioValidator()
-    {
-        RuleFor(x => x.Nombres)
-            .TextoObligatorio(Usuario.LongitudNombres, MensajesValidacion.NombresVacios, MensajesValidacion.NombresDemasiadoLargos)
-            .OverridePropertyName(CamposFormulario.Nombres);
-        RuleFor(x => x.Apellidos)
-            .TextoObligatorio(Usuario.LongitudApellidos, MensajesValidacion.ApellidosVacios, MensajesValidacion.ApellidosDemasiadoLargos)
-            .OverridePropertyName(CamposFormulario.Apellidos);
-        RuleFor(x => x.Area)
-            .TextoObligatorio(Usuario.LongitudArea, MensajesValidacion.AreaVacia, MensajesValidacion.AreaDemasiadoLarga)
-            .OverridePropertyName(CamposFormulario.Area);
-        RuleFor(x => x.Rol)
-            .ValorDeLista(rol => TextosDominio.TryRol(rol, out _), MensajesValidacion.RolVacio, MensajesValidacion.RolInvalido)
-            .OverridePropertyName(CamposFormulario.Rol);
-    }
+    public ActualizarUsuarioValidator() => ReglasDeUsuario.Aplicar(this, x => x.Nombres, x => x.Apellidos, x => x.Area, x => x.Rol);
 }
 
 public sealed class CambiarEstadoUsuarioValidator : AbstractValidator<CambiarEstadoUsuarioDto>
@@ -63,6 +49,31 @@ public sealed class CambiarEstadoEquipoValidator : AbstractValidator<CambiarEsta
             .ValorDeLista(estado => TextosDominio.TryEstadoEquipo(estado, out _),
                 MensajesValidacion.EstadoEquipoVacio, MensajesValidacion.EstadoEquipoInvalido)
             .OverridePropertyName(CamposFormulario.Estado);
+    }
+}
+
+/// <summary>Los cuatro campos que comparten el registro y la edición de un usuario, definidos una sola vez.</summary>
+internal static class ReglasDeUsuario
+{
+    public static void Aplicar<T>(
+        AbstractValidator<T> validador,
+        Expression<Func<T, string?>> nombres,
+        Expression<Func<T, string?>> apellidos,
+        Expression<Func<T, string?>> area,
+        Expression<Func<T, string?>> rol)
+    {
+        validador.RuleFor(nombres)
+            .TextoObligatorio(Usuario.LongitudNombres, MensajesValidacion.NombresVacios, MensajesValidacion.NombresDemasiadoLargos)
+            .OverridePropertyName(CamposFormulario.Nombres);
+        validador.RuleFor(apellidos)
+            .TextoObligatorio(Usuario.LongitudApellidos, MensajesValidacion.ApellidosVacios, MensajesValidacion.ApellidosDemasiadoLargos)
+            .OverridePropertyName(CamposFormulario.Apellidos);
+        validador.RuleFor(area)
+            .TextoObligatorio(Usuario.LongitudArea, MensajesValidacion.AreaVacia, MensajesValidacion.AreaDemasiadoLarga)
+            .OverridePropertyName(CamposFormulario.Area);
+        validador.RuleFor(rol)
+            .ValorDeLista(r => TextosDominio.TryRol(r, out _), MensajesValidacion.RolVacio, MensajesValidacion.RolInvalido)
+            .OverridePropertyName(CamposFormulario.Rol);
     }
 }
 

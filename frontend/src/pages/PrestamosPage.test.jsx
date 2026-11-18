@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MENSAJES } from '../constants/messages.js'
+import { MENSAJES, TEXTOS } from '../constants/messages.js'
 import { TEXTOS_PRESTAMO } from '../constants/textosEntrada.js'
 import { aprobarPrestamo, listarPrestamos, rechazarPrestamo } from '../services/recursosService.js'
 import { SESIONES, renderEnRuta } from '../test/utils.jsx'
@@ -217,6 +217,20 @@ describe('Préstamos: Colaborador y Administrador', () => {
     montar(SESIONES.colaborador)
 
     expect(await screen.findByText(TEXTOS_PRESTAMO.sinPrestamosColaborador)).toBeInTheDocument()
+  })
+
+  it('una pestaña sin préstamos dice que no hay resultados y «Limpiar filtros» vuelve a Pendientes', async () => {
+    listarPrestamos.mockImplementation(async ({ estado }) =>
+      exito(pagina(estado === 'Activo' ? [] : [unPrestamo('p1', 'Pendiente')])),
+    )
+    montar()
+    await screen.findByText('Luis Campos Paz')
+
+    await userEvent.click(screen.getByRole('tab', { name: TEXTOS_PRESTAMO.pestanaActivos }))
+    expect(await screen.findByText(TEXTOS.sinResultadosConFiltros)).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: TEXTOS.limpiarFiltros }))
+    expect(await screen.findByText('Luis Campos Paz')).toBeInTheDocument()
   })
 
   it('el Administrador consulta pero no aprueba ni registra', async () => {

@@ -38,26 +38,23 @@ public sealed class EquiposController : ControllerBase
     [ProducesResponseType(typeof(EquipoDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType(typeof(MensajeResponse), StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Registrar([CuerpoOpcional] CrearEquipoDto? dto, CancellationToken cancellationToken)
-    {
-        var solicitud = this.CuerpoOVacio(dto, new CrearEquipoDto(null, null, null, null));
-        return this.Creado(await _equipos.RegistrarAsync(solicitud, User.ObtenerActor(), cancellationToken));
-    }
+    public Task<IActionResult> Registrar([CuerpoOpcional] CrearEquipoDto? dto, CancellationToken cancellationToken) =>
+        this.Ejecutar(
+            dto, new CrearEquipoDto(null, null, null, null),
+            (solicitud, actor) => _equipos.RegistrarAsync(solicitud, actor, cancellationToken), creado: true);
 
     [HttpPut("{id:guid}")]
     [Authorize(Policy = Politicas.GestionEquipos)]
-    public async Task<IActionResult> Actualizar(Guid id, [CuerpoOpcional] ActualizarEquipoDto? dto, CancellationToken cancellationToken)
-    {
-        var solicitud = this.CuerpoOVacio(dto, new ActualizarEquipoDto(null, null, null));
-        return this.Traducir(await _equipos.ActualizarAsync(id, solicitud, User.ObtenerActor(), cancellationToken));
-    }
+    public Task<IActionResult> Actualizar(Guid id, [CuerpoOpcional] ActualizarEquipoDto? dto, CancellationToken cancellationToken) =>
+        this.Ejecutar(
+            dto, new ActualizarEquipoDto(null, null, null),
+            (solicitud, actor) => _equipos.ActualizarAsync(id, solicitud, actor, cancellationToken));
 
     /// <summary>RF-08. No existe DELETE: un equipo se da de baja (RN-06, S-08).</summary>
     [HttpPatch("{id:guid}/estado")]
     [Authorize(Policy = Politicas.GestionEquipos)]
-    public async Task<IActionResult> CambiarEstado(Guid id, [CuerpoOpcional] CambiarEstadoEquipoDto? dto, CancellationToken cancellationToken)
-    {
-        var solicitud = this.CuerpoOVacio(dto, new CambiarEstadoEquipoDto(null));
-        return this.Traducir(await _equipos.CambiarEstadoAsync(id, solicitud, User.ObtenerActor(), cancellationToken));
-    }
+    public Task<IActionResult> CambiarEstado(Guid id, [CuerpoOpcional] CambiarEstadoEquipoDto? dto, CancellationToken cancellationToken) =>
+        this.Ejecutar(
+            dto, new CambiarEstadoEquipoDto(null),
+            (solicitud, actor) => _equipos.CambiarEstadoAsync(id, solicitud, actor, cancellationToken));
 }

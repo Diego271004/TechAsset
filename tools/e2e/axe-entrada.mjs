@@ -50,6 +50,17 @@ const PANTALLAS = [
     esperar: titulo("Registrar usuario"),
     preparar: enviarVacio("Registrar usuario"),
   },
+  {
+    id: "usuario-modal-salir-sin-guardar",
+    rol: "admin",
+    ruta: "/usuarios/nuevo",
+    esperar: titulo("Registrar usuario"),
+    preparar: async (p) => {
+      await p.getByLabel("Nombres", { exact: true }).fill("Rosa");
+      await p.getByRole("button", { name: "Volver" }).click();
+      await p.getByRole("dialog", { name: "¿Salir sin guardar?" }).waitFor();
+    },
+  },
   { id: "usuario-editar", rol: "admin", ruta: `/usuarios/${usuarioId}/editar`, esperar: async (p) => p.getByLabel("Nombres", { exact: true }).waitFor() },
   { id: "equipos", rol: "responsable", ruta: "/equipos", esperar: async (p) => p.getByText("Laptop Latitude 5440").waitFor() },
   { id: "equipos-colaborador", rol: "colaborador", ruta: "/equipos", esperar: async (p) => p.getByText("Laptop Latitude 5440").waitFor() },

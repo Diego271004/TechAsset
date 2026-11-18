@@ -1,13 +1,16 @@
+import { useState } from 'react'
 import { TEXTOS } from '../../constants/messages.js'
 import AlertMessage from '../ui/AlertMessage.jsx'
 import Button from '../ui/Button.jsx'
 import EsqueletoDeLista from '../ui/EsqueletoDeLista.jsx'
+import ModalConfirmacion from '../ui/ModalConfirmacion.jsx'
 import FormularioTarjeta from './FormularioTarjeta.jsx'
 
 /**
  * Una pantalla de formulario completa (registrar o editar): si hay que cargar lo que se edita (`carga`), muestra el
  * esqueleto mientras llega y el error con «Reintentar» si falla; después, la tarjeta con el formulario conectado a `form`
- * (envío sin doble clic, alerta general, cancelar). Las pantallas solo declaran sus campos.
+ * (envío sin doble clic, alerta general, cancelar), el aviso de que todos los campos son obligatorios y, si hay cambios
+ * sin guardar, la confirmación antes de salir. Las pantallas solo declaran sus campos.
  */
 export default function PaginaDeFormulario({
   form,
@@ -17,6 +20,9 @@ export default function PaginaDeFormulario({
   mensajeSinDatos = TEXTOS.errorServidor,
   children,
 }) {
+  const [confirmandoSalida, setConfirmandoSalida] = useState(false)
+  const salir = () => (form.modificado ? setConfirmandoSalida(true) : form.cancelar())
+
   if (carga && (carga.cargando || carga.error || !carga.entidad)) {
     return carga.cargando ? (
       <EsqueletoDeLista texto={TEXTOS.cargando} />
@@ -31,16 +37,29 @@ export default function PaginaDeFormulario({
   }
 
   return (
-    <FormularioTarjeta
-      titulo={titulo}
-      textoGuardar={textoGuardar}
-      textoSecundario={TEXTOS.volver}
-      enviando={form.enviando}
-      alerta={form.alerta}
-      onSubmit={form.handleSubmit}
-      onCancelar={form.cancelar}
-    >
-      {children}
-    </FormularioTarjeta>
+    <>
+      <FormularioTarjeta
+        titulo={titulo}
+        textoGuardar={textoGuardar}
+        textoSecundario={TEXTOS.volver}
+        enviando={form.enviando}
+        alerta={form.alerta}
+        instruccion={TEXTOS.todosObligatorios}
+        onSubmit={form.handleSubmit}
+        onCancelar={salir}
+      >
+        {children}
+      </FormularioTarjeta>
+      <ModalConfirmacion
+        abierto={confirmandoSalida}
+        titulo={TEXTOS.salirSinGuardarTitulo}
+        resumen={TEXTOS.salirSinGuardarResumen}
+        textoConfirmar={TEXTOS.salirSinGuardar}
+        textoVolver={TEXTOS.seguirEditando}
+        variante="rechazo"
+        onConfirmar={form.cancelar}
+        onVolver={() => setConfirmandoSalida(false)}
+      />
+    </>
   )
 }

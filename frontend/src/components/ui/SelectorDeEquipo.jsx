@@ -3,7 +3,7 @@ import { MOTIVO_NO_PRESTABLE, TEXTOS_PRESTAMO } from '../../constants/textosEntr
 import { useCarga } from '../../hooks/useCarga.js'
 import { useTextoConDemora } from '../../hooks/useTextoConDemora.js'
 import { listarEquipos } from '../../services/recursosService.js'
-import MensajeDeError from './MensajeDeError.jsx'
+import { IconoError } from './Icono.jsx'
 import EtiquetaCodigo from './EtiquetaCodigo.jsx'
 import InsigniaDeEstado from './InsigniaDeEstado.jsx'
 import TextInput from './TextInput.jsx'
@@ -98,9 +98,10 @@ export default function SelectorDeEquipo({
         })}
       </ul>
       {error && (
-        <MensajeDeError id={idError} claseTexto={estilos.error} claseIcono={estilos.icono}>
-          {error}
-        </MensajeDeError>
+        <p id={idError} className={estilos.error}>
+          <IconoError className={estilos.icono} />
+          <span>{error}</span>
+        </p>
       )}
     </fieldset>
   )

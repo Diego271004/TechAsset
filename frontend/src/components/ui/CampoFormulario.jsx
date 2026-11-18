@@ -1,5 +1,4 @@
-import { Icono } from './Icono.jsx'
-import MensajeDeError from './MensajeDeError.jsx'
+import { IconoError, Icono } from './Icono.jsx'
 import estilos from './CampoFormulario.module.css'
 
 /** ids estables de los textos asociados a un campo (aria-describedby). */
@@ -55,9 +54,10 @@ export default function CampoFormulario({
         </p>
       )}
       {error && (
-        <MensajeDeError id={ids.error} claseTexto={estilos.error} claseIcono={estilos.icono}>
-          {error}
-        </MensajeDeError>
+        <p id={ids.error} className={estilos.error}>
+          <IconoError className={estilos.icono} />
+          <span>{error}</span>
+        </p>
       )}
       {aviso && (
         <p id={ids.aviso} role="status" className={estilos.aviso}>
