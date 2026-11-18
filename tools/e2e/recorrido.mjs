@@ -49,7 +49,7 @@ try {
 
   paso("Alta de usuario, Ayuda, vacío y errores (Administrador)");
   ({ contexto, pagina, errores } = await nuevaSesion(SESION_ADMIN));
-  await pagina.route("**/api/usuarios**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+  await pagina.route("**/api/usuarios**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ elementos: [], total: 0, pagina: 1, tamano: 10, totalPaginas: 0 }) }));
   await pagina.goto(`${BASE}/usuarios`);
   await pagina.getByText("Aún no hay usuarios").waitFor();
   await pagina.getByRole("link", { name: "Nuevo usuario" }).last().click();
@@ -68,7 +68,7 @@ try {
   await pagina.getByRole("button", { name: /Ocultar contraseña/ }).click();
   verificar((await campo.getAttribute("type")) === "password", "«Ocultar contraseña» en el alta");
   await pagina.getByRole("button", { name: "Registrar usuario" }).click();
-  verificar(await pagina.getByText(/Ingresa el nombre/).isVisible().catch(() => false), "enviar con campos vacíos muestra errores junto a los campos");
+  verificar(await pagina.getByText("Ingresa los nombres.").isVisible().catch(() => false), "enviar con campos vacíos muestra errores junto a los campos");
   await pagina.getByRole("button", { name: "Volver" }).click();
   await pagina.waitForURL("**/usuarios");
   verificar(true, "«Volver» -> /usuarios");
