@@ -1,155 +1,183 @@
 # TechAsset
 
-Sistema web de inventario y préstamo de equipos tecnológicos de Innovatech Solutions S.A.C. (caso práctico integrador del curso Construcción de Software). Backend en ASP.NET Core (.NET 8) con Clean Architecture, PostgreSQL y frontend en React + Vite.
+Sistema web de inventario y préstamo de equipos tecnológicos de **Innovatech Solutions S.A.C.**, construido como caso integrador del curso *Construcción de Software*. Backend en ASP.NET Core (.NET 8) con Clean Architecture, base de datos PostgreSQL y frontend en React + Vite.
 
-> **Estado: Fase 7 (integración y evaluación funcional) construida.** Todo el sistema se levanta con un comando (`node tools/demo/demo.mjs iniciar`) sobre una sola instancia de PostgreSQL; los 7 escenarios del caso corren en un solo guion contra la API, la base y el navegador reales y generan su informe (`node tools/demo/demo.mjs e2e escenarios.mjs`); hay una revisión de seguridad con evidencia (`tools/e2e/seguridad.mjs`): la sesión se corta al deshabilitar o cambiar de rol a una persona, la API envía cabeceras de seguridad y no quedan dependencias con vulnerabilidades conocidas. La entrada de datos (Fase 4), la salida de datos (Fase 6), los reportes con CSV e impresión y el historial de movimientos ya funcionan por la interfaz. El README completo y el empaquetado final llegan en la Fase 8.
+## Propósito y alcance
 
-```
-backend/    TechAsset.Domain · .Application · .Infrastructure · .API y sus proyectos de pruebas
-frontend/   React + Vite (JavaScript, CSS Modules con tokens de diseño)
-database/   scripts SQL numerados, ejecutados con psql
-tools/demo/ arranque único de la demostración (PostgreSQL + API + frontend)
-tools/e2e/  pruebas de extremo a extremo (Playwright): escenarios, seguridad, axe y recorridos
-```
+Hoy el inventario y los préstamos de equipos se llevan en hojas de cálculo: no hay un estado confiable de cada equipo ni rastro de quién lo tiene. TechAsset registra cada equipo con su estado, el ciclo de cada préstamo (solicitud, aprobación, devolución) y un historial de movimientos, con tres roles:
 
-## Alcance del caso
-
-- **Actores:** Administrador, Responsable de Tecnología y Colaborador.
-- **Funciones (RF-01 a RF-17):** registrar, actualizar, consultar y deshabilitar usuarios; registrar, actualizar y consultar equipos y su estado; registrar préstamos y devoluciones; historial y préstamos activos; dashboard, equipos por estado, equipos más utilizados, préstamos por área e historial de movimientos.
-- **Reglas de negocio (RN-01 a RN-10):** un equipo con un solo préstamo activo; no se presta un equipo en Mantenimiento ni en Baja; fecha de devolución posterior a la de préstamo; todo préstamo con responsable; no se elimina un equipo con historial; código patrimonial y correo únicos; solo el Administrador deshabilita usuarios; toda devolución con observaciones.
-- **Escenarios de evaluación:** registrar usuario, registrar equipo, registrar préstamo, registrar devolución, consultar inventario, consultar historial de préstamos y consultar dashboard.
-
-## Arranque único para la sustentación
-
-Un comando deja funcionando la base de datos, la API y el frontend, con los datos de prueba, sobre **una sola instancia de PostgreSQL**:
-
-```bash
-node tools/demo/demo.mjs iniciar            # crea lo que falte y arranca todo; imprime las direcciones y los usuarios
-node tools/demo/demo.mjs reiniciar-datos    # vuelve los datos a su estado inicial (menos de un minuto)
-node tools/demo/demo.mjs clave              # imprime la clave de los usuarios de prueba
-node tools/demo/demo.mjs estado             # qué está en marcha
-node tools/demo/demo.mjs detener [todo]     # detiene la API y el frontend (con «todo», también PostgreSQL)
-node tools/demo/demo.mjs e2e escenarios.mjs # los 7 escenarios del caso en un guion, con informe
-node tools/demo/demo.mjs e2e seguridad.mjs   # revisión de seguridad contra la API real (matriz de roles, SQL hostil, login, cabeceras, CORS, registros, token)
-node tools/e2e/repetir-escenarios.mjs 3      # repite los 7 escenarios 3 veces desde datos iniciales y compara
-```
-
-**Ruta de la demostración: WSL.** PostgreSQL 18 y la API corren dentro de WSL; el frontend corre en Windows y llega a la API por `localhost:5263`. Es la única ruta probada de punta a punta, y la razón es técnica: Smart App Control de Windows bloquea los binarios .NET compilados en Windows, y desde WSL no se alcanza el PostgreSQL de Windows (`localhost:5432`). **La base de Windows no participa en la demostración**: los scripts `database/` se ejecutaron y verificaron también sobre ella (sección «Base de datos»), pero la API no se prueba contra ella.
-
-| Requisito en WSL (Ubuntu) | Cómo comprobarlo |
+| Rol | Qué hace |
 |---|---|
-| PostgreSQL 18 (`/usr/lib/postgresql/18/bin`) | `ls /usr/lib/postgresql/18/bin/initdb` |
-| SDK de .NET 8 en `~/.dotnet` | `~/.dotnet/dotnet --version` |
-| `rsync` | `rsync --version` |
+| **Administrador** | Gestiona usuarios (registrar, actualizar, consultar, deshabilitar), equipos y ve reportes y el historial de movimientos |
+| **Responsable de Tecnología** | Gestiona equipos, aprueba o rechaza solicitudes, registra devoluciones y ve reportes |
+| **Colaborador** | Consulta el inventario, solicita préstamos y ve los suyos |
 
-Y en Windows: Node 20 o superior y WSL con una distribución Ubuntu. Los scripts lo comprueban y dicen qué falta.
-
-Qué hace `iniciar`, sin pasos manuales: crea la instancia de PostgreSQL en `~/techasset-pg` (puerto 55432, sin sudo) si no existe; **genera al azar** las claves (postgres, rol de la aplicación, JWT y la clave de los usuarios de prueba) en `~/.techasset`, fuera del repositorio y con modo 600; crea la base con los scripts `database/00` a `05` y corre la verificación; compila la API sobre una copia en el disco de WSL y la arranca; instala las dependencias del frontend si faltan y lo arranca; y espera a que todo responda. Solo detiene lo que él mismo inició, por PID. Las variables `TECHASSET_SEC`, `TECHASSET_PGDATA`, `TECHASSET_PGPORT` y `TECHASSET_COPIA` mueven esas rutas y el puerto (así se probó el arranque desde cero sin tocar la instalación de trabajo). Las pruebas del backend (`backend/probar-backend.sh`) leen `~/.techasset/entorno.env`, que el mismo arranque escribe: **la misma instancia sirve a la demostración, a las pruebas y a los e2e**.
+Cubre los requisitos funcionales RF-01 a RF-17 y las reglas de negocio RN-01 a RN-10 del caso. Los siete escenarios de evaluación (registrar usuario, equipo, préstamo y devolución; consultar inventario, historial de préstamos y dashboard) están automatizados de extremo a extremo. **Fuera de alcance:** notificaciones, importación masiva, recuperación de contraseña y despliegue en producción.
 
 ## Requisitos
-| Herramienta | Versión |
+
+| Dónde | Qué |
 |---|---|
-| .NET SDK | 8.x |
-| Node.js y npm | Node 20 o superior |
-| PostgreSQL | 18 (`localhost:5432`); incluye `psql` en el PATH |
+| Windows | Node.js 20 o superior, WSL con una distribución Ubuntu, Microsoft Edge o Chrome (solo para las pruebas de navegador) |
+| WSL (Ubuntu) | PostgreSQL 18 (`/usr/lib/postgresql/18/bin`), SDK de .NET 8 en `~/.dotnet`, `rsync` |
 
-## Base de datos (por terminal)
-Los scripts viven en `database/` y se ejecutan con `psql` desde la raíz del repositorio. Nunca se usan migraciones ni `EnsureCreated`. Ningún script contiene claves: llegan como variables de `psql`. Cada script empieza con `\encoding UTF8`.
+Los scripts comprueban todo esto al arrancar y dicen qué falta. No se necesita `sudo` ni instalar nada más.
 
-```powershell
-$env:PGPASSWORD = '<clave de postgres>'
-$psql = @('-h','localhost','-p','5432','-U','postgres','-v','ON_ERROR_STOP=1')
+## Arranque con un comando
 
-psql @psql -d postgres     -f database/00_eliminar_bd.sql
-psql @psql -d postgres     -f database/01_crear_bd.sql
-psql @psql -d postgres     -v app_password="<clave del rol techasset_app>" -f database/02_crear_rol.sql
-psql @psql -d TechAssetDB  -f database/03_crear_tablas.sql
-psql @psql -d TechAssetDB  -f database/04_permisos.sql
-psql @psql -d TechAssetDB  -v password_prueba="<clave de prueba>" -f database/05_datos_prueba.sql
-psql @psql -d TechAssetDB  -f database/06_verificacion.sql
-psql @psql -d TechAssetDB  -f database/07_pruebas_restricciones.sql
+Desde la raíz del repositorio, en Windows:
+
+```bash
+node tools/demo/demo.mjs iniciar
 ```
 
-`07` intenta violar cada regla (RN-01 a RN-10) y cada permiso del rol de la aplicación, comprueba que la base lo rechaza con el error esperado y termina en `ROLLBACK`: no deja datos. Los scripts 00 a 05 son idempotentes.
+Deja funcionando la base de datos, la API (`http://localhost:5263`) y el frontend (`http://localhost:5180`) con los datos de prueba, sobre **una sola instancia de PostgreSQL**, y al final imprime las direcciones y los usuarios. Sin pasos manuales: crea la instancia (puerto 55432) si no existe, **genera al azar** todas las claves en `~/.techasset` de WSL (fuera del repositorio, modo 600), crea la base con `database/00` a `05`, la verifica, compila y arranca la API, instala las dependencias del frontend si faltan y espera a que todo responda.
 
-La aplicación se conecta con el rol `techasset_app` (sin privilegios de administración, sin `DELETE` ni DDL), nunca con `postgres`. Solo puede leer, insertar y modificar usuarios, equipos y préstamos; en `movimientos` solo lee e inserta.
+| Comando | Para qué |
+|---|---|
+| `node tools/demo/demo.mjs reiniciar-datos` | Vuelve los datos a su estado inicial (menos de un minuto) |
+| `node tools/demo/demo.mjs clave` | Imprime la clave de los usuarios de prueba |
+| `node tools/demo/demo.mjs estado` | Qué está en marcha |
+| `node tools/demo/demo.mjs detener [todo]` | Detiene la API y el frontend por PID (con `todo`, también PostgreSQL) |
 
-### Datos y usuarios de prueba
-`05` carga 12 usuarios, 30 equipos de las 7 categorías en los 4 estados y 29 préstamos en los 4 estados (hay préstamos Activo vencidos; las fechas son relativas a la fecha en que se ejecuta). Todos los usuarios de prueba comparten una clave que solo vale para demostraciones locales: con el arranque único se genera al azar la primera vez y se imprime con `node tools/demo/demo.mjs clave`; en la ruta manual se pasa a `05` como `password_prueba` (elige la que quieras).
+**Por qué WSL.** PostgreSQL y la API corren dentro de WSL y el frontend en Windows, que llega a la API por `localhost:5263`. Es la única ruta probada de punta a punta: Smart App Control de Windows bloquea los binarios .NET compilados en Windows, y desde WSL no se alcanza el PostgreSQL de Windows. Si tu equipo no tiene ese bloqueo, la API también corre con `dotnet run` (ver «Ejecutar sin el arranque único»).
+
+### Usuarios de prueba
+
+Todos comparten una clave que solo vale para demostraciones locales; se genera al azar la primera vez y se imprime con `node tools/demo/demo.mjs clave`. No hay claves reales en el repositorio.
 
 | Rol | Correo |
 |---|---|
-| Administrador | `carla.rojas@innovatech.com.pe` (también `jorge.paredes@…` y `lucia.mendoza@…`) |
-| Responsable de Tecnología | `mario.huaman@innovatech.com.pe` (también `sofia.quispe@…` y `renzo.vega@…`) |
+| Administrador | `carla.rojas@innovatech.com.pe` (también `jorge.paredes@…`, `lucia.mendoza@…`) |
+| Responsable de Tecnología | `mario.huaman@innovatech.com.pe` (también `sofia.quispe@…`, `renzo.vega@…`) |
 | Colaborador | `ana.torres@innovatech.com.pe` (también `luis.campos@…`, `rosa.flores@…`, `pedro.ramos@…`, `elena.castillo@…`) |
-| Colaborador deshabilitado | `miguel.soto@innovatech.com.pe` |
+| Colaborador deshabilitado | `miguel.soto@innovatech.com.pe` (no puede iniciar sesión) |
 
-## Secretos (`dotnet user-secrets`)
-La cadena de conexión y la clave JWT no están en el repositorio. Desde `backend/`:
+Los datos: 12 usuarios, 30 equipos de 7 categorías en los 4 estados y 29 préstamos en los 4 estados (con préstamos activos vencidos; las fechas son relativas al día en que se cargan).
+
+## Pruebas
+
+Cada suite se corre por separado y todas están en verde en la versión entregada (totales y evidencia en `TechAsset_archivo/entrega`, fuera del repositorio).
+
+| Suite | Comando | Qué prueba |
+|---|---|---|
+| Backend | `bash backend/probar-backend.sh` (en WSL) | Dominio, Application, Infrastructure y API contra la base real; falla si alguna prueba falla **o se omite** (código 0 solo si todo pasó) |
+| Frontend | `cd frontend && npm ci && npm run lint && npm run build && npm test` | Componentes, páginas, hooks y utilidades (Vitest) |
+| Escenarios 1 a 7 | `node tools/demo/demo.mjs e2e escenarios.mjs` | Los siete escenarios del caso en un solo guion, con la API, la base y el navegador reales; escribe un informe con capturas |
+| Repetición | `node tools/e2e/repetir-escenarios.mjs 3` | Repite los escenarios 3 veces desde datos iniciales y compara los resultados |
+| Seguridad | `node tools/demo/demo.mjs e2e seguridad.mjs` | Matriz rol × recurso, recursos ajenos por id, SQL hostil, login genérico y límite de intentos, cabeceras, CORS, registros y token en el navegador |
+| Accesibilidad | `node tools/demo/demo.mjs e2e axe-entrada.mjs` | axe (WCAG 2.2 AA) en 30 pantallas, claro y oscuro, a 1280, 375 y 320 px |
+| Recorrido | `node tools/demo/demo.mjs e2e recorrido.mjs` | Navegación por rol y teclado |
+
+Antes de las suites de navegador, una sola vez: `cd tools/e2e && npm ci`. El inicio de sesión admite 5 intentos por minuto y por IP: los guiones se ejecutan **uno tras otro, nunca en paralelo**, y esperan solos cuando lo necesitan. Las pruebas del backend leen `~/.techasset/entorno.env`, que el mismo arranque escribe.
+
+Medir la duplicación de código (jscpd; la configuración está versionada en la raíz):
 
 ```bash
-dotnet user-secrets set "ConnectionStrings:TechAssetDB" "Host=localhost;Port=5432;Database=TechAssetDB;Username=techasset_app;Password=<clave del rol techasset_app>" --project TechAsset.API/TechAsset.API.csproj
-dotnet user-secrets set "Jwt:Key" "<clave aleatoria de 64 caracteres o más>" --project TechAsset.API/TechAsset.API.csproj
+npx jscpd@4 frontend --config .jscpd.frontend.json -o <salida>
+npx jscpd@4 backend --config .jscpd.backend.json -o <salida>
+npx jscpd@4 backend --config .jscpd.backend-sin-using.json -o <salida>   # sin las directivas using de C#
 ```
 
-## Ejecutar
-```bash
-# API en http://localhost:5263 (Swagger solo en Development)
-cd backend
-ASPNETCORE_ENVIRONMENT=Development dotnet run --project TechAsset.API/TechAsset.API.csproj --urls http://localhost:5263
+## Estructura del repositorio
 
-# Frontend en http://localhost:5180 (puerto fijo)
-cd frontend
-npm ci
-npm run dev
 ```
+backend/     TechAsset.Domain · .Application · .Infrastructure · .API y sus cuatro proyectos de pruebas; postman/
+frontend/    React 19 + Vite (JavaScript, CSS Modules con tokens de diseño); src/{components,pages,hooks,services,utils}
+database/    scripts SQL numerados 00 a 07, ejecutados con psql (sin migraciones ni EnsureCreated)
+tools/demo/  arranque único de la demostración (Node en Windows + scripts de WSL)
+tools/e2e/   pruebas de extremo a extremo con Playwright: escenarios, seguridad, axe y recorridos
+```
+
+Los documentos, informes, capturas y mediciones no forman parte del repositorio.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+  subgraph Cliente
+    FE["Frontend React<br/>guía al usuario, no decide"]
+  end
+  subgraph Servidor["Backend .NET 8"]
+    API["API<br/>controladores delgados · JWT · roles"]
+    APP["Application<br/>casos de uso · validadores · reglas IReglaPrestamo"]
+    DOM["Domain<br/>entidades e invariantes"]
+    INF["Infrastructure<br/>EF Core · repositorios · BCrypt · JWT"]
+  end
+  BD[("PostgreSQL<br/>CHECK · triggers · índices · permisos")]
+  FE -- "HTTP + JWT" --> API
+  API --> APP
+  APP --> DOM
+  INF --> APP
+  INF --> DOM
+  INF -- "rol techasset_app" --> BD
+```
+
+Las dependencias apuntan hacia adentro: **Domain** no referencia nada, **Application** solo referencia Domain (una prueba lo exige) y **Infrastructure** implementa sus interfaces; la API solo une las capas en `Program.cs`.
+
+```mermaid
+sequenceDiagram
+  actor R as Responsable
+  participant F as Frontend
+  participant A as API
+  participant S as PrestamoService
+  participant B as PostgreSQL
+  R->>F: Aprobar solicitud
+  F->>A: POST /api/prestamos/{id}/aprobar (JWT)
+  A->>S: caso de uso (el controlador solo traduce)
+  S->>S: reglas IReglaPrestamo (RN-01 a RN-04)
+  S->>B: guarda préstamo y equipo en una transacción
+  B-->>S: trigger y restricciones: la última barrera
+  S-->>A: ResultadoOperacion
+  A-->>F: 200, o 409 con { mensaje, codigo, campo }
+```
+
+**La misma regla se aplica en tres capas** (defensa en profundidad): el formulario la anticipa para guiar, Application la decide y el dominio la protege como invariante, y la base de datos la garantiza como última barrera (restricciones `CHECK`, índices únicos parciales y triggers). Si el formulario falla, la API rechaza; si la API falla, lo rechaza la base.
+
+## Decisiones y estándares
+
+- **Reglas extensibles (abierto/cerrado):** cada regla de préstamo es una clase que implementa `IReglaPrestamo`; agregar una regla no modifica el servicio.
+- **Resultados, no excepciones, para lo esperable:** los casos de uso devuelven `ResultadoOperacion<T>`; la API lo traduce a `400`, `403`, `404` o `409`.
+- **Sin `DELETE`:** un usuario se deshabilita y un equipo se da de baja (RN-06); el rol de la aplicación no tiene permiso de `DELETE` en la base.
+- **Consultas seguras:** acceso a datos solo con LINQ parametrizado; el orden de los listados sale de listas fijas de columnas.
+- **Concurrencia:** `xmin` como token de concurrencia y un índice único parcial garantizan un solo préstamo activo por equipo (RN-01) aun con peticiones simultáneas.
+- **Seguridad:** contraseñas solo como hash BCrypt; JWT de 60 minutos que además se valida contra el usuario en cada petición (deshabilitar o cambiar de rol corta la sesión); límite de 5 intentos por minuto en el login con mensaje genérico; cabeceras de seguridad y CORS restringido; los secretos viven en `dotnet user-secrets` y variables de entorno.
+- **Frontend:** componentes reutilizables y CSS Modules con tokens; accesibilidad WCAG 2.2 AA verificada con axe; los listados guardan filtros, orden y página en la URL.
+- **Estándares:** nombres en español del dominio, `.editorconfig`, ESLint y Prettier en el frontend, commits en español con el formato «tipo: descripción», una rama por fase y fusión con `--no-ff`.
 
 ## API
-Todos los listados aceptan `pagina` y `tamano` (máximo 100) y filtran en el servidor. Los errores son `ProblemDetails` sin datos internos: `400` con los errores por campo, `401` genérico (igual para clave errónea, correo inexistente y usuario deshabilitado), `403`, `404`, `409` con `{ mensaje, codigo, campo }` (por ejemplo `RN-01`) y `429` en el login (5 intentos por minuto y por IP).
+
+Los listados aceptan `pagina` y `tamano` (máximo 100) y filtran en el servidor. Los errores son `ProblemDetails` sin datos internos: `400` con errores por campo, `401` genérico (igual para clave errónea, correo inexistente y usuario deshabilitado), `403`, `404`, `409` con `{ mensaje, codigo, campo }` (por ejemplo `RN-01`) y `429` en el login.
 
 | Recurso | Endpoints | Quién |
 |---|---|---|
 | Sesión | `POST /api/auth/login`, `GET /api/auth/me` | todos |
 | Usuarios (RF-01 a RF-04) | `GET`, `GET /{id}`, `POST`, `PUT /{id}`, `PATCH /{id}/estado` en `/api/usuarios` | Administrador |
 | Equipos (RF-05 a RF-08) | `GET` y `GET /{id}` en `/api/equipos`: todos; `POST`, `PUT /{id}`, `PATCH /{id}/estado`: Administrador y Responsable | ver columna |
-| Préstamos (RF-09 a RF-12) | `POST /api/prestamos`: Colaborador; `POST /{id}/aprobar`, `/rechazar`, `/devolucion`: Responsable (el Administrador no aprueba); `GET` y `GET /{id}`: todos (el Colaborador, solo los suyos); `GET /activos`: Administrador y Responsable | ver columna |
+| Préstamos (RF-09 a RF-12) | `POST /api/prestamos`: Colaborador; `POST /{id}/aprobar`, `/rechazar`, `/devolucion`: Responsable; `GET` y `GET /{id}`: todos (el Colaborador, solo los suyos); `GET /activos`: Administrador y Responsable | ver columna |
 | Reportes (RF-13 a RF-16) | `GET /api/reportes/dashboard`, `/equipos-por-estado`, `/equipos-mas-utilizados`, `/prestamos-por-area` | Administrador y Responsable |
 | Movimientos (RF-17) | `GET /api/movimientos` | Administrador |
 
-No existe `DELETE` de ningún recurso: un usuario se deshabilita y un equipo se da de baja (RN-06). Swagger está disponible solo en Development. La colección de Postman con los siete escenarios y las reglas está en `backend/postman/` (importe la colección y el entorno «TechAsset local» y defina la variable secreta `clave`; ejecute la carpeta «0. Preparación» una sola vez por minuto, por el límite de intentos del login).
+Swagger está disponible solo en Development. La colección de Postman con los siete escenarios está en `backend/postman/` (defina la variable secreta `clave`).
 
-## Pruebas
-```bash
-# Backend, TODAS las pruebas con la base real (desde WSL): falla si falta una variable, si una prueba falla o si alguna se omite
-bash backend/probar-backend.sh
+## Ejecutar sin el arranque único
 
-# Frontend
-cd frontend && npm run build && npm run lint && npm run test
-```
-
-`probar-backend.sh` compila, ejecuta los cuatro proyectos de prueba con `-m:1` y termina con código **0** solo si todo pasó y no hubo omitidas; **1** si hay pruebas fallidas u omitidas; **2** si faltan las variables; **3** si no compila. Lee las variables de la sesión o, si no están, de `~/.techasset/entorno.env` (un archivo fuera del repositorio que las exporta; créalo con las tres líneas `export …` de abajo). Corre sobre una copia en `~/techasset` cuando el repositorio está en el disco de Windows.
-
-Las pruebas con base real leen tres variables de entorno (nunca se guardan en archivos): `TECHASSET_TEST_DB` (cadena de conexión con el rol `techasset_app`), `TECHASSET_TEST_DB_ADMIN` (cadena con un rol que pueda borrar, solo para limpiar lo que crean las pruebas) y `TECHASSET_TEST_PASSWORD` (la clave de prueba de los usuarios sembrados). Sin ellas esas pruebas se **omiten** y el resultado lo dice. La base se crea con los scripts `database/00` a `05`; las pruebas crean filas con las marcas `tst.` y `TST-` y las borran al terminar. Se ejecutan con `-m:1` porque los proyectos de pruebas comparten la misma base.
-
-Prueba de extremo a extremo del login real (API y base reales, frontend en el puerto 5180):
+Los scripts de `database/` se ejecutan con `psql` (`-h localhost -p 5432 -v ON_ERROR_STOP=1`) en este orden: `00_eliminar_bd`, `01_crear_bd`, `02_crear_rol` (con `-v app_password=<clave>`), `03_crear_tablas`, `04_permisos`, `05_datos_prueba` (con `-v password_prueba=<clave>`), `06_verificacion` y `07_pruebas_restricciones` (intenta violar cada regla y termina en `ROLLBACK`). Después, los secretos y la API:
 
 ```bash
-cd tools/e2e && CLAVE_PRUEBA=<clave de prueba> node login-real.mjs
+cd backend
+dotnet user-secrets set "ConnectionStrings:TechAssetDB" "Host=localhost;Port=5432;Database=TechAssetDB;Username=techasset_app;Password=<clave del rol>" --project TechAsset.API/TechAsset.API.csproj
+dotnet user-secrets set "Jwt:Key" "<clave aleatoria de 64 caracteres o más>" --project TechAsset.API/TechAsset.API.csproj
+ASPNETCORE_ENVIRONMENT=Development dotnet run --project TechAsset.API/TechAsset.API.csproj --urls http://localhost:5263
+cd ../frontend && npm ci && npm run dev    # http://localhost:5180
 ```
 
-Pruebas de extremo a extremo de la entrada de datos (escenarios 1 a 4 del caso con la API y la base reales; el rate limit del login es de 5 por minuto, los guiones esperan solos):
+## Limitaciones conocidas
 
-```bash
-cd tools/e2e
-CLAVE_PRUEBA=<clave de prueba> node entrada-datos.mjs   # registrar usuario, equipo, préstamo y devolución, con capturas
-CLAVE_PRUEBA=<clave de prueba> node axe-entrada.mjs     # axe (WCAG 2.2 AA) en 30 pantallas, claro y oscuro, 1280, 375 y 320 px
-CLAVE_PRUEBA=<clave de prueba> node salida-datos.mjs      # escenarios 5 a 7: inventario, préstamos, dashboard, reportes (CSV e impresión) y movimientos, cada número contra la API
-```
-
-Medir la duplicación (jscpd; los parámetros y la política sobre los `using` de C# están en los archivos de configuración de la raíz):
-
-```bash
-npx jscpd@4 backend --config .jscpd.backend.json -o <salida>             # backend completo
-npx jscpd@4 backend --config .jscpd.backend-sin-using.json -o <salida>   # sin las directivas using (se reportan las dos)
-npx jscpd@4 frontend/src tools/e2e --config .jscpd.frontend.json -o <salida>
-```
+- **Entorno de demostración, no de producción:** corre en HTTP local. HTTPS, HSTS y las cabeceras del servidor estático son responsabilidad del despliegue y **no se verificaron**; tampoco se usaron herramientas de pruebas de penetración.
+- **La demostración depende de WSL** (ver «Por qué WSL»). La base de Windows (`localhost:5432`) no participa en las pruebas de la API.
+- **Sesión sin cierre en el servidor:** el JWT no se revoca al cerrar sesión (solo al deshabilitar a la persona o cambiarle el rol); vive 60 minutos y se guarda en `sessionStorage`.
+- **Límite de intentos por IP**, no por cuenta; detrás de un proxy compartiría la IP.
+- **Historial de git:** una versión antigua del README mostraba la clave de los datos de demostración (ya no existe: se genera al azar por instalación). El historial no se reescribió; si esa clave se usó fuera de la demostración, cámbiela.
+- **Supuestos por confirmar con el docente** (correo institucional, fecha de devolución real, entre otros) están en la lista de pendientes de la entrega.
+- La prueba de usabilidad con usuarios reales queda preparada pero no ejecutada.
