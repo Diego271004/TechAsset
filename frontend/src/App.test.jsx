@@ -171,6 +171,18 @@ describe('listado de Usuarios', () => {
   })
 })
 
+describe('alta de usuario: estado de la cuenta', () => {
+  it('la etiqueta dice qué es y el interruptor dice el estado actual, sin repetir «Activo»', async () => {
+    await renderApp('/usuarios/nuevo', SESIONES.administrador)
+    const interruptor = await screen.findByRole('switch', { name: 'Estado de la cuenta' })
+    expect(interruptor).toBeChecked()
+    expect(screen.getByText('Activa')).toBeInTheDocument()
+    expect(screen.queryByText('Activo')).toBeNull()
+    await userEvent.click(interruptor)
+    expect(screen.getByText('Inactiva')).toBeInTheDocument()
+  })
+})
+
 describe('cierre de sesión y sesión vencida', () => {
   it('Cerrar sesión lleva a la landing y borra la sesión', async () => {
     await renderApp('/usuarios', SESIONES.administrador)

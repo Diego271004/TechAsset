@@ -42,7 +42,7 @@ export default function UsuarioFormPage() {
       <InterruptorActivo
         id="activo"
         nombre="activo"
-        etiqueta={TEXTOS.etiquetaActivo}
+        etiqueta={TEXTOS.etiquetaEstadoCuenta}
         activo={form.valores.activo}
         onChange={form.handleChange}
         deshabilitado={form.enviando}

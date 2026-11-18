@@ -2,8 +2,8 @@ import { TEXTOS } from '../../constants/messages.js'
 import estilos from './InterruptorActivo.module.css'
 
 /**
- * Interruptor "Activo" junto a su etiqueta, con el texto "Activo" / "Inactivo" al lado (el estado nunca
- * depende solo del color). Es un checkbox con role="switch": se opera con Espacio.
+ * Interruptor del estado de la cuenta: la etiqueta dice qué es y el texto de al lado dice el estado actual
+ * («Activa» / «Inactiva»), sin repetir la misma palabra (el estado nunca depende solo del color). Es un checkbox con role="switch": se opera con Espacio.
  */
 export default function InterruptorActivo({
   id,
@@ -29,7 +29,7 @@ export default function InterruptorActivo({
         disabled={deshabilitado}
       />
       <span className={estilos.texto} aria-hidden="true">
-        {activo ? TEXTOS.activo : TEXTOS.inactivo}
+        {activo ? TEXTOS.cuentaActiva : TEXTOS.cuentaInactiva}
       </span>
     </div>
   )

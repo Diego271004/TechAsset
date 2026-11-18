@@ -19,7 +19,7 @@ describe('InterruptorDeTema: modo claro y oscuro', () => {
   it('empieza en claro: ofrece cambiar a modo oscuro y muestra la luna', () => {
     const { container } = render(<InterruptorDeTema />)
     expect(screen.getByRole('button', { name: 'Cambiar a modo oscuro' })).toBeInTheDocument()
-    expect(container.querySelector('svg path')?.getAttribute('d')).toMatch(/^M21 12\.8/)
+    expect(container.querySelector('svg path')?.getAttribute('d')).toMatch(/^M19 15a8 8 0/)
   })
 
   it('al pulsarlo pone data-tema="oscuro" en <html>, lo guarda y el nombre pasa a «Cambiar a modo claro» (sin aria-pressed)', async () => {
