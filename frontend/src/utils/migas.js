@@ -2,7 +2,14 @@ import { matchPath } from 'react-router-dom'
 import { TEXTOS } from '../constants/messages.js'
 import { RUTAS } from '../constants/rutas.js'
 
-const PADRE_DE = { '/usuarios/nuevo': '/usuarios' }
+const PADRE_DE = {
+  '/usuarios/nuevo': '/usuarios',
+  '/usuarios/:id/editar': '/usuarios',
+  '/equipos/nuevo': '/equipos',
+  '/equipos/:id/editar': '/equipos',
+  '/prestamos/nuevo': '/prestamos',
+  '/prestamos/:id/devolver': '/prestamos',
+}
 const tituloDe = (ruta) => RUTAS.find((r) => r.ruta === ruta)?.titulo ?? ''
 
 export function migasDe(pathname, rol) {

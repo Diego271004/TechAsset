@@ -12,25 +12,34 @@ export default function InterruptorActivo({
   activo,
   onChange,
   deshabilitado = false,
+  ayuda = null,
 }) {
   return (
-    <div className={estilos.grupo}>
-      <label htmlFor={id} className={estilos.etiqueta}>
-        {etiqueta}
-      </label>
-      <input
-        id={id}
-        name={nombre}
-        type="checkbox"
-        role="switch"
-        className={estilos.interruptor}
-        checked={activo}
-        onChange={onChange}
-        disabled={deshabilitado}
-      />
-      <span className={estilos.texto} aria-hidden="true">
-        {activo ? TEXTOS.cuentaActiva : TEXTOS.cuentaInactiva}
-      </span>
+    <div className={estilos.contenedor}>
+      <div className={estilos.grupo}>
+        <label htmlFor={id} className={estilos.etiqueta}>
+          {etiqueta}
+        </label>
+        <input
+          id={id}
+          name={nombre}
+          type="checkbox"
+          role="switch"
+          className={estilos.interruptor}
+          checked={activo}
+          onChange={onChange}
+          disabled={deshabilitado}
+          aria-describedby={ayuda ? `${id}-ayuda` : undefined}
+        />
+        <span className={estilos.texto} aria-hidden="true">
+          {activo ? TEXTOS.cuentaActiva : TEXTOS.cuentaInactiva}
+        </span>
+      </div>
+      {ayuda && (
+        <p id={`${id}-ayuda`} className={estilos.ayuda}>
+          {ayuda}
+        </p>
+      )}
     </div>
   )
 }

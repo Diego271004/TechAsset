@@ -9,6 +9,11 @@ import DashboardPage from './pages/DashboardPage.jsx'
 import { NoEncontradaPage } from './pages/ErrorRutaPage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import DevolucionPage from './pages/DevolucionPage.jsx'
+import EquipoFormPage from './pages/EquipoFormPage.jsx'
+import EquiposPage from './pages/EquiposPage.jsx'
+import PrestamoFormPage from './pages/PrestamoFormPage.jsx'
+import PrestamosPage from './pages/PrestamosPage.jsx'
 import UsuarioFormPage from './pages/UsuarioFormPage.jsx'
 import UsuariosPage from './pages/UsuariosPage.jsx'
 import RutaProtegida from './routes/RutaProtegida.jsx'
@@ -25,6 +30,13 @@ const PANTALLAS = {
   '/ayuda': AyudaPage,
   '/usuarios': UsuariosPage,
   '/usuarios/nuevo': UsuarioFormPage,
+  '/usuarios/:id/editar': UsuarioFormPage,
+  '/equipos': EquiposPage,
+  '/equipos/nuevo': EquipoFormPage,
+  '/equipos/:id/editar': EquipoFormPage,
+  '/prestamos': PrestamosPage,
+  '/prestamos/nuevo': PrestamoFormPage,
+  '/prestamos/:id/devolver': DevolucionPage,
 }
 
 export default function App() {

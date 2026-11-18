@@ -278,7 +278,7 @@ describe('recursosService: rutas y métodos', () => {
     ['listarUsuarios sin filtro', () => listarUsuarios(), '/api/usuarios', 'GET'],
     [
       'listarUsuarios con rol',
-      () => listarUsuarios('ResponsableTecnologia'),
+      () => listarUsuarios({ rol: 'ResponsableTecnologia' }),
       '/api/usuarios?rol=ResponsableTecnologia',
       'GET',
     ],

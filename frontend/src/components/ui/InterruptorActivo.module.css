@@ -63,3 +63,13 @@
 .texto {
   color: var(--color-texto-suave);
 }
+
+.contenedor {
+  margin-bottom: var(--espacio-3);
+}
+
+.ayuda {
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  color: var(--color-texto-suave);
+}

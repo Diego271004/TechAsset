@@ -37,9 +37,9 @@ afterEach(() => {
 
 describe('Menú lateral: icono y texto en cada opción', () => {
   it.each([
-    ['administrador', ['Inicio', 'Ayuda', 'Usuarios']],
-    ['colaborador', ['Inicio', 'Ayuda']],
-    ['responsable', ['Inicio', 'Ayuda']],
+    ['administrador', ['Inicio', 'Equipos', 'Préstamos', 'Ayuda', 'Usuarios']],
+    ['colaborador', ['Inicio', 'Equipos', 'Préstamos', 'Ayuda']],
+    ['responsable', ['Inicio', 'Equipos', 'Préstamos', 'Ayuda']],
   ])('%s: cada enlace lleva un icono decorativo y su texto', (rol, textos) => {
     montar(SESIONES[rol])
     const enlaces = within(menu()).getAllByRole('link')

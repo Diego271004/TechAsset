@@ -19,3 +19,12 @@ export const ESTADOS_PRESTAMO = Object.freeze([
     detalle: 'El equipo volvió y se anotaron las observaciones.',
   },
 ])
+
+/**
+ * Estados a los que se puede pasar a mano desde cada uno (espejo de Equipo.CambiarEstado del Domain). «Prestado» no
+ * figura: solo cambia al aprobar o devolver un préstamo. «Baja» es terminal.
+ */
+export const TRANSICIONES_DE_EQUIPO = Object.freeze({
+  Disponible: ['Mantenimiento', 'Baja'],
+  Mantenimiento: ['Disponible', 'Baja'],
+})

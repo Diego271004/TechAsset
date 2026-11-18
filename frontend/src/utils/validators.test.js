@@ -7,7 +7,9 @@ import {
   validarContrasenaLogin,
   validarCorreo,
   validarLogin,
-  validarNombreCompleto,
+  validarNombres,
+  validarApellidos,
+  validarArea,
   validarRol,
   validarUsuario,
 } from './validators.js'
@@ -71,10 +73,16 @@ describe('contraseñas', () => {
 })
 
 describe('campos del usuario', () => {
-  it('nombre completo', () => {
-    expect(validarNombreCompleto('  ')).toBe(MENSAJES.nombreCompletoVacio)
-    expect(validarNombreCompleto('a'.repeat(121))).toBe(MENSAJES.nombreCompletoDemasiadoLargo)
-    expect(validarNombreCompleto('Luis Quispe')).toBeNull()
+  it('nombres, apellidos y área: vacío, demasiado largo y válido', () => {
+    expect(validarNombres('  ')).toBe(MENSAJES.nombresVacios)
+    expect(validarNombres('a'.repeat(101))).toBe(MENSAJES.nombresDemasiadoLargos)
+    expect(validarNombres('Ana María')).toBeNull()
+    expect(validarApellidos('')).toBe(MENSAJES.apellidosVacios)
+    expect(validarApellidos('a'.repeat(101))).toBe(MENSAJES.apellidosDemasiadoLargos)
+    expect(validarApellidos('Torres Quiroz')).toBeNull()
+    expect(validarArea(' ')).toBe(MENSAJES.areaVacia)
+    expect(validarArea('a'.repeat(101))).toBe(MENSAJES.areaDemasiadoLarga)
+    expect(validarArea('Finanzas')).toBeNull()
   })
 
   it('rol: vacío, fuera de la lista y válido', () => {
@@ -95,7 +103,14 @@ describe('validación de cada formulario completo', () => {
   })
 
   it('usuario vacío da un error en cada campo obligatorio', () => {
-    const errores = validarUsuario({ nombreCompleto: '', correo: '', rol: '', contrasena: '' })
-    expect(Object.values(errores).filter(Boolean)).toHaveLength(4)
+    const errores = validarUsuario({
+      nombres: '',
+      apellidos: '',
+      correo: '',
+      area: '',
+      rol: '',
+      contrasena: '',
+    })
+    expect(Object.values(errores).filter(Boolean)).toHaveLength(6)
   })
 })

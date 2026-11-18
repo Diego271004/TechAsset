@@ -78,8 +78,21 @@ export const MENSAJES = Object.freeze({
   prestamoSoloActivoSeDevuelve: 'Solo se puede devolver un préstamo activo.',
   prestamoDeOtroEquipo: 'El préstamo no corresponde a ese equipo.',
   usuarioDeshabilitado: 'Tu cuenta está deshabilitada.',
+  colaboradorVacio: 'Selecciona al colaborador que recibe el equipo.',
+  colaboradorNoEncontrado: 'El colaborador seleccionado no existe o está deshabilitado.',
   equipoCambioConcurrente:
     'El equipo fue modificado por otra persona al mismo tiempo. Actualiza la pantalla e inténtalo de nuevo.',
+})
+
+/** Qué hacer ante cada regla que rechaza una operación (se agrega al mensaje de la regla, que es el del backend). */
+export const ACCION_POR_CODIGO = Object.freeze({
+  'RN-01': 'Elige otro equipo o espera a que lo devuelvan.',
+  'RN-02': 'Elige otro equipo, o pide a Tecnología que lo regrese a Disponible.',
+  'RN-03': 'Elige otro equipo.',
+  'RN-09': 'Elige a otra persona.',
+  'EQ-01': 'Registra primero la devolución del préstamo activo.',
+  'EQ-TRANSICION': 'Elige uno de los estados que ofrece la lista.',
+  'PR-ESTADO': 'Actualiza la lista para ver su estado actual.',
 })
 
 export const textoMostrando = (mostradas, total) => `Mostrando ${mostradas} de ${total}`
@@ -150,6 +163,8 @@ export const TEXTOS = Object.freeze({
     'Los indicadores del inventario aparecerán aquí cuando haya equipos y préstamos registrados.',
   sinUsuarios: 'Aún no hay usuarios. Registra el primero.',
   reintentar: 'Reintentar',
+  sinResultadosConFiltros: 'No hay resultados con esos filtros.',
+  fechaFormatoInvalido: 'Escribe la fecha como dd/mm/aaaa. Ejemplo: 25/11/2026.',
   todos: 'Todos',
   limpiar: 'Limpiar',
   limpiarFiltros: 'Limpiar filtros',

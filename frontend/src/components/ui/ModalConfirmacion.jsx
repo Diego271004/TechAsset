@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react'
 import { TEXTOS } from '../../constants/messages.js'
 import { useTrampaDeFoco } from '../../hooks/useTrampaDeFoco.js'
+import AlertMessage from './AlertMessage.jsx'
 import Button from './Button.jsx'
 import estilos from './ModalConfirmacion.module.css'
 
@@ -19,6 +20,9 @@ export default function ModalConfirmacion({
   textoVolver = TEXTOS.volver,
   variante = 'primario',
   cargando = false,
+  error = null,
+  confirmarDeshabilitado = false,
+  children = null,
   onConfirmar,
   onVolver,
 }) {
@@ -60,6 +64,8 @@ export default function ModalConfirmacion({
             ))}
           </div>
         )}
+        {children}
+        {error && <AlertMessage tipo="error">{error}</AlertMessage>}
         {advertencia && (
           <p id={idAdvertencia} className={estilos.advertencia}>
             {advertencia}
@@ -72,6 +78,7 @@ export default function ModalConfirmacion({
           <Button
             variante={variante === 'rechazo' ? 'confirmarRechazo' : 'primario'}
             cargando={cargando}
+            deshabilitado={confirmarDeshabilitado}
             textoCarga={TEXTOS.guardando}
             onClick={onConfirmar}
           >
