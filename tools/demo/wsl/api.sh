@@ -13,8 +13,7 @@ if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null && api_responde;
 fi
 api_responde && falla "el puerto $API_PUERTO ya responde y no es una API iniciada por estos scripts: libéralo primero"
 
-mkdir -p "$COPIA"
-rsync -a --delete --exclude frontend --exclude bin --exclude obj --exclude node_modules --exclude .git "$TECHASSET_REPO/" "$COPIA/"
+sincronizar
 cd "$COPIA/backend/TechAsset.API" || falla "no se encontró la copia del backend"
 echo "Compilando la API…"
 dotnet build -c Debug -v q --nologo 2>&1 | grep -E "error|Build succeeded" | sort -u | head -5

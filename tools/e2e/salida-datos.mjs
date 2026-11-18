@@ -19,6 +19,7 @@ import {
   sesionesPorRol,
   terminar,
 } from "./lib.mjs";
+import { sinPalabrasPartidas } from "./comprobaciones.mjs";
 
 const evidencias = carpeta("../TechAsset_archivo/evidencias/salida-datos");
 const navegador = await abrirNavegador();
@@ -53,6 +54,7 @@ try {
   await p.getByRole("table").waitFor();
   await esperarTotal(p, totalEquipos);
   verificar((await totalEnPantalla(p)) === totalEquipos, `el inventario muestra el total de la API (${totalEquipos} equipos)`);
+  await sinPalabrasPartidas(p, "inventario");
   await capturar(p, "5-inventario-1280", "1280");
 
   const filasPrimeraPagina = await p.locator("tbody tr").count();
@@ -194,6 +196,7 @@ try {
     (await p.locator("tbody tr").first().innerText()).includes(activos.elementos[0].codigoPatrimonial),
     "los activos salen por vencimiento: primero el que vence antes, como en la API",
   );
+  await sinPalabrasPartidas(p, "prestamos-activos");
   await capturar(p, "6-prestamos-activos-1280", "1280");
 
   // Historial: todos los estados, texto y rango de fechas, en el servidor.

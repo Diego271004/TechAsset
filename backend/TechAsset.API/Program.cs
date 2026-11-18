@@ -63,7 +63,7 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
             IssuerSigningKey = jwt.Value.ObtenerClaveFirma(),
             ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
             NameClaimType = JwtRegisteredClaimNames.Name,
-            RoleClaimType = JwtTokenGenerator.ClaimRol,
+            RoleClaimType = NombresDeClaims.Rol,
             ClockSkew = TimeSpan.Zero,
         };
     });
@@ -101,6 +101,7 @@ if (builder.Environment.IsDevelopment())
 var app = builder.Build();
 
 // Primero: cualquier excepción no controlada termina en un 500 sin detalles internos.
+app.UseMiddleware<CabecerasDeSeguridadMiddleware>();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseStatusCodePages();
 

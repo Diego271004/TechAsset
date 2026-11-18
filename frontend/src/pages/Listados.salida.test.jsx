@@ -82,6 +82,17 @@ describe('Listados de salida: la vista vive en la URL', () => {
     expect(ubicacion()).not.toHaveTextContent('pagina')
   })
 
+  it('el texto que llega tras su pausa y un filtro elegido en ese mismo lapso quedan los dos en la URL', async () => {
+    montarEquipos()
+    await screen.findByText('Equipo 1')
+
+    await userEvent.type(screen.getByLabelText('Buscar equipos'), 'dell')
+    await userEvent.selectOptions(screen.getByLabelText('Estado'), 'Baja') // antes de que pase la pausa del texto
+
+    await waitFor(() => expect(ubicacion()).toHaveTextContent('texto=dell'))
+    expect(ubicacion()).toHaveTextContent('estado=Baja')
+  })
+
   it('pulsar un encabezado ordena en el servidor: ascendente, descendente y sin orden', async () => {
     montarEquipos()
     await screen.findByText('Equipo 1')

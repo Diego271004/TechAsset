@@ -66,6 +66,23 @@ public class SeguridadTests
         Assert.False(ajeno.Headers.Contains("Access-Control-Allow-Origin"));
     }
 
+    [Theory]
+    [InlineData("/api/salud")]
+    [InlineData("/api/equipos")] // 401: también las respuestas de error llevan las cabeceras
+    [InlineData("/api/no-existe")] // 404
+    public async Task Todas_las_respuestas_llevan_las_cabeceras_de_seguridad(string ruta)
+    {
+        using var api = new ApiFactory();
+
+        var respuesta = await api.CrearCliente().GetAsync(ruta);
+
+        Assert.Equal("nosniff", respuesta.Headers.GetValues("X-Content-Type-Options").Single());
+        Assert.Equal("DENY", respuesta.Headers.GetValues("X-Frame-Options").Single());
+        Assert.Equal("no-referrer", respuesta.Headers.GetValues("Referrer-Policy").Single());
+        Assert.Equal("default-src 'none'; frame-ancestors 'none'", respuesta.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Equal("no-store", respuesta.Headers.GetValues("Cache-Control").Single());
+    }
+
     [Fact]
     public async Task CORS_no_permite_el_metodo_DELETE()
     {

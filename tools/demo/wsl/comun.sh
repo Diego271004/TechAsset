@@ -54,3 +54,9 @@ EOF
 psql_admin() { PGPASSWORD="$(cat "$SEC/pg_super.txt")" "$PGBIN/psql" -h localhost -p "$PGPORT" -U postgres -v ON_ERROR_STOP=1 -X -q "$@"; }
 
 api_responde() { curl -sf -m 3 "http://localhost:$API_PUERTO/api/salud" > /dev/null 2>&1; }
+
+# Copia el código a ext4 (sin frontend ni binarios) para compilar y probar allí.
+sincronizar() {
+  mkdir -p "$COPIA"
+  rsync -a --delete --exclude frontend --exclude bin --exclude obj --exclude node_modules --exclude .git "$TECHASSET_REPO/" "$COPIA/"
+}

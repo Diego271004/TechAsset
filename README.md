@@ -18,6 +18,31 @@ tools/e2e/  pruebas de extremo a extremo (Playwright)
 - **Reglas de negocio (RN-01 a RN-10):** un equipo con un solo préstamo activo; no se presta un equipo en Mantenimiento ni en Baja; fecha de devolución posterior a la de préstamo; todo préstamo con responsable; no se elimina un equipo con historial; código patrimonial y correo únicos; solo el Administrador deshabilita usuarios; toda devolución con observaciones.
 - **Escenarios de evaluación:** registrar usuario, registrar equipo, registrar préstamo, registrar devolución, consultar inventario, consultar historial de préstamos y consultar dashboard.
 
+## Arranque único para la sustentación
+
+Un comando deja funcionando la base de datos, la API y el frontend, con los datos de prueba, sobre **una sola instancia de PostgreSQL**:
+
+```bash
+node tools/demo/demo.mjs iniciar            # crea lo que falte y arranca todo; imprime las direcciones y los usuarios
+node tools/demo/demo.mjs reiniciar-datos    # vuelve los datos a su estado inicial (menos de un minuto)
+node tools/demo/demo.mjs clave              # imprime la clave de los usuarios de prueba
+node tools/demo/demo.mjs estado             # qué está en marcha
+node tools/demo/demo.mjs detener [todo]     # detiene la API y el frontend (con «todo», también PostgreSQL)
+node tools/demo/demo.mjs e2e escenarios.mjs # los 7 escenarios del caso en un guion, con informe
+```
+
+**Ruta de la demostración: WSL.** PostgreSQL 18 y la API corren dentro de WSL; el frontend corre en Windows y llega a la API por `localhost:5263`. Es la única ruta probada de punta a punta, y la razón es técnica: Smart App Control de Windows bloquea los binarios .NET compilados en Windows, y desde WSL no se alcanza el PostgreSQL de Windows (`localhost:5432`). **La base de Windows no participa en la demostración**: los scripts `database/` se ejecutaron y verificaron también sobre ella (sección «Base de datos»), pero la API no se prueba contra ella.
+
+| Requisito en WSL (Ubuntu) | Cómo comprobarlo |
+|---|---|
+| PostgreSQL 18 (`/usr/lib/postgresql/18/bin`) | `ls /usr/lib/postgresql/18/bin/initdb` |
+| SDK de .NET 8 en `~/.dotnet` | `~/.dotnet/dotnet --version` |
+| `rsync` | `rsync --version` |
+
+Y en Windows: Node 20 o superior y WSL con una distribución Ubuntu. Los scripts lo comprueban y dicen qué falta.
+
+Qué hace `iniciar`, sin pasos manuales: crea la instancia de PostgreSQL en `~/techasset-pg` (puerto 55432, sin sudo) si no existe; **genera al azar** las claves (postgres, rol de la aplicación, JWT y la clave de los usuarios de prueba) en `~/.techasset`, fuera del repositorio y con modo 600; crea la base con los scripts `database/00` a `05` y corre la verificación; compila la API sobre una copia en el disco de WSL y la arranca; instala las dependencias del frontend si faltan y lo arranca; y espera a que todo responda. Solo detiene lo que él mismo inició, por PID. Las variables `TECHASSET_SEC`, `TECHASSET_PGDATA`, `TECHASSET_PGPORT` y `TECHASSET_COPIA` mueven esas rutas y el puerto (así se probó el arranque desde cero sin tocar la instalación de trabajo). Las pruebas del backend (`backend/probar-backend.sh`) leen `~/.techasset/entorno.env`, que el mismo arranque escribe: **la misma instancia sirve a la demostración, a las pruebas y a los e2e**.
+
 ## Requisitos
 | Herramienta | Versión |
 |---|---|
@@ -47,7 +72,7 @@ psql @psql -d TechAssetDB  -f database/07_pruebas_restricciones.sql
 La aplicación se conecta con el rol `techasset_app` (sin privilegios de administración, sin `DELETE` ni DDL), nunca con `postgres`. Solo puede leer, insertar y modificar usuarios, equipos y préstamos; en `movimientos` solo lee e inserta.
 
 ### Datos y usuarios de prueba
-`05` carga 12 usuarios, 30 equipos de las 7 categorías en los 4 estados y 29 préstamos en los 4 estados (hay préstamos Activo vencidos; las fechas son relativas a la fecha en que se ejecuta). Todos los usuarios de prueba usan la misma clave, que es solo para demostraciones locales: `Prueba-2026-Tech` (se pasa a `05` como `password_prueba`).
+`05` carga 12 usuarios, 30 equipos de las 7 categorías en los 4 estados y 29 préstamos en los 4 estados (hay préstamos Activo vencidos; las fechas son relativas a la fecha en que se ejecuta). Todos los usuarios de prueba comparten una clave que solo vale para demostraciones locales: con el arranque único se genera al azar la primera vez y se imprime con `node tools/demo/demo.mjs clave`; en la ruta manual se pasa a `05` como `password_prueba` (elige la que quieras).
 
 | Rol | Correo |
 |---|---|
