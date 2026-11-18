@@ -68,13 +68,22 @@ export function useListado({
     [setParams, iniciales],
   )
 
-  // El texto escrito llega a la URL tras la pausa; la URL manda si cambia desde fuera (atrás, enlace compartido).
+  // El texto escrito llega a la URL tras la pausa; la URL manda si cambia desde fuera (atrás, enlace compartido). Se recuerda
+  // el último texto que este mismo hook puso en la URL: cuando esa URL vuelve como «cambio», no es una orden externa, y si el
+  // usuario ya escribió algo más, copiarla al campo le borraría lo escrito (se perdían letras al teclear con pausas).
+  const enviado = useRef(textoUrl)
   useEffect(() => {
-    if (textoAsentado.trim() !== textoUrl) actualizar({ texto: textoAsentado.trim() })
+    const nuevoTexto = textoAsentado.trim()
+    if (nuevoTexto !== textoUrl) {
+      enviado.current = nuevoTexto
+      actualizar({ texto: nuevoTexto })
+    }
     // Solo reacciona al texto asentado: textoUrl cambia por esta misma acción.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [textoAsentado])
   useEffect(() => {
+    if (textoUrl === enviado.current) return
+    enviado.current = textoUrl
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (textoUrl !== texto.trim()) setTexto(textoUrl)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -120,6 +129,7 @@ export function useListado({
   )
   const limpiar = useCallback(() => {
     setTexto('')
+    enviado.current = ''
     const siguiente = new URLSearchParams()
     for (const clave of ['orden', 'direccion']) {
       if (vigentes.current.has(clave)) siguiente.set(clave, vigentes.current.get(clave))

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { TEXTOS } from '../constants/messages.js'
 import { TEXTOS_EQUIPO } from '../constants/textosEntrada.js'
@@ -220,5 +220,37 @@ describe('Listados de salida: los chips no desaparecen mientras se recarga', () 
     expect(screen.getByText('31 resultados')).toBeInTheDocument()
     responder(exito(pagina([equipo(1)], 1)))
     expect(await screen.findByText('1 resultado')).toBeInTheDocument()
+  })
+})
+
+describe('Listados de salida: escribir con pausas no pierde letras', () => {
+  it('si el texto anterior llega a la URL justo cuando se escribe una letra más, el campo conserva lo escrito', async () => {
+    montarEquipos()
+    await screen.findByText('Equipo 1')
+    const campo = screen.getByLabelText('Buscar equipos')
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      fireEvent.change(campo, { target: { value: 'INV-00' } })
+      // En el mismo instante en que vence la pausa de «INV-00» (y pasa a la URL) se escribe una letra más.
+      act(() => {
+        vi.advanceTimersByTime(300)
+        fireEvent.change(campo, { target: { value: 'INV-002' } })
+      })
+      expect(campo).toHaveValue('INV-002')
+      act(() => {
+        vi.advanceTimersByTime(300)
+      })
+      expect(campo).toHaveValue('INV-002')
+      expect(ubicacion()).toHaveTextContent('texto=INV-002')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('un cambio de la URL desde fuera (por ejemplo el botón «Atrás») sí se copia al campo', async () => {
+    montarEquipos('/equipos?texto=dell')
+    await screen.findByText('Equipo 1')
+    expect(screen.getByLabelText('Buscar equipos')).toHaveValue('dell')
   })
 })
