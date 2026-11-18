@@ -7,50 +7,37 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using TechAsset.Application.Interfaces;
-using TechAsset.Application.Tests.Fakes;
 using TechAsset.Domain.Entities;
-using TechAsset.Domain.Enums;
-using TechAsset.Infrastructure.Security;
+using TechAsset.Infrastructure.Tests.Bd;
 
 namespace TechAsset.API.Tests;
 
 /// <summary>
-/// Levanta la API en memoria con configuración de prueba y repositorios en memoria (sin base de datos).
-/// - Entorno "Testing": en Development la API cargaría los user-secrets reales del equipo.
-/// - El rate limiter particiona por IP y en TestServer todas las peticiones comparten partición:
-///   cada prueba crea su propia instancia para no superar los 5 logins por minuto sin querer.
+/// Levanta la API completa en memoria contra la base de pruebas real (rol techasset_app) con los datos de 05_datos_prueba.sql.
+/// - Entorno «Testing»: en Development la API cargaría los user-secrets reales del equipo.
+/// - El rate limiter particiona por IP y en TestServer todas las peticiones comparten partición: cada prueba crea su propia
+///   instancia para no superar los 5 logins por minuto sin querer.
 /// - Los tokens de las pruebas de autorización se emiten con el generador real, sin pasar por el login.
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>
 {
-    public const string Clave = "Clave#123";
     public const string OrigenPermitido = "http://localhost:5180";
 
     private readonly string _claveJwt = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
     private readonly IUsuarioRepository? _usuariosPropios;
 
-    public FakeUsuarioRepository Usuarios { get; } = new();
-
-    public Usuario Administrador { get; }
-    public Usuario Colaborador { get; }
-    public Usuario Responsable { get; }
-    public Usuario Inactivo { get; }
-
     public ApiFactory(IUsuarioRepository? usuariosPropios = null)
     {
         _usuariosPropios = usuariosPropios;
-        var hash = new BCryptPasswordHasher().Hash(Clave);
-        Administrador = Usuarios.Agregar("carla.rojas@innovatech.com.pe", RolUsuario.Administrador, hash: hash);
-        Colaborador = Usuarios.Agregar("ana.torres@innovatech.com.pe", RolUsuario.Colaborador, hash: hash);
-        Responsable = Usuarios.Agregar("mario.huaman@innovatech.com.pe", RolUsuario.ResponsableTecnologia, hash: hash);
-        Inactivo = Usuarios.Agregar("luis.quispe@innovatech.com.pe", RolUsuario.Colaborador, activo: false, hash: hash);
     }
+
+    public static string Clave => EntornoBd.ClavePrueba ?? "sin-base-de-pruebas";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:TechAssetDB",
-            "Host=servidor-inexistente;Database=TechAssetTest;Username=prueba;Password=prueba");
+            EntornoBd.Aplicacion ?? "Host=servidor-inexistente;Database=TechAssetTest;Username=prueba;Password=prueba");
         builder.UseSetting("Jwt:Key", _claveJwt);
         builder.UseSetting("Jwt:Issuer", "TechAsset.API");
         builder.UseSetting("Jwt:Audience", "TechAsset.Frontend");
@@ -61,12 +48,22 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         // Sin registros en la salida de las pruebas (el 500 provocado es esperado).
         builder.ConfigureLogging(registro => registro.ClearProviders());
 
-        builder.ConfigureTestServices(servicios =>
+        if (_usuariosPropios is not null)
         {
-            servicios.RemoveAll<IUsuarioRepository>();
-            servicios.AddSingleton(_usuariosPropios ?? Usuarios);
-            servicios.AddSingleton<IUsuarioRepository>(proveedor => _usuariosPropios ?? Usuarios);
-        });
+            builder.ConfigureTestServices(servicios =>
+            {
+                servicios.RemoveAll<IUsuarioRepository>();
+                servicios.AddScoped(_ => _usuariosPropios);
+            });
+        }
+    }
+
+    /// <summary>Un usuario sembrado por 05_datos_prueba.sql (administrador, responsable, colaborador o deshabilitado).</summary>
+    public async Task<Usuario> UsuarioAsync(string correo)
+    {
+        using var alcance = Services.CreateScope();
+        return (await alcance.ServiceProvider.GetRequiredService<IUsuarioRepository>().ObtenerPorCorreoAsync(correo, CancellationToken.None))
+            ?? throw new InvalidOperationException($"No existe {correo}: ejecute los scripts 00 a 05.");
     }
 
     /// <summary>Cliente con el token de <paramref name="usuario"/>, o sin sesión si es null.</summary>
@@ -80,4 +77,6 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         }
         return cliente;
     }
+
+    public async Task<HttpClient> ClienteComoAsync(string correo) => CrearCliente(await UsuarioAsync(correo));
 }

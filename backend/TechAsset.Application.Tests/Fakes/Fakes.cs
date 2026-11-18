@@ -1,6 +1,9 @@
+using TechAsset.Application.Common;
+using TechAsset.Application.DTOs;
 using TechAsset.Application.Interfaces;
 using TechAsset.Domain.Entities;
 using TechAsset.Domain.Enums;
+using TechAsset.Domain.Exceptions;
 
 namespace TechAsset.Application.Tests.Fakes;
 
@@ -9,17 +12,10 @@ public sealed class FakeUsuarioRepository : IUsuarioRepository
 {
     public List<Usuario> Usuarios { get; } = new();
 
-    public Usuario Agregar(string correo, RolUsuario rol = RolUsuario.Colaborador, bool activo = true, string hash = "fake-hash:Clave#123")
+    /// <summary>Siembra un usuario de prueba (no es parte del puerto).</summary>
+    public Usuario Sembrar(string correo, RolUsuario rol = RolUsuario.Colaborador, bool habilitado = true, string hash = "fake-hash:Clave#123")
     {
-        var usuario = new Usuario
-        {
-            Id = Usuarios.Count + 1,
-            NombreCompleto = "Persona " + (Usuarios.Count + 1),
-            Correo = correo,
-            Rol = rol,
-            Activo = activo,
-            ContrasenaHash = hash,
-        };
+        var usuario = Usuario.Crear("Persona", "Número " + (Usuarios.Count + 1), correo, "Tecnología", rol, hash, habilitado);
         Usuarios.Add(usuario);
         return usuario;
     }
@@ -27,17 +23,169 @@ public sealed class FakeUsuarioRepository : IUsuarioRepository
     public Task<Usuario?> ObtenerPorCorreoAsync(string correo, CancellationToken cancellationToken) =>
         Task.FromResult(Usuarios.FirstOrDefault(usuario => usuario.Correo == correo));
 
-    public Task<Usuario?> ObtenerPorIdAsync(int id, CancellationToken cancellationToken) =>
+    public Task<Usuario?> ObtenerPorIdAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(Usuarios.FirstOrDefault(usuario => usuario.Id == id));
 
-    public Task<IReadOnlyList<Usuario>> ListarAsync(RolUsuario? rol, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<Usuario>>(Usuarios.Where(usuario => rol is null || usuario.Rol == rol).ToList());
+    public Task<int> ContarAdministradoresHabilitadosAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(Usuarios.Count(usuario => usuario.Rol == RolUsuario.Administrador && usuario.Habilitado));
 
-    public Task AgregarAsync(Usuario usuario, CancellationToken cancellationToken)
+    public void Agregar(Usuario usuario) => Usuarios.Add(usuario);
+}
+
+public sealed class FakeEquipoRepository : IEquipoRepository
+{
+    public List<Equipo> Equipos { get; } = new();
+
+    public Equipo Sembrar(string codigo = "INV-0001", EstadoEquipo estado = EstadoEquipo.Disponible, string categoria = "Laptops")
     {
-        usuario.Id = Usuarios.Count + 1;
-        Usuarios.Add(usuario);
+        var equipo = Equipo.Registrar(codigo, "Laptop de prueba", categoria, "Dell");
+        if (estado is EstadoEquipo.Mantenimiento or EstadoEquipo.Baja)
+        {
+            equipo.CambiarEstado(estado, false);
+        }
+        else if (estado == EstadoEquipo.Prestado)
+        {
+            equipo.MarcarPrestado();
+        }
+        Equipos.Add(equipo);
+        return equipo;
+    }
+
+    public Task<Equipo?> ObtenerPorIdAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(Equipos.FirstOrDefault(equipo => equipo.Id == id));
+
+    public Task<bool> ExisteCodigoAsync(string codigoNormalizado, CancellationToken cancellationToken) =>
+        Task.FromResult(Equipos.Any(equipo => equipo.CodigoPatrimonial == codigoNormalizado));
+
+    public void Agregar(Equipo equipo) => Equipos.Add(equipo);
+}
+
+public sealed class FakePrestamoRepository : IPrestamoRepository
+{
+    public List<Prestamo> Prestamos { get; } = new();
+
+    public Task<Prestamo?> ObtenerPorIdAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(Prestamos.FirstOrDefault(prestamo => prestamo.Id == id));
+
+    public Task<bool> ExistePrestamoActivoAsync(Guid equipoId, CancellationToken cancellationToken) =>
+        Task.FromResult(Prestamos.Any(prestamo => prestamo.EquipoId == equipoId && prestamo.Estado == EstadoPrestamo.Activo));
+
+    public void Agregar(Prestamo prestamo) => Prestamos.Add(prestamo);
+}
+
+public sealed class FakeMovimientoRepository : IMovimientoRepository
+{
+    public List<Movimiento> Movimientos { get; } = new();
+
+    public void Agregar(Movimiento movimiento) => Movimientos.Add(movimiento);
+}
+
+/// <summary>Cuenta los guardados y puede simular que la base rechaza el cambio con una regla (índice único, trigger...).</summary>
+public sealed class FakeUnidadDeTrabajo : IUnidadDeTrabajo
+{
+    public int Guardados { get; private set; }
+
+    public ReglaDeNegocioException? FalloAlGuardar { get; set; }
+
+    public Task GuardarAsync(CancellationToken cancellationToken)
+    {
+        if (FalloAlGuardar is not null)
+        {
+            throw FalloAlGuardar;
+        }
+        Guardados++;
         return Task.CompletedTask;
+    }
+}
+
+public sealed class FakeReloj : IReloj
+{
+    public static readonly DateOnly HoyFijo = new(2026, 11, 17);
+
+    public DateOnly Hoy { get; set; } = HoyFijo;
+
+    public DateTimeOffset Ahora => new(Hoy.ToDateTime(new TimeOnly(10, 30)), TimeSpan.Zero);
+}
+
+/// <summary>Puerto de lectura mínimo: arma el DTO del préstamo y guarda el último filtro que recibió cada listado.</summary>
+public sealed class FakeConsultasRepositorio : IConsultasRepositorio
+{
+    private readonly FakeUsuarioRepository _usuarios;
+    private readonly FakeEquipoRepository _equipos;
+    private readonly FakePrestamoRepository _prestamos;
+
+    public FakeConsultasRepositorio(FakeUsuarioRepository usuarios, FakeEquipoRepository equipos, FakePrestamoRepository prestamos)
+    {
+        _usuarios = usuarios;
+        _equipos = equipos;
+        _prestamos = prestamos;
+    }
+
+    public FiltroUsuarios? UltimoFiltroUsuarios { get; private set; }
+    public FiltroEquipos? UltimoFiltroEquipos { get; private set; }
+    public FiltroPrestamos? UltimoFiltroPrestamos { get; private set; }
+    public FiltroMovimientos? UltimoFiltroMovimientos { get; private set; }
+    public int? UltimoLimite { get; private set; }
+
+    public Task<Paginado<UsuarioDto>> ListarUsuariosAsync(FiltroUsuarios filtro, CancellationToken cancellationToken)
+    {
+        UltimoFiltroUsuarios = filtro;
+        return Task.FromResult(new Paginado<UsuarioDto>([], 0, filtro.Pagina, filtro.TamanoPagina));
+    }
+
+    public Task<UsuarioDto?> ObtenerUsuarioAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(_usuarios.Usuarios.FirstOrDefault(usuario => usuario.Id == id)?.ADto());
+
+    public Task<Paginado<EquipoDto>> ListarEquiposAsync(FiltroEquipos filtro, CancellationToken cancellationToken)
+    {
+        UltimoFiltroEquipos = filtro;
+        return Task.FromResult(new Paginado<EquipoDto>([], 0, filtro.Pagina, filtro.TamanoPagina));
+    }
+
+    public Task<EquipoDto?> ObtenerEquipoAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(_equipos.Equipos.FirstOrDefault(equipo => equipo.Id == id)?.ADto());
+
+    public Task<Paginado<PrestamoDto>> ListarPrestamosAsync(FiltroPrestamos filtro, DateOnly hoy, CancellationToken cancellationToken)
+    {
+        UltimoFiltroPrestamos = filtro;
+        return Task.FromResult(new Paginado<PrestamoDto>([], 0, filtro.Pagina, filtro.TamanoPagina));
+    }
+
+    public Task<PrestamoDto?> ObtenerPrestamoAsync(Guid id, DateOnly hoy, CancellationToken cancellationToken)
+    {
+        var prestamo = _prestamos.Prestamos.FirstOrDefault(p => p.Id == id);
+        if (prestamo is null)
+        {
+            return Task.FromResult<PrestamoDto?>(null);
+        }
+        var equipo = _equipos.Equipos.First(e => e.Id == prestamo.EquipoId);
+        var usuario = _usuarios.Usuarios.First(u => u.Id == prestamo.UsuarioId);
+        var aprobador = _usuarios.Usuarios.FirstOrDefault(u => u.Id == prestamo.AprobadoPorId);
+        return Task.FromResult<PrestamoDto?>(new PrestamoDto(
+            prestamo.Id, equipo.Id, equipo.CodigoPatrimonial, equipo.Nombre, usuario.Id, usuario.NombreCompleto, usuario.Area,
+            prestamo.FechaPrestamo, prestamo.FechaDevolucion, prestamo.FechaDevolucionReal, prestamo.Estado.ToString(),
+            prestamo.Observacion, prestamo.AprobadoPorId, aprobador?.NombreCompleto, prestamo.EstaVencido(hoy)));
+    }
+
+    public Task<DashboardDto> ObtenerDashboardAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(new DashboardDto(0, 0, 0, 0, 0, null, 0));
+
+    public Task<IReadOnlyList<EquiposPorEstadoDto>> EquiposPorEstadoAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<EquiposPorEstadoDto>>([]);
+
+    public Task<IReadOnlyList<EquipoMasUtilizadoDto>> EquiposMasUtilizadosAsync(int limite, CancellationToken cancellationToken)
+    {
+        UltimoLimite = limite;
+        return Task.FromResult<IReadOnlyList<EquipoMasUtilizadoDto>>([]);
+    }
+
+    public Task<IReadOnlyList<PrestamosPorAreaDto>> PrestamosPorAreaAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<PrestamosPorAreaDto>>([]);
+
+    public Task<Paginado<MovimientoDto>> ListarMovimientosAsync(FiltroMovimientos filtro, CancellationToken cancellationToken)
+    {
+        UltimoFiltroMovimientos = filtro;
+        return Task.FromResult(new Paginado<MovimientoDto>([], 0, filtro.Pagina, filtro.TamanoPagina));
     }
 }
 

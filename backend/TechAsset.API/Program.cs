@@ -10,6 +10,7 @@ using TechAsset.API.Controllers;
 using TechAsset.API.Middleware;
 using TechAsset.Application;
 using TechAsset.Application.Common;
+using TechAsset.Domain.Common;
 using TechAsset.Infrastructure;
 using TechAsset.Infrastructure.Security;
 
@@ -39,7 +40,7 @@ builder.Services.AddProblemDetails();
 var origenesPermitidos = builder.Configuration.GetSection("Cors:OrigenesPermitidos").Get<string[]>() ?? [];
 builder.Services.AddCors(opciones => opciones.AddPolicy(PoliticaCors, politica => politica
     .WithOrigins(origenesPermitidos)
-    .WithMethods("GET", "POST")
+    .WithMethods("GET", "POST", "PUT", "PATCH")
     .WithHeaders("Content-Type", "Authorization")
     .WithExposedHeaders("Retry-After")));
 
@@ -66,7 +67,7 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
             ClockSkew = TimeSpan.Zero,
         };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(Politicas.Registrar);
 
 // Anti fuerza bruta: ventana fija de 5 intentos por minuto por IP, solo en el login.
 // Limitación conocida: detrás de un proxy todos los clientes comparten la IP del proxy; en un despliegue real

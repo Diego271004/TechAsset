@@ -10,6 +10,9 @@ public class TechAssetDbContext : DbContext
     }
 
     public DbSet<Usuario> Usuarios => Set<Usuario>();
+    public DbSet<Equipo> Equipos => Set<Equipo>();
+    public DbSet<Prestamo> Prestamos => Set<Prestamo>();
+    public DbSet<Movimiento> Movimientos => Set<Movimiento>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

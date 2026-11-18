@@ -6,7 +6,7 @@ import { MENSAJES, TEXTOS, mensajeDominioNoInstitucional } from './messages.js'
 // Los mensajes del frontend deben ser idénticos a los del backend (una sola fuente de verdad en cada lado).
 const RUTA_CS = resolve(
   __dirname,
-  '../../../backend/TechAsset.Application/Common/MensajesValidacion.cs',
+  '../../../backend/TechAsset.Domain/Common/MensajesValidacion.cs',
 )
 const aMinuscula = (nombre) => nombre.charAt(0).toLowerCase() + nombre.slice(1)
 

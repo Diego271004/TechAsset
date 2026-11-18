@@ -42,6 +42,12 @@ public static class DependencyInjection
         servicios.TryAddSingleton(TimeProvider.System);
         servicios.AddScoped<IComprobadorSalud, ComprobadorSalud>();
         servicios.AddScoped<IUsuarioRepository, UsuarioRepository>();
+        servicios.AddScoped<IEquipoRepository, EquipoRepository>();
+        servicios.AddScoped<IPrestamoRepository, PrestamoRepository>();
+        servicios.AddScoped<IMovimientoRepository, MovimientoRepository>();
+        servicios.AddScoped<IConsultasRepositorio, ConsultasRepositorio>();
+        servicios.AddScoped<IUnidadDeTrabajo, UnidadDeTrabajo>();
+        servicios.AddSingleton<IReloj, RelojLima>();
         servicios.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
         servicios.AddSingleton<ITokenGenerator, JwtTokenGenerator>();
 

@@ -23,13 +23,8 @@ public class JwtTokenGeneratorTests
         }),
         new RelojFijo());
 
-    private static readonly Usuario Carla = new()
-    {
-        Id = 7,
-        NombreCompleto = "Carla Rojas",
-        Correo = "carla.rojas@innovatech.com.pe",
-        Rol = RolUsuario.Administrador,
-    };
+    private static readonly Usuario Carla =
+        Usuario.Crear("Carla", "Rojas", "carla.rojas@innovatech.com.pe", "Gerencia", RolUsuario.Administrador, "$2a$11$hash-de-prueba");
 
     [Fact]
     public void El_token_lleva_id_correo_nombre_y_rol()
@@ -37,7 +32,7 @@ public class JwtTokenGeneratorTests
         var (token, _) = CrearGenerador().Generar(Carla);
 
         var leido = new JwtSecurityTokenHandler().ReadJwtToken(token);
-        Assert.Equal("7", leido.Subject);
+        Assert.Equal(Carla.Id.ToString(), leido.Subject);
         Assert.Equal("carla.rojas@innovatech.com.pe", leido.Claims.First(c => c.Type == JwtRegisteredClaimNames.Email).Value);
         Assert.Equal("Carla Rojas", leido.Claims.First(c => c.Type == JwtRegisteredClaimNames.Name).Value);
         Assert.Equal("Administrador", leido.Claims.First(c => c.Type == JwtTokenGenerator.ClaimRol).Value);
@@ -57,7 +52,7 @@ public class JwtTokenGeneratorTests
     [Fact]
     public void El_token_no_contiene_la_contrasena_ni_su_hash()
     {
-        var usuario = new Usuario { Id = 1, NombreCompleto = "Ana", Correo = "ana@innovatech.com.pe", ContrasenaHash = "$2a$11$secreto" };
+        var usuario = Usuario.Crear("Ana", "Torres", "ana@innovatech.com.pe", "Finanzas", RolUsuario.Colaborador, "$2a$11$secreto");
 
         var (token, _) = CrearGenerador().Generar(usuario);
 
