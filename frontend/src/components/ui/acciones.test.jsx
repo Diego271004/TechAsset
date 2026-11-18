@@ -339,7 +339,7 @@ describe('InterruptorActivo', () => {
       <InterruptorActivo
         id="activo"
         nombre="activo"
-        etiqueta="Activo"
+        etiqueta="Estado de la cuenta"
         activo={activo}
         deshabilitado={deshabilitado}
         onChange={(e) => setActivo(e.target.checked)}
@@ -347,14 +347,15 @@ describe('InterruptorActivo', () => {
     )
   }
 
-  it('encendido muestra "Activo" y apagado muestra "Inactivo" (texto, no solo color)', async () => {
+  it('la etiqueta dice qué es; encendido muestra "Activa" y apagado "Inactiva" (texto, no solo color)', async () => {
     render(<Controlado />)
-    const interruptor = screen.getByRole('switch', { name: 'Activo' })
+    const interruptor = screen.getByRole('switch', { name: 'Estado de la cuenta' })
     expect(interruptor).toBeChecked()
-    expect(screen.getAllByText('Activo').length).toBeGreaterThan(0)
+    expect(screen.getByText('Activa')).toBeInTheDocument()
+    expect(screen.queryByText('Activo')).toBeNull()
     await userEvent.click(interruptor)
     expect(interruptor).not.toBeChecked()
-    expect(screen.getByText('Inactivo')).toBeInTheDocument()
+    expect(screen.getByText('Inactiva')).toBeInTheDocument()
   })
 
   it('se opera con el teclado: Tab y Espacio', async () => {

@@ -1,0 +1,40 @@
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.barra {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  max-width: 240px;
+}
+
+.barra span {
+  height: 6px;
+  border-radius: var(--radio-pequeno);
+}
+
+.vacio {
+  background: var(--fondo-neutro);
+  box-shadow: inset 0 0 0 1px var(--color-borde);
+}
+
+.lleno {
+  background: var(--color-acento);
+}
+
+.bloque[data-nivel='3'] .lleno {
+  background: var(--color-exito);
+}
+
+.texto,
+.consejo {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.consejo {
+  color: var(--color-texto-suave);
+}

@@ -56,7 +56,9 @@ describe('rutas protegidas por sesión', () => {
   it('la raíz muestra la landing sin sesión y lleva al inicio del rol con sesión', async () => {
     await renderApp('/')
     expect(ubicacion().textContent).toBe('/')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Controla el inventario')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Cada equipo tiene un camino',
+    )
     cleanup()
     for (const rol of ['administrador', 'responsable', 'colaborador']) {
       await renderApp('/', SESIONES[rol])
@@ -68,7 +70,9 @@ describe('rutas protegidas por sesión', () => {
   it('una ruta desconocida sin sesión lleva a la landing', async () => {
     await renderApp('/no-existe')
     await waitFor(() => expect(ubicacion().textContent).toBe('/'))
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Controla el inventario')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Cada equipo tiene un camino',
+    )
   })
 
   it('desde la landing, «Iniciar sesión» lleva a /login', async () => {
@@ -163,7 +167,19 @@ describe('listado de Usuarios', () => {
   it('sin registros muestra el texto de estado vacío', async () => {
     listarUsuarios.mockResolvedValue({ tipo: RESULTADO.exito, data: [] })
     await renderApp('/usuarios', SESIONES.administrador)
-    expect(await screen.findByText(TEXTOS.noHayDatos)).toBeInTheDocument()
+    expect(await screen.findByText(TEXTOS.sinUsuarios)).toBeInTheDocument()
+  })
+})
+
+describe('alta de usuario: estado de la cuenta', () => {
+  it('la etiqueta dice qué es y el interruptor dice el estado actual, sin repetir «Activo»', async () => {
+    await renderApp('/usuarios/nuevo', SESIONES.administrador)
+    const interruptor = await screen.findByRole('switch', { name: 'Estado de la cuenta' })
+    expect(interruptor).toBeChecked()
+    expect(screen.getByText('Activa')).toBeInTheDocument()
+    expect(screen.queryByText('Activo')).toBeNull()
+    await userEvent.click(interruptor)
+    expect(screen.getByText('Inactiva')).toBeInTheDocument()
   })
 })
 

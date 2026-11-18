@@ -7,6 +7,8 @@
   min-width: var(--alto-control);
   padding: 0 var(--espacio-3);
   font: inherit;
+  font-family: var(--fuente-titulo);
+  font-size: 1.125rem;
   font-weight: 600;
   text-decoration: none;
   border: 1px solid transparent;
@@ -35,7 +37,7 @@
 }
 
 .primario:hover:not(:disabled) {
-  background: var(--color-marino);
+  background: var(--color-menu);
 }
 
 .secundario:hover:not(:disabled),
@@ -178,4 +180,14 @@
   .boton:active:not(:disabled) {
     transform: none;
   }
+}
+
+.acento {
+  color: var(--color-sobre-acento);
+  background: var(--color-acento);
+}
+
+.acento:hover:not(:disabled) {
+  color: var(--color-sobre-oscuro);
+  background: var(--color-menu);
 }

@@ -62,7 +62,9 @@ describe('textos de la interfaz con literales explícitos', () => {
   it('ayudas, avisos y microcopy humano con literales directos', () => {
     expect(TEXTOS.nombreProducto).toBe('TechAsset')
     expect(TEXTOS.ayudaCorreo).toBe('Ejemplo: nombre.apellido@innovatech.com.pe')
-    expect(TEXTOS.ayudaSoporte).toBe('Comunícate con el Responsable de Tecnología')
+    expect(TEXTOS.ayudaSoporte).toBe(
+      'Comunícate con Soporte TI de Innovatech para que la restablezcan.',
+    )
     expect(TEXTOS.menuAbrir).toBe('Menú')
     expect(TEXTOS.menuCerrar).toBe('Cerrar menú')
     expect(TEXTOS.menuContraer).toBe('Contraer menú')

@@ -37,9 +37,9 @@ afterEach(() => {
 
 describe('Menú lateral: icono y texto en cada opción', () => {
   it.each([
-    ['administrador', ['Inicio', 'Usuarios']],
-    ['colaborador', ['Inicio']],
-    ['responsable', ['Inicio']],
+    ['administrador', ['Inicio', 'Ayuda', 'Usuarios']],
+    ['colaborador', ['Inicio', 'Ayuda']],
+    ['responsable', ['Inicio', 'Ayuda']],
   ])('%s: cada enlace lleva un icono decorativo y su texto', (rol, textos) => {
     montar(SESIONES[rol])
     const enlaces = within(menu()).getAllByRole('link')
@@ -204,7 +204,7 @@ describe('Menú de usuario: solo con teclado', () => {
 
   it('el disparador tiene nombre accesible con la persona y su rol, también cuando el nombre se oculta en móvil', () => {
     montar(SESIONES.administrador)
-    expect(screen.getByRole('button', { name: 'Carla Rojas, Administrador' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Carla Rojas\s*Administrador/ })).toBeInTheDocument()
   })
 })
 

@@ -55,7 +55,11 @@ export default function UsuariosPage() {
 
   const renderContenido = (datos) => {
     if (datos.length === 0) {
-      return <TableList titulo={TEXTOS.tituloUsuarios} columnas={COLUMNAS} filas={[]} />
+      return (
+        <EstadoVacio mensaje={TEXTOS.sinUsuarios} ilustracion="sinResultados">
+          <Button to="/usuarios/nuevo">{TEXTOS.nuevoUsuario}</Button>
+        </EstadoVacio>
+      )
     }
 
     const termino = busqueda.trim().toLowerCase()

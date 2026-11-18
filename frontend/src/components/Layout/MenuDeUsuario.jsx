@@ -45,7 +45,6 @@ export default function MenuDeUsuario({ sesion, alCerrarSesion }) {
         variante="usuario"
         aria-expanded={abierto}
         aria-controls={abierto ? idPanel : undefined}
-        aria-label={`${sesion.nombreCompleto}, ${rol}`}
         onClick={() => setAbierto((actual) => !actual)}
       >
         <span className={estilos.avatar} aria-hidden="true">

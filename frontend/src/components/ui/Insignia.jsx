@@ -1,33 +1,26 @@
-import { Icono } from './Icono.jsx'
+import IconoEstado from './IconoEstado.jsx'
 import estilos from './Insignia.module.css'
 
-// Un solo estilo de insignia para todo el sistema: cápsula con icono de 16 px y texto en una línea.
-const ICONO_POR_TIPO = {
-  pendiente: 'reloj',
-  aprobada: 'marca',
-  rechazada: 'equis',
-  cancelada: 'menos',
-  activo: 'punto',
-  inactivo: 'punto',
-  disponible: 'marca',
-  mantenimiento: 'aviso',
-}
-
-const CLASE_POR_TIPO = {
-  pendiente: 'aviso',
-  aprobada: 'exito',
-  rechazada: 'error',
-  cancelada: 'neutro',
-  activo: 'exito',
-  inactivo: 'neutro',
-  disponible: 'exito',
-  mantenimiento: 'aviso',
+// Un solo estilo de insignia para todo el sistema: icono + texto + color. El color nunca va solo.
+const TIPOS = {
+  pendiente: { icono: 'pendiente', clase: 'aviso' },
+  aprobada: { icono: 'activo', clase: 'exito' },
+  rechazada: { icono: 'rechazado', clase: 'error' },
+  cancelada: { icono: 'baja', clase: 'neutro' },
+  activo: { icono: 'activo', clase: 'exito' },
+  inactivo: { icono: 'inactivo', clase: 'neutro' },
+  disponible: { icono: 'disponible', clase: 'exito' },
+  prestado: { icono: 'prestado', clase: 'info' },
+  mantenimiento: { icono: 'mantenimiento', clase: 'aviso' },
+  baja: { icono: 'baja', clase: 'neutro' },
+  devuelto: { icono: 'devuelto', clase: 'exito' },
 }
 
 export default function Insignia({ tipo, children }) {
+  const { icono, clase } = TIPOS[tipo]
   return (
-    <span className={`${estilos.insignia} ${estilos[CLASE_POR_TIPO[tipo]]}`}>
-      <Icono nombre={ICONO_POR_TIPO[tipo]} className={estilos.icono} />
+    <span className={`${estilos.insignia} ${estilos[clase]}`}>
+      <IconoEstado estado={icono} tamano={16} className={estilos.icono} />
       {children}
     </span>
   )

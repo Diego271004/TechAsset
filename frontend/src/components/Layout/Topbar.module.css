@@ -16,9 +16,10 @@
   display: none;
 }
 
+/* Mínimo de 5rem: a 188 px (zoom 200 %) la miga pasa a una segunda fila en vez de quedar bajo los botones. */
 .areaNavegacion {
-  flex: 1;
-  min-width: 0;
+  flex: 1 1 5rem;
+  min-width: 5rem;
   display: flex;
   align-items: center;
 }

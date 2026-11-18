@@ -13,8 +13,6 @@ export function useLoginForm() {
   const navigate = useNavigate()
   const { iniciarSesion } = useAuth()
   const [mostrarContrasena, setMostrarContrasena] = useState(false)
-  const [bloqMayusActivo, setBloqMayusActivo] = useState(false)
-  const [ayudaSoporteVisible, setAyudaSoporteVisible] = useState(false)
 
   const enviar = useCallback(
     (valores, { signal }) =>
@@ -50,29 +48,9 @@ export function useLoginForm() {
     manejarResultado,
   })
 
-  const { handleBlur } = formulario
-  const handleBlurLogin = useCallback(
-    (evento) => {
-      if (evento.target.name === 'contrasena') setBloqMayusActivo(false)
-      handleBlur(evento)
-    },
-    [handleBlur],
-  )
-
-  const handleBloqMayus = useCallback((evento) => {
-    if (typeof evento.getModifierState === 'function') {
-      setBloqMayusActivo(evento.getModifierState('CapsLock'))
-    }
-  }, [])
-
   return {
     ...formulario,
-    handleBlur: handleBlurLogin,
     mostrarContrasena,
-    bloqMayusActivo,
-    ayudaSoporteVisible,
-    handleBloqMayus,
     alternarMostrarContrasena: () => setMostrarContrasena((visible) => !visible),
-    alternarAyudaSoporte: () => setAyudaSoporteVisible((visible) => !visible),
   }
 }

@@ -12,7 +12,7 @@
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--color-sobre-oscuro);
-  background: var(--color-marino);
+  background: var(--color-menu);
   border-radius: var(--radio-completo);
 }
 
@@ -52,7 +52,7 @@
 .persona {
   padding: var(--espacio-1);
   margin-bottom: var(--espacio-1);
-  border-bottom: var(--grosor-linea-dorada) solid var(--color-dorado);
+  border-bottom: var(--grosor-linea-acento) solid var(--color-acento);
 }
 
 .nombrePanel {
@@ -75,8 +75,14 @@
 }
 
 @media (max-width: 767px) {
+  /* En móvil el nombre sale de la vista pero sigue siendo el nombre accesible del botón. */
   .datos {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   /* El panel se ancla a la barra superior (que es sticky): ocupa su ancho y nunca se sale de la pantalla, ni con zoom del 200 %. */

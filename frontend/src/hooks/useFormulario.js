@@ -93,6 +93,11 @@ export function useFormulario({
     (evento) => {
       const { name } = evento.target
       if (enCurso()) return
+      // Si el foco pasa a un botón ajeno al campo (por ejemplo «Registrar» o «Generar contraseña»), no se valida todavía: el error movería el botón
+      // antes de soltar el clic y se perdería. Enviar valida todos los campos y enfoca el primero con error.
+      const destino = evento.relatedTarget
+      if (destino instanceof HTMLButtonElement && !evento.target.parentElement?.contains(destino))
+        return
       setErrores((previos) => ({ ...previos, [name]: validar(valoresRef.current)[name] ?? null }))
     },
     [enCurso, validar],

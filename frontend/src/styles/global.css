@@ -8,6 +8,7 @@ body {
   margin: 0;
   font-family: var(--fuente-base);
   font-size: var(--tamano-texto);
+  line-height: 1.55;
   color: var(--color-texto);
   background: var(--color-fondo);
 }
@@ -16,9 +17,27 @@ h1,
 h2,
 h3 {
   font-family: var(--fuente-titulo);
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.12;
   color: var(--texto-marino);
   overflow-wrap: anywhere; /* un título con una palabra larga no empuja la página fuera de la pantalla (reflujo a 320 px) */
+}
+
+/* Rótulos: la fuente condensada va en etiquetas, encabezados de tabla y leyendas; el texto corrido queda con la fuente del sistema. */
+label,
+th,
+legend {
+  font-family: var(--fuente-titulo);
+}
+
+label,
+legend {
+  font-size: var(--tipo-etiqueta);
+}
+
+.codigo {
+  font-family: var(--fuente-codigo);
+  letter-spacing: 0.04em;
 }
 
 /* Texto solo para el lector de pantalla (p. ej. «6 pendientes» junto a un número): fuera de la vista pero en el árbol de accesibilidad. */

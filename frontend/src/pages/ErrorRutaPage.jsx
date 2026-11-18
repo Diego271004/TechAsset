@@ -5,13 +5,13 @@ import { RUTA_INICIAL_POR_ROL } from '../constants/navegacion.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import estilos from './ErrorRutaPage.module.css'
 
-function PaginaDeError({ titulo, texto }) {
+function PaginaDeError({ titulo, texto, ilustracion }) {
   const { sesion } = useAuth()
   const inicio = sesion ? (RUTA_INICIAL_POR_ROL[sesion.rol] ?? '/dashboard') : '/login'
   return (
     <div className={estilos.pagina}>
       <h1 className={estilos.titulo}>{titulo}</h1>
-      <EstadoVacio mensaje={texto}>
+      <EstadoVacio mensaje={texto} ilustracion={ilustracion}>
         <Link to={inicio} className={estilos.volver}>
           {TEXTOS.volverAlInicio}
         </Link>
@@ -21,9 +21,17 @@ function PaginaDeError({ titulo, texto }) {
 }
 
 export const SinPermisoPage = () => (
-  <PaginaDeError titulo={TEXTOS.sinPermisoTitulo} texto={MENSAJES.sinPermiso} />
+  <PaginaDeError
+    titulo={TEXTOS.sinPermisoTitulo}
+    texto={MENSAJES.sinPermiso}
+    ilustracion="sinPermiso"
+  />
 )
 
 export const NoEncontradaPage = () => (
-  <PaginaDeError titulo={TEXTOS.paginaNoEncontrada} texto={TEXTOS.paginaNoEncontradaDetalle} />
+  <PaginaDeError
+    titulo={TEXTOS.paginaNoEncontrada}
+    texto={TEXTOS.paginaNoEncontradaDetalle}
+    ilustracion="error"
+  />
 )
