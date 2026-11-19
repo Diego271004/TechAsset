@@ -1,24 +1,31 @@
+import EstanteriaViva from '../components/EstanteriaViva/EstanteriaViva.jsx'
+import PorDentro from '../components/PorDentro/PorDentro.jsx'
 import Button from '../components/ui/Button.jsx'
 import EtiquetaEquipo from '../components/ui/EtiquetaEquipo.jsx'
+import IconoEstado from '../components/ui/IconoEstado.jsx'
 import IndiceDeCategorias from '../components/ui/IndiceDeCategorias.jsx'
 import InterruptorDeTema from '../components/ui/InterruptorDeTema.jsx'
 import { LANDING } from '../constants/landing.js'
 import { TEXTOS } from '../constants/messages.js'
 import { useConsulta } from '../hooks/useConsulta.js'
+import { useEstanteriaViva } from '../hooks/useEstanteriaViva.js'
 import { useEtapaActiva } from '../hooks/useEtapaActiva.js'
 import logo from '../assets/logo-techasset.svg'
 import estilos from './LandingPage.module.css'
 
-const { portada, equipoDeEjemplo, indice, recorrido, reglas, cierre } = LANDING
+const { portada, equipoDeEjemplo, indice, recorrido, dentro, reglas, cierre } = LANDING
 
 /**
- * Landing pública. La historia es el ciclo real de un equipo. La etiqueta que cambia de estado es un adorno
- * (aria-hidden, sin foco): las cuatro etapas se leen completas con o sin ella y con prefers-reduced-motion.
+ * Landing pública. La portada es un estante vivo con equipos reales del inventario de prueba; la historia es el ciclo real
+ * de un equipo (su pasaporte); después se ve el sistema por dentro. Todo lo animado es un adorno: las etapas, las reglas y
+ * el estante se leen completos con o sin movimiento, y el movimiento se puede pausar.
  */
 export default function LandingPage({ ahora = new Date() }) {
   const { activa, registrar, observable } = useEtapaActiva(recorrido.etapas.length)
   const esMovil = useConsulta('(max-width: 860px)')
+  const estante = useEstanteriaViva()
   const etapa = recorrido.etapas[activa]
+  const ultima = recorrido.etapas.length - 1
 
   return (
     <div className={estilos.pagina}>
@@ -48,13 +55,12 @@ export default function LandingPage({ ahora = new Date() }) {
             <Button to="/login" variante="acento">
               {LANDING.iniciarSesion}
             </Button>
+            <p className={estilos.hecho}>{portada.hecho}</p>
           </div>
-          <EtiquetaEquipo
-            {...equipoDeEjemplo}
-            estado="disponible"
-            estadoTexto="Disponible"
-            className={estilos.colgada}
-            aria-hidden="true"
+          <EstanteriaViva
+            paso={estante.paso}
+            pausado={estante.pausado}
+            alternarPausa={estante.alternarPausa}
           />
         </section>
 
@@ -80,14 +86,23 @@ export default function LandingPage({ ahora = new Date() }) {
                     estadoTexto={etapa.texto}
                     compacta={esMovil}
                   />
+                  <ol className={estilos.sellos}>
+                    {recorrido.etapas.map((e, i) => (
+                      <li key={e.estado} data-hecho={i <= activa ? 'si' : 'no'}>
+                        <IconoEstado estado={e.estado} tamano={16} />
+                        {e.texto}
+                      </li>
+                    ))}
+                  </ol>
                 </div>
               )}
-              <ol className={estilos.etapas}>
+              <ol className={estilos.etapas} style={{ '--progreso': activa / ultima }}>
                 {recorrido.etapas.map((e, indiceEtapa) => (
                   <li
                     key={e.estado}
                     ref={registrar(indiceEtapa)}
                     data-etapa={indiceEtapa}
+                    data-hecha={observable && indiceEtapa <= activa ? 'si' : 'no'}
                     className={estilos.etapa}
                   >
                     <p className={estilos.actor}>
@@ -101,6 +116,14 @@ export default function LandingPage({ ahora = new Date() }) {
               </ol>
             </div>
           </div>
+        </section>
+
+        <section className={`${estilos.ancho} ${estilos.dentro}`} aria-labelledby="t-dentro">
+          <div className={estilos.cabeceraDentro}>
+            <h2 id="t-dentro">{dentro.titulo}</h2>
+            <p>{dentro.detalle}</p>
+          </div>
+          <PorDentro paso={estante.paso} />
         </section>
 
         <section className={`${estilos.ancho} ${estilos.reglas}`} aria-labelledby="t-reglas">
