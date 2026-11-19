@@ -88,7 +88,9 @@ try {
   await p.getByText("Usuario registrado.").first().waitFor();
   verificar(true, "éxito: vuelve a /usuarios con el aviso «Usuario registrado.»");
   await p.getByLabel("Buscar usuarios").fill("estela");
-  await p.getByText("Estela Prueba Automática").waitFor();
+  // El nombre también aparece en el aviso de éxito: se espera a la fila del listado ya filtrado, no al texto suelto.
+  await p.getByRole("row", { name: /Estela Prueba Automática/ }).waitFor();
+  await p.getByText("1 resultado", { exact: true }).waitFor();
   await capturar(p, evidencias, "1-usuario-en-el-listado", "1280");
 
   const creado = await api("/api/usuarios?texto=estela", { token: token("admin") });
@@ -162,7 +164,8 @@ try {
   await p.getByText("Equipo registrado.").first().waitFor();
   verificar(true, "éxito: vuelve a /equipos con el aviso «Equipo registrado.»");
   await p.getByLabel("Buscar equipos").fill(CODIGO_NUEVO);
-  await p.getByText("Laptop de prueba E2E").waitFor();
+  await p.getByRole("row", { name: new RegExp(CODIGO_NUEVO) }).waitFor();
+  await p.getByText("1 resultado", { exact: true }).waitFor();
   await capturar(p, evidencias, "2-equipo-en-el-inventario", "1280");
 
   const listaEquipos = await api(`/api/equipos?texto=${CODIGO_NUEVO}`, { token: token("responsable") });
@@ -317,7 +320,9 @@ try {
   const libre = await api(`/api/equipos/${equipo.id}`, { token: token("responsable") });
   verificar(libre.data.estado === "Disponible", "el equipo vuelve a estar Disponible");
   await p.getByRole("tab", { name: "Historial" }).click();
-  await p.getByText("Devuelto el").first().waitFor();
+  await p.getByLabel("Buscar préstamos").fill(CODIGO_NUEVO);
+  await p.getByRole("row", { name: new RegExp(`${CODIGO_NUEVO}.*Devuelto`) }).waitFor();
+  await p.getByText("1 resultado", { exact: true }).waitFor();
   await capturar(p, evidencias, "4-devolucion-en-el-historial", "1280");
 
   const movimientos = await api(`/api/movimientos?tamano=100`, { token: token("admin") });

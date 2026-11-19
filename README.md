@@ -12,7 +12,7 @@ Hoy el inventario y los préstamos de equipos se llevan en hojas de cálculo: no
 | **Responsable de Tecnología** | Gestiona equipos, aprueba o rechaza solicitudes, registra devoluciones y ve reportes |
 | **Colaborador** | Consulta el inventario, solicita préstamos y ve los suyos |
 
-Cubre los requisitos funcionales RF-01 a RF-17 y las reglas de negocio RN-01 a RN-10 del caso. Los siete escenarios de evaluación (registrar usuario, equipo, préstamo y devolución; consultar inventario, historial de préstamos y dashboard) están automatizados de extremo a extremo. **Fuera de alcance:** notificaciones, importación masiva, recuperación de contraseña y despliegue en producción.
+Cubre los requisitos funcionales RF-01 a RF-17 y las reglas de negocio RN-01 a RN-10 del caso. Los siete escenarios de evaluación (registrar usuario, equipo, préstamo y devolución; consultar inventario, historial de préstamos y dashboard) están automatizados de extremo a extremo. **Fuera de alcance** (no está en el caso): compras y altas contables, depreciación, mantenimiento programado, notificaciones por correo, integración con otros sistemas y cancelar o editar un préstamo. Tampoco incluye el despliegue en producción.
 
 ## Requisitos
 
