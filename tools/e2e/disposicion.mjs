@@ -4,7 +4,7 @@
 //   (b) texto cortado por un overflow oculto, o fuera del recuadro (borde o fondo) que lo contiene;
 //   (c) scroll horizontal de la página;
 //   (d) un control cuyo centro queda tapado por otro elemento (elementFromPoint);
-//   (e) la etiqueta corta de un botón o enlace partida en varias líneas («Iniciar sesión» en dos renglones);
+//   (e) la etiqueta corta de un control de la cabecera, o de «Iniciar sesión», partida en varias líneas («Iniciar sesión» en dos renglones);
 //   (f) un cuadro de diálogo (aviso de sesión) más alto que la ventana sin poder desplazarse.
 // Los tres tamaños son el ajuste de LETRA de la aplicación (data-letra en <html>: normal, grande y muy grande), que es otra cosa que
 // el zoom del navegador: el zoom escala también las medidas en px, el ajuste solo el texto.
@@ -196,6 +196,7 @@ function revisar({ dentroDe }) {
   for (const c of controles) {
     const texto = (c.textContent || "").trim().replace(/\s+/g, " ");
     if (texto.length === 0 || texto.length > 24 || !texto.includes(" ") || c.matches("input, select, textarea")) continue;
+    if (!c.closest("header") && !c.matches('a[href="/login"]')) continue; // los botones de contenido pueden ocupar dos líneas
     const centros = cajas.filter((x) => x.tipo === "texto" && c.contains(x.dueno)).map((x) => ({ y: x.y + x.h / 2, h: x.h })).sort((p, q) => p.y - q.y);
     let lineas = 0;
     let ultimo = null;

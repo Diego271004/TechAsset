@@ -7,7 +7,7 @@ import InterruptorDeTema from '../components/ui/InterruptorDeTema.jsx'
 import Marca from '../components/ui/Marca.jsx'
 import MarcaAnimada from '../components/ui/MarcaAnimada.jsx'
 import PasswordInput from '../components/ui/PasswordInput.jsx'
-import TamanoDeLetra from '../components/ui/TamanoDeLetra.jsx'
+import SelectorDeLetra from '../components/ui/SelectorDeLetra.jsx'
 import TextInput from '../components/ui/TextInput.jsx'
 import { MENSAJES, TEXTOS } from '../constants/messages.js'
 import { RUTA_INICIAL_POR_ROL } from '../constants/navegacion.js'
@@ -45,57 +45,65 @@ export default function LoginPage({ duracionEscaneo = 450 }) {
   return (
     <div className={estilos.pagina}>
       <main className={estilos.contenido}>
-        <div className={estilos.tarjeta}>
-          <span className={estilos.logo}>
-            <Marca tamano={56} />
-          </span>
-          <form className={estilos.formulario} onSubmit={form.handleSubmit} noValidate>
-            <h1>{TEXTOS.tituloLogin}</h1>
-            <p className={estilos.subtitulo}>{TEXTOS.subtituloLogin}</p>
+        <div className={estilos.preferencias}>
+          <SelectorDeLetra />
+          <InterruptorDeTema />
+        </div>
+        <div className={estilos.zonaTarjeta}>
+          <div className={estilos.tarjeta}>
+            <span className={estilos.logo}>
+              <Marca tamano={56} />
+            </span>
+            <form className={estilos.formulario} onSubmit={form.handleSubmit} noValidate>
+              <h1>{TEXTOS.tituloLogin}</h1>
+              <p className={estilos.subtitulo}>{TEXTOS.subtituloLogin}</p>
 
-            {sesionTerminada && !form.alerta && (
-              <AlertMessage tipo="info">{mensajeDeSesion ?? MENSAJES.sesionTerminada}</AlertMessage>
-            )}
-            {form.alerta && (
-              <AlertMessage tipo={form.alerta.tipo}>{form.alerta.mensaje}</AlertMessage>
-            )}
+              {sesionTerminada && !form.alerta && (
+                <AlertMessage tipo="info">
+                  {mensajeDeSesion ?? MENSAJES.sesionTerminada}
+                </AlertMessage>
+              )}
+              {form.alerta && (
+                <AlertMessage tipo={form.alerta.tipo}>{form.alerta.mensaje}</AlertMessage>
+              )}
 
-            <TextInput
-              {...form.campoDeTexto('correo')}
-              etiqueta={TEXTOS.etiquetaCorreo}
-              ayuda={TEXTOS.ayudaCorreo}
-              tipo="email"
-              autoComplete="username"
-            />
-            <PasswordInput
-              {...form.campoDeTexto('contrasena')}
-              etiqueta={TEXTOS.etiquetaContrasena}
-              mostrando={form.mostrarContrasena}
-              onAlternar={form.alternarMostrarContrasena}
-              autoComplete="current-password"
-            />
+              <TextInput
+                {...form.campoDeTexto('correo')}
+                etiqueta={TEXTOS.etiquetaCorreo}
+                ayuda={TEXTOS.ayudaCorreo}
+                tipo="email"
+                autoComplete="username"
+              />
+              <PasswordInput
+                {...form.campoDeTexto('contrasena')}
+                etiqueta={TEXTOS.etiquetaContrasena}
+                mostrando={form.mostrarContrasena}
+                onAlternar={form.alternarMostrarContrasena}
+                autoComplete="current-password"
+              />
 
-            <div className={estilos.boton}>
-              <Button tipo="submit" cargando={enviando} textoCarga={TEXTOS.verificandoCredenciales}>
-                {TEXTOS.botonIngresar}
-              </Button>
-            </div>
-            {enviando && (
-              <div className={estilos.centrado}>
-                <Button variante="enlace" onClick={form.cancelarEnvio}>
-                  {TEXTOS.cancelar}
+              <div className={estilos.boton}>
+                <Button
+                  tipo="submit"
+                  cargando={enviando}
+                  textoCarga={TEXTOS.verificandoCredenciales}
+                >
+                  {TEXTOS.botonIngresar}
                 </Button>
               </div>
-            )}
+              {enviando && (
+                <div className={estilos.centrado}>
+                  <Button variante="enlace" onClick={form.cancelarEnvio}>
+                    {TEXTOS.cancelar}
+                  </Button>
+                </div>
+              )}
 
-            <p className={estilos.recuperacion}>
-              <strong>{TEXTOS.olvidasteContrasena}</strong> {TEXTOS.ayudaSoporte}
-            </p>
-          </form>
-        </div>
-        <div className={estilos.preferencias}>
-          <TamanoDeLetra horizontal />
-          <InterruptorDeTema />
+              <p className={estilos.recuperacion}>
+                <strong>{TEXTOS.olvidasteContrasena}</strong> {TEXTOS.ayudaSoporte}
+              </p>
+            </form>
+          </div>
         </div>
       </main>
       <aside className={estilos.panel}>

@@ -84,10 +84,21 @@ describe('Login: contenido', () => {
     ).toBeInTheDocument()
   })
 
-  it('el formulario de login expone controles de tamaño de letra y tema antes de ingresar', () => {
+  it('el login expone el botón «Aa» de tamaño de letra y el interruptor de tema, en el flujo y ANTES de la tarjeta', () => {
     mostrar()
-    expect(screen.getByRole('group', { name: 'Tamaño de letra' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /modo/i })).toBeInTheDocument()
+    const letra = screen.getByRole('button', { name: 'Tamaño de letra: Normal' })
+    const tema = screen.getByRole('button', { name: /modo/i })
+    const titulo = screen.getByRole('heading', { name: 'Iniciar sesión' })
+
+    expect(screen.queryByRole('group', { name: 'Tamaño de letra' })).not.toBeInTheDocument()
+    for (const control of [letra, tema]) {
+      expect(
+        control.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    }
+    // Los dos controles comparten una fila propia (no están dentro de la tarjeta del formulario).
+    expect(letra.parentElement.parentElement).toBe(tema.parentElement)
+    expect(screen.getByRole('main')).toContainElement(letra)
   })
 
   it('al escribir un correo con formato válido se activa la reacción sutil en la marca', async () => {
@@ -395,9 +406,13 @@ describe('Login: mensajes de éxito y de error', () => {
 })
 
 describe('Login: solo con teclado', () => {
-  it('el orden de Tab es correo, contraseña, Mostrar e Ingresar; Enter envía', async () => {
+  it('el orden de Tab es «Aa», tema, correo, contraseña, Mostrar e Ingresar; Enter envía', async () => {
     login.mockResolvedValue({ tipo: 'credencialesInvalidas' })
     mostrar()
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: 'Tamaño de letra: Normal' })).toHaveFocus()
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: /modo/i })).toHaveFocus()
     await userEvent.tab()
     expect(campoCorreo()).toHaveFocus()
     await userEvent.keyboard(CORREO)
@@ -418,6 +433,8 @@ describe('Login: solo con teclado', () => {
 
   it('el foco se ve: los controles reciben foco con Tab (la regla :focus-visible de 3 px está en global.css)', async () => {
     mostrar()
+    await userEvent.tab() // «Aa»
+    await userEvent.tab() // tema
     await userEvent.tab()
     expect(document.activeElement).toBe(campoCorreo())
   })

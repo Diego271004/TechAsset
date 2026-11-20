@@ -250,23 +250,56 @@ describe('LandingPage: el pasaporte', () => {
 })
 
 describe('LandingPage: identidad, accesibilidad y demo interactiva (Fase 9)', () => {
-  it('el hero incluye la marca animada con botón visible de pausa con nombre accesible sin aria-pressed', async () => {
+  it('TODO el movimiento de la landing lo controla UN solo botón «Pausar movimiento»: no hay símbolo suelto ni otra pausa', () => {
     mostrar()
-    const botonPausa = screen.getAllByRole('button', { name: 'Pausar animación de la marca' })[0]
-    expect(botonPausa).toBeInTheDocument()
-    expect(botonPausa).not.toHaveAttribute('aria-pressed')
 
-    fireEvent.click(botonPausa)
-    expect(botonPausa).not.toHaveAttribute('aria-pressed')
-    expect(
-      screen.getAllByRole('button', { name: 'Reanudar animación de la marca' })[0],
-    ).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /Pausar|Reanudar/ })).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: /de la marca/ })).not.toBeInTheDocument()
+    const pausa = screen.getByRole('button', { name: LANDING.estante.pausar })
+    expect(pausa).not.toHaveAttribute('aria-pressed')
+
+    // La etiqueta animada cuelga del panel del estante (dentro de su imagen) y la misma pausa la detiene.
+    const estante = screen.getByRole('img', { name: LANDING.estante.descripcion })
+    const etiqueta = within(estante).getByTestId('marca-animada-contenedor')
+    expect(etiqueta.className).not.toMatch(/pausado/)
+    fireEvent.click(pausa)
+    expect(etiqueta.className).toMatch(/pausado/)
+    fireEvent.click(screen.getByRole('button', { name: LANDING.estante.reanudar }))
+    expect(etiqueta.className).not.toMatch(/pausado/)
   })
 
-  it('la cabecera expone el selector de tamaño de letra y el de tema', () => {
+  it('la etiqueta animada del estante es un adorno: oculta al lector y sin controles propios', () => {
     mostrar()
-    expect(screen.getByRole('group', { name: 'Tamaño de letra' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /modo/i })).toBeInTheDocument()
+    const estante = screen.getByRole('img', { name: LANDING.estante.descripcion })
+    const etiqueta = within(estante).getByTestId('marca-animada-contenedor')
+
+    expect(etiqueta.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(etiqueta.querySelector('button, a, input')).toBeNull()
+  })
+
+  it('con prefers-reduced-motion la etiqueta del estante queda quieta aunque no se pulse la pausa', () => {
+    vi.stubGlobal('matchMedia', (consulta) => ({
+      matches: consulta.includes('prefers-reduced-motion'),
+      addEventListener() {},
+      removeEventListener() {},
+    }))
+    mostrar()
+    const estante = screen.getByRole('img', { name: LANDING.estante.descripcion })
+
+    expect(within(estante).getByTestId('marca-animada-contenedor').className).toMatch(/pausado/)
+  })
+
+  it('la cabecera tiene el logo, el botón «Aa» de tamaño de letra, el de tema e «Iniciar sesión» (un solo botón de letra, no tres)', () => {
+    mostrar()
+    const cabecera = screen.getByRole('banner')
+
+    expect(within(cabecera).getAllByRole('img', { name: 'TechAsset' }).length).toBeGreaterThan(0) // el logo
+    expect(
+      within(cabecera).getByRole('button', { name: 'Tamaño de letra: Normal' }),
+    ).toBeInTheDocument()
+    expect(within(cabecera).getByRole('button', { name: /modo/i })).toBeInTheDocument()
+    expect(within(cabecera).getByRole('link', { name: 'Iniciar sesión' })).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Tamaño de letra' })).not.toBeInTheDocument()
   })
 
   it('el texto de la regla RN-02 en la demo contiene la frase oficial de messages.js', () => {

@@ -8,7 +8,8 @@ import estilos from './Marca.module.css'
  * Marca animada de TechAsset (Fase 9).
  * - Usada exclusivamente en la Landing Page y en el panel izquierdo del Login.
  * - La etiqueta se balancea desde el orificio (88, 128) y los píxeles suben y se disuelven.
- * - Botón visible para pausar / reanudar el movimiento con estado accesible.
+ * - Botón visible para pausar / reanudar el movimiento con estado accesible, o bien `pausadaExterna`: un botón de pausa que
+ *   vive en otro componente (el del estante de la landing) manda sobre esta marca, que entonces no muestra el suyo.
  * - Detenida por completo con prefers-reduced-motion: reduce.
  * - Admite `reaccion` (aria-hidden) al detectar correo válido.
  * - Admite `escaneando` (< 800 ms) para el cierre de sesión al autenticar.
@@ -21,6 +22,7 @@ export default function MarcaAnimada({
   escaneando = false,
   mostrarBotonPausa = true,
   pausadaInicial = false,
+  pausadaExterna = undefined,
   className = '',
 }) {
   const reducedMotion = useMovimientoReducido()
@@ -47,7 +49,7 @@ export default function MarcaAnimada({
     return undefined
   }, [ondaActiva])
 
-  const estaPausada = reducedMotion || pausada
+  const estaPausada = reducedMotion || (pausadaExterna ?? pausada)
   const textoBoton = estaPausada ? TEXTOS_MARCA.reanudarAnimacion : TEXTOS_MARCA.pausarAnimacion
   const accesible = decorativa
     ? { 'aria-hidden': 'true' }

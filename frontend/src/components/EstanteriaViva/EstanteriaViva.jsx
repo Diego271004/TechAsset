@@ -1,4 +1,5 @@
 import Button from '../ui/Button.jsx'
+import MarcaAnimada from '../ui/MarcaAnimada.jsx'
 import IconoCategoria from '../ui/IconoCategoria.jsx'
 import IconoEstado from '../ui/IconoEstado.jsx'
 import {
@@ -14,7 +15,8 @@ import estilos from './EstanteriaViva.module.css'
  * Un estante con doce equipos reales del inventario de prueba. Las celdas cambian de situación en bucle (se presta, se
  * devuelve, sale de mantenimiento) para mostrar de un vistazo lo que el sistema responde: qué hay, quién lo tiene y qué venció.
  * Es una ilustración: el estante entero es una imagen con su descripción y nada dentro recibe el foco. El único control es el
- * botón de pausa, que está fuera de la imagen.
+ * botón de pausa, que está fuera de la imagen y que detiene TODO el movimiento de la landing: las celdas y la etiqueta animada que
+ * cuelga del borde superior del panel (sus píxeles suben desde su esquina).
  */
 export default function EstanteriaViva({ paso, pausado, alternarPausa }) {
   const celdas = estanteEnElPaso(paso)
@@ -23,6 +25,14 @@ export default function EstanteriaViva({ paso, pausado, alternarPausa }) {
   return (
     <div className={estilos.contenedor}>
       <div className={estilos.armario} role="img" aria-label={LANDING.estante.descripcion}>
+        <MarcaAnimada
+          tamano={96}
+          fondo="auto"
+          decorativa
+          mostrarBotonPausa={false}
+          pausadaExterna={pausado}
+          className={estilos.etiquetaColgante}
+        />
         <ul className={estilos.rejilla}>
           {celdas.map((celda, indice) => (
             <li

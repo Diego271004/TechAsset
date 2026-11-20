@@ -30,8 +30,12 @@
   outline: none;
 }
 
+/* Logo a la izquierda y las acciones a la derecha. Si todo no cabe en una fila (letra grande o pantalla angosta), las acciones pasan
+   a una segunda fila, alineadas a la derecha, en lugar de apretarse unas contra otras. */
 .cabecera {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1) var(--espacio-3);
   align-items: center;
   justify-content: space-between;
   max-width: 1200px;
@@ -41,17 +45,51 @@
 
 .marca {
   display: inline-flex;
-  gap: 10px;
+  flex: 0 0 auto;
   align-items: center;
-  font-family: var(--fuente-titulo);
-  font-size: 1.625rem;
-  font-weight: 700;
+}
+
+/* Al cargar la página el logo del encabezado hace UN solo balanceo corto (1,6 s, una vez, sin repetirse); con «reducir movimiento»
+   queda quieto. En el resto del sistema el logo es siempre estático. */
+@media (prefers-reduced-motion: no-preference) {
+  .marca {
+    transform-origin: 12% 50%;
+    animation: balanceoUnico 1.6s ease-in-out 1 both;
+  }
+}
+
+@keyframes balanceoUnico {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+
+  30% {
+    transform: rotate(-6deg);
+  }
+
+  60% {
+    transform: rotate(3deg);
+  }
+
+  85% {
+    transform: rotate(-1deg);
+  }
 }
 
 .acciones {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--espacio-1);
   align-items: center;
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
+/* «Iniciar sesión» no se parte: ancho mínimo en rem y una sola línea. */
+.entrar {
+  min-width: 9rem;
+  white-space: nowrap;
 }
 
 /* Portada */
@@ -63,12 +101,6 @@
   min-height: calc(100svh - 92px);
   padding-top: 32px;
   padding-bottom: 64px;
-}
-
-.marcaHero {
-  margin-bottom: var(--espacio-3);
-  display: flex;
-  align-items: flex-start;
 }
 
 /* La serif se usa solo aquí: el titular del hero. */

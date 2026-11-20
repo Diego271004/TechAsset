@@ -7,8 +7,7 @@ import IconoEstado from '../components/ui/IconoEstado.jsx'
 import IndiceDeCategorias from '../components/ui/IndiceDeCategorias.jsx'
 import InterruptorDeTema from '../components/ui/InterruptorDeTema.jsx'
 import Marca from '../components/ui/Marca.jsx'
-import MarcaAnimada from '../components/ui/MarcaAnimada.jsx'
-import TamanoDeLetra from '../components/ui/TamanoDeLetra.jsx'
+import SelectorDeLetra from '../components/ui/SelectorDeLetra.jsx'
 import { LANDING } from '../constants/landing.js'
 import { useConsulta } from '../hooks/useConsulta.js'
 import { useEstanteriaViva } from '../hooks/useEstanteriaViva.js'
@@ -39,23 +38,17 @@ export default function LandingPage({ ahora = new Date() }) {
           <Marca variante="horizontal" tamano={150} />
         </span>
         <div className={estilos.acciones}>
-          <TamanoDeLetra horizontal />
+          <SelectorDeLetra />
           <InterruptorDeTema />
-          <Button to="/login">{LANDING.iniciarSesion}</Button>
+          <Button to="/login" className={estilos.entrar}>
+            {LANDING.iniciarSesion}
+          </Button>
         </div>
       </header>
 
       <main id="contenido" tabIndex={-1} className={estilos.principal}>
         <section className={`${estilos.ancho} ${estilos.portada}`} aria-labelledby="titulo-landing">
           <div className={estilos.portadaTexto}>
-            <div className={estilos.marcaHero}>
-              <MarcaAnimada
-                tamano={180}
-                fondo="auto"
-                decorativa
-                className={estilos.marcaHeroAnimada}
-              />
-            </div>
             <h1 id="titulo-landing" className={estilos.titular}>
               {portada.antes}
               <em>{portada.resaltado}</em>

@@ -60,10 +60,10 @@
   border-top: 1px solid var(--color-borde);
 }
 
+/* Sin puntos suspensivos: el nombre del equipo se lee entero y, si no cabe en la línea, pasa a la siguiente. */
 .nombre {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .barras li {
@@ -100,6 +100,7 @@
 /* Cada regla responde con el mismo mensaje que muestra el sistema, con el código de la regla al lado. */
 .respuestas li {
   display: grid;
+  overflow-wrap: anywhere; /* «mantenimiento» y otras palabras largas se parten si la caja es más angosta que ellas */
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--espacio-2);
   align-items: baseline;
@@ -143,6 +144,11 @@
 }
 
 @media (max-width: 860px) {
+  /* Una columna: con doce columnas y huecos en rem, con letra grande los huecos solos sumaban más que el ancho de la pantalla. */
+  .grilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .inventario,
   .estados,
   .reglas,
@@ -152,5 +158,30 @@
 
   .barras li {
     grid-template-columns: 6.5rem minmax(0, 1fr) 2rem;
+  }
+}
+
+/* Barras en pantallas angostas: el nombre y la cifra en la primera fila y la barra debajo, a todo el ancho (con letra grande no caben las
+   tres en una). Va DESPUÉS de la regla de 860 px, que tiene la misma especificidad y, si estuviera antes, la pisaría. */
+@media (max-width: 560px) {
+  .barras li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px var(--espacio-2);
+    padding: 6px 0;
+  }
+
+  .barras li > :first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .barras b {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .pista {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 }

@@ -61,6 +61,8 @@
 
 .cabeza {
   display: flex;
+  flex-wrap: wrap; /* con letra grande el código y el rótulo pasan a dos líneas en vez de salirse de la etiqueta */
+  gap: 4px var(--espacio-1);
   align-items: center;
   justify-content: space-between;
   padding-right: 20px;
@@ -75,6 +77,7 @@
 }
 
 .rotulo {
+  overflow-wrap: anywhere;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--color-texto-suave);
@@ -97,8 +100,11 @@
 
 .pieEstado {
   display: inline-flex;
+  flex-wrap: wrap; /* con letra grande el estado pasa a otra línea dentro de su recuadro */
   gap: var(--espacio-1);
   align-items: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding: 6px 12px;
   margin-top: var(--espacio-1);
   font-weight: 600;
