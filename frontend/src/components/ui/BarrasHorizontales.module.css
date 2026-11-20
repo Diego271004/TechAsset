@@ -85,6 +85,19 @@
   }
 }
 
+/* En el modo de colores forzados de Windows los fondos desaparecen: la barra se pinta con el color de resalte del sistema y la pista
+   queda con su borde, para que la longitud se siga viendo. */
+@media (forced-colors: active) {
+  .barra {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .pista {
+    border: 1px solid CanvasText;
+  }
+}
+
 @media print {
   .grafico {
     break-inside: avoid;

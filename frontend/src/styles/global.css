@@ -4,6 +4,16 @@
   box-sizing: border-box;
 }
 
+/* Tamaño de letra elegido en el menú de usuario (data-letra en <html>, lo pone index.html antes de pintar). Todo el texto está en rem,
+   así que cambiar la raíz agranda toda la aplicación; las medidas en px (controles de 44 px, menú) no cambian. */
+:root[data-letra='grande'] {
+  font-size: 125%;
+}
+
+:root[data-letra='muy-grande'] {
+  font-size: 150%;
+}
+
 body {
   margin: 0;
   font-family: var(--fuente-base);

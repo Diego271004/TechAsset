@@ -103,6 +103,7 @@
 
 .situacion {
   display: inline-flex;
+  flex-wrap: wrap; /* con letra grande «Mantenimiento» pasa a otra línea en vez de cortarse */
   gap: 3px;
   align-items: center;
   justify-content: center;

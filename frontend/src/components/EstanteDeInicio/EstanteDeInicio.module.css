@@ -91,7 +91,7 @@
 
 .rejilla {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
   gap: 10px;
   padding: 0;
   margin: 0;
@@ -145,7 +145,7 @@
 
 @media (max-width: 767px) {
   .rejilla {
-    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
   }
 
   .detalle {

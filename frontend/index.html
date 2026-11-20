@@ -5,15 +5,29 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TechAsset</title>
-    <!-- El tema guardado se aplica antes de pintar para que no haya un parpadeo claro/oscuro. Sin elección guardada, claro. -->
+    <!-- El tema y el tamaño de letra guardados se aplican antes de pintar para que no haya parpadeo. Sin tema elegido se sigue
+         el del sistema operativo (prefers-color-scheme); sin sistema que lo diga, claro. -->
     <script>
-      try {
-        if (localStorage.getItem('techasset.tema') === 'oscuro') {
-          document.documentElement.dataset.tema = 'oscuro'
+      ;(function () {
+        var raiz = document.documentElement
+        var tema = null
+        var letra = null
+        try {
+          tema = localStorage.getItem('techasset.tema')
+          letra = localStorage.getItem('techasset.letra')
+        } catch (e) {
+          /* sin almacenamiento: se usa la preferencia del sistema */
         }
-      } catch (e) {
-        /* sin almacenamiento: tema claro */
-      }
+        var oscuroDelSistema = false
+        try {
+          oscuroDelSistema = window.matchMedia('(prefers-color-scheme: dark)').matches
+        } catch (e) {
+          /* sin matchMedia: tema claro */
+        }
+        if (tema === 'oscuro' || (tema !== 'claro' && oscuroDelSistema))
+          raiz.dataset.tema = 'oscuro'
+        if (letra === 'grande' || letra === 'muy-grande') raiz.dataset.letra = letra
+      })()
     </script>
   </head>
   <body>

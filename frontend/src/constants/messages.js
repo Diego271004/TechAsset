@@ -189,6 +189,10 @@ export const TEXTOS = Object.freeze({
   paginacion: 'Paginación',
   cambiarAModoOscuro: 'Cambiar a modo oscuro',
   cambiarAModoClaro: 'Cambiar a modo claro',
+  tamanoDeLetra: 'Tamaño de letra',
+  letraNormal: 'Normal',
+  letraGrande: 'Grande',
+  letraMuyGrande: 'Muy grande',
   advertenciaIrreversible: 'Esta acción no se puede deshacer.',
 
   sinPermisoTitulo: 'Sin permiso',

@@ -295,7 +295,8 @@ describe('Reportes', () => {
       await screen.findByText(TEXTOS_REPORTE.truncado(TEXTOS_REPORTE.limiteDeFilas)),
     ).toBeInTheDocument()
     await waitFor(() => expect(listarEquipos).toHaveBeenCalledTimes(50))
-  })
+    // Dibuja 5000 filas en jsdom: según la carga de la máquina tarda de 3 a 10 s, así que el límite por defecto (5 s) la hacía intermitente.
+  }, 30000)
 
   it('un reporte sin filas lo dice y no ofrece exportar un archivo vacío', async () => {
     listarEquipos.mockResolvedValue(

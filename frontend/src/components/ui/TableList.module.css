@@ -125,6 +125,7 @@
     align-items: flex-start;
     min-width: 0;
     padding: 4px 0;
+    overflow-wrap: anywhere; /* con letra «muy grande» una palabra larga («Administrador») se parte en vez de empujar la tarjeta fuera de la pantalla */
     border-bottom: 0;
   }
 

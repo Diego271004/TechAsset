@@ -154,11 +154,16 @@ describe('Menú de usuario', () => {
   it('al salir con Tab del menú abierto, se cierra', async () => {
     montar(SESIONES.administrador)
     await userEvent.click(screen.getByRole('button', { name: /Carla Rojas/ }))
-    await userEvent.tab() // Cerrar sesión
+    await tabularHastaCerrarSesion()
     await userEvent.tab() // fuera del menú
     expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull()
   })
 })
+
+/** Con el panel abierto: los tres botones de tamaño de letra y después «Cerrar sesión». */
+const tabularHastaCerrarSesion = async () => {
+  for (let i = 0; i < 4; i += 1) await userEvent.tab()
+}
 
 describe('Menú de usuario: solo con teclado', () => {
   const disparador = () => screen.getByRole('button', { name: /Carla Rojas/ })
@@ -178,7 +183,7 @@ describe('Menú de usuario: solo con teclado', () => {
     montar(SESIONES.administrador)
     disparador().focus()
     await userEvent.keyboard('{Enter}')
-    await userEvent.tab() // al botón «Cerrar sesión»
+    await tabularHastaCerrarSesion()
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toHaveFocus()
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull()
@@ -186,10 +191,16 @@ describe('Menú de usuario: solo con teclado', () => {
     expect(disparador()).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('Tab recorre su opción dentro del panel; al salir con Tab el panel se cierra (documentado)', async () => {
+  it('Tab recorre las opciones del panel (tres tamaños de letra y «Cerrar sesión»); al salir con Tab el panel se cierra (documentado)', async () => {
     montar(SESIONES.administrador)
     disparador().focus()
     await userEvent.keyboard('{Enter}')
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: /Normal$/ })).toHaveFocus()
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: /Grande$/ })).toHaveFocus()
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: /Muy grande$/ })).toHaveFocus()
     await userEvent.tab()
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toHaveFocus()
     await userEvent.tab()
