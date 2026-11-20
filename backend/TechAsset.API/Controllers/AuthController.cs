@@ -16,6 +16,7 @@ namespace TechAsset.API.Controllers;
 public sealed class AuthController : ControllerBase
 {
     public const string PoliticaLogin = "login";
+    public const string PoliticaRenovar = "renovar";
 
     private readonly IAuthService _authService;
 
@@ -39,6 +40,28 @@ public sealed class AuthController : ControllerBase
         var solicitud = this.CuerpoOVacio(dto, new LoginRequestDto(null, null));
         return this.Traducir(await _authService.IniciarSesionAsync(solicitud, cancellationToken));
     }
+
+    /// <summary>
+    /// Renueva la sesión abierta: devuelve un token nuevo con el mismo formato del login. Sin cuerpo. Que la persona siga habilitada
+    /// y con el mismo rol lo comprueba SesionVigente al validar el token (un token que no lo cumple recibe 401 antes de llegar aquí).
+    /// </summary>
+    [HttpPost("renovar")]
+    [Authorize]
+    [EnableRateLimiting(PoliticaRenovar)]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)] // la respuesta lleva el token
+    [ProducesResponseType(typeof(LoginResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(MensajeResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(MensajeResponse), StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> Renovar(CancellationToken cancellationToken) =>
+        this.Traducir(await _authService.RenovarSesionAsync(
+            User.ObtenerUsuarioId(), InicioDeLaSesion(User), cancellationToken));
+
+    /// <summary>El inicio real de la sesión que trae el token (claim sesion_inicio), o null si falta o no es una fecha válida.</summary>
+    private static DateTime? InicioDeLaSesion(System.Security.Claims.ClaimsPrincipal usuario) =>
+        long.TryParse(usuario.FindFirst(NombresDeClaims.SesionInicio)?.Value, out var segundos)
+        && segundos is >= 0 and <= 253_402_300_799
+            ? DateTimeOffset.FromUnixTimeSeconds(segundos).UtcDateTime
+            : null;
 
     [HttpGet("me")]
     [Authorize]

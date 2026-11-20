@@ -22,17 +22,20 @@ public sealed class AuthService : IAuthService
     private readonly IUsuarioRepository _usuarios;
     private readonly IPasswordHasher _passwordHasher;
     private readonly ITokenGenerator _tokenGenerator;
+    private readonly TimeProvider _reloj;
 
     public AuthService(
         IValidator<LoginRequestDto> validator,
         IUsuarioRepository usuarios,
         IPasswordHasher passwordHasher,
-        ITokenGenerator tokenGenerator)
+        ITokenGenerator tokenGenerator,
+        TimeProvider reloj)
     {
         _validator = validator;
         _usuarios = usuarios;
         _passwordHasher = passwordHasher;
         _tokenGenerator = tokenGenerator;
+        _reloj = reloj;
     }
 
     public async Task<ResultadoAutenticacion> IniciarSesionAsync(LoginRequestDto dto, CancellationToken cancellationToken)
@@ -63,6 +66,34 @@ public sealed class AuthService : IAuthService
         }
 
         var (token, expiraEn) = _tokenGenerator.Generar(usuario);
+        return ResultadoAutenticacion.Exitoso(
+            new LoginResponseDto(token, usuario.Id, usuario.NombreCompleto, usuario.Rol.ToString(), expiraEn));
+    }
+
+    public async Task<ResultadoAutenticacion> RenovarSesionAsync(
+        Guid usuarioId, DateTime? inicioDeSesion, CancellationToken cancellationToken)
+    {
+        // Un token sin el inicio de la sesión (emitido antes de existir la renovación) no se puede renovar: se vuelve a iniciar sesión.
+        if (inicioDeSesion is null)
+        {
+            return ResultadoAutenticacion.SesionInvalida();
+        }
+
+        // Con >= y no con >: en el instante exacto del límite el token nuevo tendría duración cero.
+        if (_reloj.GetUtcNow().UtcDateTime - inicioDeSesion.Value >= _tokenGenerator.DuracionMaximaDeSesion)
+        {
+            return ResultadoAutenticacion.SesionMaxima();
+        }
+
+        // No se vuelve a comprobar aquí que la persona siga habilitada y con el mismo rol: la API lo exige en cada petición
+        // autenticada (SesionVigente) y un token que no lo cumple nunca llega a este método.
+        var usuario = await _usuarios.ObtenerPorIdAsync(usuarioId, cancellationToken);
+        if (usuario is null)
+        {
+            return ResultadoAutenticacion.SesionInvalida();
+        }
+
+        var (token, expiraEn) = _tokenGenerator.Generar(usuario, inicioDeSesion.Value);
         return ResultadoAutenticacion.Exitoso(
             new LoginResponseDto(token, usuario.Id, usuario.NombreCompleto, usuario.Rol.ToString(), expiraEn));
     }

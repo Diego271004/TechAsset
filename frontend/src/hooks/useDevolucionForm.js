@@ -3,6 +3,7 @@ import { TEXTOS_PRESTAMO } from '../constants/textosEntrada.js'
 import { devolverPrestamo, obtenerPrestamo } from '../services/recursosService.js'
 import { fechaAIso, hoyEnLima, isoAFecha } from '../utils/fechas.js'
 import { validarDevolucion } from '../utils/validators.js'
+import { useBorrador } from './useBorrador.js'
 import { useCarga } from './useCarga.js'
 import { useFormularioDeRegistro } from './useFormularioDeRegistro.js'
 import { RUTA_PRESTAMOS } from './usePrestamoForm.js'
@@ -45,5 +46,7 @@ export function useDevolucionForm(id) {
     mensajeExito: TEXTOS_PRESTAMO.devolucionRegistrada,
   })
 
-  return { ...formulario, carga: { entidad: prestamo, cargando, error, recargar } }
+  const borrador = useBorrador({ valores: formulario.valores, aplicar: formulario.setValores })
+
+  return { ...formulario, borrador, carga: { entidad: prestamo, cargando, error, recargar } }
 }

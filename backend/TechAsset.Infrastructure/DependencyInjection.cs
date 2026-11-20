@@ -37,6 +37,9 @@ public static class DependencyInjection
             .Validate(opciones => !string.IsNullOrWhiteSpace(opciones.Issuer) && !string.IsNullOrWhiteSpace(opciones.Audience),
                 "Faltan 'Jwt:Issuer' o 'Jwt:Audience' en la configuración.")
             .Validate(opciones => opciones.MinutosExpiracion > 0, "'Jwt:MinutosExpiracion' debe ser mayor que 0.")
+            .Validate(
+                opciones => opciones.MinutosMaximosSesion >= opciones.MinutosExpiracion,
+                "'Jwt:MinutosMaximosSesion' no puede ser menor que 'Jwt:MinutosExpiracion'.")
             .ValidateOnStart();
 
         servicios.TryAddSingleton(TimeProvider.System);

@@ -6,6 +6,12 @@ namespace TechAsset.Application.Interfaces;
 public interface IAuthService
 {
     Task<ResultadoAutenticacion> IniciarSesionAsync(LoginRequestDto dto, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Emite un token nuevo para la sesión que ya está abierta. Que la persona siga habilitada y con el mismo rol lo comprueba la
+    /// API en cada petición autenticada (SesionVigente); aquí solo se vigila la duración máxima absoluta desde el inicio real.
+    /// </summary>
+    Task<ResultadoAutenticacion> RenovarSesionAsync(Guid usuarioId, DateTime? inicioDeSesion, CancellationToken cancellationToken);
 }
 
 /// <summary>RF-01, RF-02 y RF-04. Solo el Administrador (RN-09); la API lo exige con políticas y el servicio lo vuelve a comprobar.</summary>

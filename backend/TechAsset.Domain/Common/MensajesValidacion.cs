@@ -24,6 +24,7 @@ public static class MensajesValidacion
         "TechAsset no está disponible en este momento. Inténtalo de nuevo en unos minutos.";
     public const string SinPermiso = "No tienes permiso para realizar esta acción.";
     public const string SesionTerminada = "Tu sesión terminó. Inicia sesión de nuevo.";
+    public const string SesionMaxima = "Tu sesión llegó a su duración máxima. Inicia sesión de nuevo.";
 
     // Usuarios
     public const string NombreCompletoVacio = "Ingresa el nombre completo.";

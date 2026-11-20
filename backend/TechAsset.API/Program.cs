@@ -53,7 +53,11 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
         // El 401 no explica por qué falló el token (expirado, firma, emisor...).
         bearer.IncludeErrorDetails = false;
         // Deshabilitar a alguien o cambiarle el rol corta su sesión en la siguiente petición (ver SesionVigente).
-        bearer.Events = new JwtBearerEvents { OnTokenValidated = SesionVigente.ValidarAsync };
+        bearer.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = SesionVigente.ValidarAsync,
+            OnChallenge = SesionVigente.ResponderNoAutenticadoAsync,
+        };
         bearer.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -71,7 +75,8 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
     });
 builder.Services.AddAuthorization(Politicas.Registrar);
 
-// Anti fuerza bruta: ventana fija de 5 intentos por minuto por IP, solo en el login.
+// Anti fuerza bruta: ventana fija de 5 intentos por minuto por IP, solo en el login. La renovación de sesión tiene su propia
+// política: 10 por minuto por usuario (por IP si la petición llega sin una sesión válida).
 // Limitación conocida: detrás de un proxy todos los clientes comparten la IP del proxy; en un despliegue real
 // se configura UseForwardedHeaders con proxies conocidos.
 builder.Services.AddRateLimiter(opciones =>
@@ -82,6 +87,17 @@ builder.Services.AddRateLimiter(opciones =>
         _ => new FixedWindowRateLimiterOptions
         {
             PermitLimit = 5,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+            AutoReplenishment = true,
+        }));
+    opciones.AddPolicy(AuthController.PoliticaRenovar, contexto => RateLimitPartition.GetFixedWindowLimiter(
+        contexto.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
+            ?? contexto.Connection.RemoteIpAddress?.ToString()
+            ?? "desconocida",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 10,
             Window = TimeSpan.FromMinutes(1),
             QueueLimit = 0,
             AutoReplenishment = true,
@@ -114,8 +130,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors(PoliticaCors);
-app.UseRateLimiter();
 app.UseAuthentication();
+// Después de autenticar: la política «renovar» particiona por usuario y necesita saber quién es (el login sigue siendo por IP).
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapControllers();

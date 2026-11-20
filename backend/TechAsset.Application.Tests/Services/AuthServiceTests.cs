@@ -21,7 +21,7 @@ public class AuthServiceTests
     public AuthServiceTests()
     {
         _servicio = new AuthService(
-            new LoginRequestValidator(Options.Create(new OpcionesAutenticacion())), _usuarios, _hasher, _tokens);
+            new LoginRequestValidator(Options.Create(new OpcionesAutenticacion())), _usuarios, _hasher, _tokens, new RelojFijoDeSesion());
     }
 
     private Task<ResultadoAutenticacion> Entrar(string? correo, string? contrasena) =>

@@ -3,6 +3,7 @@ import { TEXTOS_PRESTAMO } from '../constants/textosEntrada.js'
 import { registrarPrestamoDirecto, solicitarPrestamo } from '../services/recursosService.js'
 import { fechaAIso, hoyEnLima } from '../utils/fechas.js'
 import { validarPrestamo, validarPrestamoDirecto } from '../utils/validators.js'
+import { useBorrador } from './useBorrador.js'
 import { useFormularioDeRegistro } from './useFormularioDeRegistro.js'
 
 export const RUTA_PRESTAMOS = '/prestamos'
@@ -36,11 +37,14 @@ export function usePrestamoForm({ directo = false } = {}) {
     fechaDevolucion: '',
   }
 
-  return useFormularioDeRegistro({
+  const formulario = useFormularioDeRegistro({
     valoresIniciales,
     validar: directo ? validarDirecto : validarSolicitud,
     enviar,
     rutaListado: RUTA_PRESTAMOS,
     mensajeExito: directo ? TEXTOS_PRESTAMO.prestamoRegistrado : TEXTOS_PRESTAMO.solicitudEnviada,
   })
+  const borrador = useBorrador({ valores: formulario.valores, aplicar: formulario.setValores })
+
+  return { ...formulario, borrador }
 }

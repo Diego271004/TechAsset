@@ -1,0 +1,19 @@
+.aviso {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--espacio-2);
+  margin-bottom: var(--espacio-2);
+  background: var(--fondo-info);
+  border: 1px solid var(--color-info);
+  border-left: 6px solid var(--color-info); /* el tipo de aviso no depende solo del color: lleva texto y un borde grueso */
+  border-radius: var(--radio);
+}
+
+.texto {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-info);
+}
