@@ -1,7 +1,10 @@
+import { Suspense, lazy } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
-import AvisoDeSesion from '../components/ui/AvisoDeSesion.jsx'
 import { SinPermisoPage } from '../pages/ErrorRutaPage.jsx'
+
+// El aviso de sesión por expirar solo se descarga cuando hay una sesión: la landing y el login no cargan ese código.
+const AvisoDeSesion = lazy(() => import('../components/ui/AvisoDeSesion.jsx'))
 
 /**
  * Sin sesión lleva al login (o a `sinSesionA`); con sesión pero con un rol que no corresponde muestra "Sin permiso".
@@ -25,7 +28,9 @@ export default function RutaProtegida({ roles, sinSesionA = '/login' }) {
   return (
     <>
       {pantalla}
-      <AvisoDeSesion />
+      <Suspense fallback={null}>
+        <AvisoDeSesion />
+      </Suspense>
     </>
   )
 }

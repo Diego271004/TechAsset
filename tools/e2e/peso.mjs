@@ -8,7 +8,10 @@ import { BASE, CARPETA_EVIDENCIAS, abrirNavegador, nuevaPagina } from "./lib.mjs
 
 // JS: 125 KB desde la landing con estante vivo (eran 120): el estante y la sección «por dentro» suman unos 3 KB y el bundle es único.
 // El total sigue en 260 KB.
-const PRESUPUESTO_KB = { js: 125, css: 20, fuentes: 120, imagenes: 5, total: 260 };
+// Fase 9: las imágenes pasan de 5 a 12 KB porque la landing lleva el logo horizontal aprobado del kit de marca (11,3 KB: el
+// nombre va convertido a trazos y no se vuelve a escribir con la fuente). El código protegido (menú, pantallas, aviso de sesión y
+// borrador) se carga de forma diferida, así que el JS de la landing bajó de 127 a 111 KB y el total, de 226 a 205 KB.
+const PRESUPUESTO_KB = { js: 125, css: 20, fuentes: 120, imagenes: 12, total: 260 };
 const CLS_MAXIMO = 0.1;
 const kb = (bytes) => Math.round((bytes / 1024) * 10) / 10;
 

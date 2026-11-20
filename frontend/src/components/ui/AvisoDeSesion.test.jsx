@@ -181,6 +181,7 @@ describe('AvisoDeSesion: «Seguir conectado»', () => {
         </AuthProvider>
       </MemoryRouter>,
     )
+    await vaciar() // el aviso se descarga solo en rutas protegidas (carga diferida)
 
     await usuario.click(screen.getByRole('button', { name: 'Seguir conectado' }))
 
@@ -232,6 +233,7 @@ describe('AvisoDeSesion: «Cerrar sesión» y el foco', () => {
         </AuthProvider>
       </MemoryRouter>,
     )
+    await vaciar()
 
     await usuario.click(screen.getByRole('button', { name: 'Cerrar sesión' }))
 
@@ -285,7 +287,7 @@ describe('AvisoDeSesion: «Cerrar sesión» y el foco', () => {
 })
 
 describe('RutaProtegida monta el aviso', () => {
-  it('con sesión por vencer, la pantalla protegida sigue visible y el aviso aparece', () => {
+  it('con sesión por vencer, la pantalla protegida sigue visible y el aviso aparece', async () => {
     sessionStorage.clear()
     iniciarSesionEnPrueba(venceEn(100))
     render(
@@ -299,6 +301,8 @@ describe('RutaProtegida monta el aviso', () => {
         </AuthProvider>
       </MemoryRouter>,
     )
+
+    await vaciar()
 
     expect(screen.getByText('Panel protegido')).toBeInTheDocument()
     expect(dialogo()).toBeInTheDocument()

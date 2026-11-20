@@ -146,8 +146,9 @@ describe('listado de Usuarios', () => {
   it('"Nuevo usuario" lleva al formulario', async () => {
     await renderApp('/usuarios', SESIONES.administrador)
     await userEvent.click(await screen.findByRole('link', { name: 'Nuevo usuario' }))
+    // El formulario se descarga al entrar a la ruta (carga diferida): la dirección cambia cuando llega, así que se espera a él primero.
+    expect(await screen.findByRole('heading', { name: 'Registrar usuario' })).toBeInTheDocument()
     expect(ubicacion()).toHaveTextContent('/usuarios/nuevo')
-    expect(screen.getByRole('heading', { name: 'Registrar usuario' })).toBeInTheDocument()
   })
 
   it('mientras carga muestra "Cargando…"', async () => {
