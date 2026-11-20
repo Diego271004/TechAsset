@@ -246,6 +246,54 @@ public class RenovarEndpointTests
         Assert.Equal(HttpStatusCode.OK, deOtra.StatusCode); // el límite es por persona, no global
     }
 
+    [FactBd]
+    public async Task Sin_token_el_limite_tambien_se_aplica_por_IP_y_la_peticion_once_devuelve_429()
+    {
+        using var api = new ApiFactory();
+        var sinSesion = api.CrearCliente();
+
+        for (var i = 1; i <= 10; i++)
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, (await sinSesion.PostAsync(Ruta, content: null)).StatusCode);
+        }
+        var onceava = await sinSesion.PostAsync(Ruta, content: null);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, onceava.StatusCode);
+        Assert.Equal("60", onceava.Headers.RetryAfter?.Delta?.TotalSeconds.ToString());
+        Assert.Equal(MensajesValidacion.DemasiadosIntentos, (await Leer(onceava)).GetProperty("mensaje").GetString());
+    }
+
+    [FactBd]
+    public async Task Con_un_token_invalido_el_limite_tambien_se_aplica_por_IP()
+    {
+        using var api = new ApiFactory();
+        var conBasura = api.CrearClienteConToken("esto.no.es-un-token");
+
+        for (var i = 1; i <= 10; i++)
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, (await conBasura.PostAsync(Ruta, content: null)).StatusCode);
+        }
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await conBasura.PostAsync(Ruta, content: null)).StatusCode);
+    }
+
+    [FactBd]
+    public async Task El_limite_por_IP_de_quien_no_tiene_sesion_no_bloquea_a_una_persona_con_sesion_valida()
+    {
+        using var api = new ApiFactory();
+        var sinSesion = api.CrearCliente();
+        var ana = await api.ClienteComoAsync(EntornoBd.Colaborador);
+        for (var i = 1; i <= 11; i++)
+        {
+            await sinSesion.PostAsync(Ruta, content: null); // agota el límite de la IP
+        }
+
+        var deAna = await ana.PostAsync(Ruta, content: null);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await sinSesion.PostAsync(Ruta, content: null)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, deAna.StatusCode); // la partición de una persona con sesión es la suya, no la de la IP
+    }
+
     // ---------------------------------------------------------------- el token no se registra
 
     private sealed class RegistroCapturado : ILoggerProvider
