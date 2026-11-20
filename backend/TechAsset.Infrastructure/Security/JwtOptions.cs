@@ -15,6 +15,9 @@ public sealed class JwtOptions
     public string Key { get; set; } = string.Empty;
     public int MinutosExpiracion { get; set; } = 60;
 
+    /// <summary>Duración máxima absoluta de una sesión desde el login, por mucho que se renueve (720 min = 12 h: con sesiones de 60 min caben más de 10 extensiones, WCAG 2.2.1).</summary>
+    public int MinutosMaximosSesion { get; set; } = 720;
+
     public SymmetricSecurityKey ObtenerClaveFirma() => new(Encoding.UTF8.GetBytes(Key));
 
     internal bool ClaveValida() =>

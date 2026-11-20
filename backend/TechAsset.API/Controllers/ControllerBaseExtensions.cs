@@ -137,7 +137,8 @@ public static class ControllerBaseExtensions
         {
             EstadoAutenticacion.Exitoso => controlador.Ok(resultado.Respuesta),
             EstadoAutenticacion.DatosInvalidos => DatosInvalidos(resultado.Errores),
-            EstadoAutenticacion.CredencialesInvalidas => controlador.Unauthorized(new MensajeResponse(resultado.Mensaje!)),
+            EstadoAutenticacion.CredencialesInvalidas or EstadoAutenticacion.SesionInvalida or EstadoAutenticacion.SesionMaxima =>
+                controlador.Unauthorized(new MensajeResponse(resultado.Mensaje!)),
             _ => throw new UnreachableException($"Estado de autenticación no contemplado: {resultado.Estado}"),
         };
 }

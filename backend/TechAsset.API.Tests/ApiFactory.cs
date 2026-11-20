@@ -1,11 +1,16 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Headers;
+using System.Security.Claims;
 using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
+using TechAsset.Application.Common;
 using TechAsset.Application.Interfaces;
 using TechAsset.Domain.Entities;
 using TechAsset.Infrastructure.Tests.Bd;
@@ -42,6 +47,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Jwt:Issuer", "TechAsset.API");
         builder.UseSetting("Jwt:Audience", "TechAsset.Frontend");
         builder.UseSetting("Jwt:MinutosExpiracion", "60");
+        builder.UseSetting("Jwt:MinutosMaximosSesion", "720");
         builder.UseSetting("Autenticacion:DominioInstitucional", "innovatech.com.pe");
         builder.UseSetting("Cors:OrigenesPermitidos:0", OrigenPermitido);
 
@@ -79,4 +85,38 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     }
 
     public async Task<HttpClient> ClienteComoAsync(string correo) => CrearCliente(await UsuarioAsync(correo));
+
+    /// <summary>
+    /// Un token firmado con la clave de esta API pero con los datos que la prueba elige. El generador real nunca emite un token ya
+    /// vencido, ni sin el inicio de la sesión, ni con un rol que no es el de la base: así se prueba cómo responde la API a cada uno.
+    /// </summary>
+    public string EmitirToken(Usuario usuario, DateTime desde, DateTime hasta, DateTime? inicioDeSesion, string? rol = null)
+    {
+        var claims = new List<Claim>
+        {
+            new(JwtRegisteredClaimNames.Sub, usuario.Id.ToString()),
+            new(JwtRegisteredClaimNames.Email, usuario.Correo),
+            new(JwtRegisteredClaimNames.Name, usuario.NombreCompleto),
+            new(NombresDeClaims.Rol, rol ?? usuario.Rol.ToString()),
+        };
+        if (inicioDeSesion is not null)
+        {
+            claims.Add(new Claim(
+                NombresDeClaims.SesionInicio,
+                new DateTimeOffset(inicioDeSesion.Value).ToUnixTimeSeconds().ToString(),
+                ClaimValueTypes.Integer64));
+        }
+
+        var credenciales = new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_claveJwt)), SecurityAlgorithms.HmacSha256);
+        var token = new JwtSecurityToken("TechAsset.API", "TechAsset.Frontend", claims, desde, hasta, credenciales);
+        return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+
+    /// <summary>Cliente que envía exactamente este token.</summary>
+    public HttpClient CrearClienteConToken(string token)
+    {
+        var cliente = CreateClient();
+        cliente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return cliente;
+    }
 }
