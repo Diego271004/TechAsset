@@ -200,3 +200,32 @@ export const TEXTOS = Object.freeze({
   paginaNoEncontradaDetalle: 'Esta página no existe o cambió de dirección.',
   volverAlInicio: 'Volver al inicio',
 })
+
+// --- sesión
+// Espejo de MensajesValidacion.cs que se añade aparte de MENSAJES (la prueba messages.test.js compara ambos con el backend).
+export const MENSAJES_DE_SESION = Object.freeze({
+  sesionMaxima: 'Tu sesión llegó a su duración máxima. Inicia sesión de nuevo.',
+})
+
+// Aviso de sesión por expirar (WCAG 2.2.1) y borrador de formularios.
+export const TEXTOS_SESION = Object.freeze({
+  avisoTitulo: 'Tu sesión está por terminar',
+  avisoDescripcion:
+    'Por seguridad, tu sesión se cierra sola. Si sigues trabajando, mantenla abierta; si no, ciérrala ahora.',
+  anuncioDosMinutos: 'Tu sesión termina en 2 minutos',
+  anuncioTreintaSegundos: 'Tu sesión termina en 30 segundos',
+  tiempoRestante: 'Tiempo restante',
+  pocosSegundos: 'Quedan pocos segundos.',
+  restante: (segundos) => {
+    const minutos = Math.floor(segundos / 60)
+    const resto = segundos % 60
+    return minutos > 0 ? `${minutos} min ${resto} s` : `${resto} s`
+  },
+  seguirConectado: 'Seguir conectado',
+  renovando: 'Renovando tu sesión…',
+  sesionRenovada: 'Tu sesión se renovó.',
+  noSePudoRenovar: 'No pudimos renovar tu sesión. Inténtalo de nuevo o cierra sesión.',
+  borradorRecuperado: 'Recuperamos lo que estabas escribiendo',
+  descartarBorrador: 'Descartar borrador',
+  borradorDescartado: 'Borrador descartado.',
+})

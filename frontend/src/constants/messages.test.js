@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { MENSAJES, TEXTOS, mensajeDominioNoInstitucional } from './messages.js'
+import { MENSAJES, MENSAJES_DE_SESION, TEXTOS, mensajeDominioNoInstitucional } from './messages.js'
+
+// Los mensajes del backend se reparten en MENSAJES y en MENSAJES_DE_SESION (lo añadido por la sesión): juntos son el espejo completo.
+const ESPEJO = { ...MENSAJES, ...MENSAJES_DE_SESION }
 
 // Los mensajes del frontend deben ser idénticos a los del backend (una sola fuente de verdad en cada lado).
 const RUTA_CS = resolve(__dirname, '../../../backend/TechAsset.Domain/Common/MensajesValidacion.cs')
@@ -23,7 +26,7 @@ describe('mensajes del frontend y del backend', () => {
     expect(Object.keys(backend).length).toBeGreaterThan(15)
   })
 
-  it.each(Object.entries(MENSAJES))(
+  it.each(Object.entries(ESPEJO))(
     '"%s" es idéntico al de MensajesValidacion.cs',
     (clave, texto) => {
       expect(backend[clave], `falta ${clave} en MensajesValidacion.cs`).toBe(texto)
@@ -31,7 +34,7 @@ describe('mensajes del frontend y del backend', () => {
   )
 
   it('todos los mensajes del backend existen también en el frontend', () => {
-    const faltantes = Object.keys(backend).filter((clave) => !(clave in MENSAJES))
+    const faltantes = Object.keys(backend).filter((clave) => !(clave in ESPEJO))
     expect(faltantes).toEqual([])
   })
 
@@ -44,7 +47,7 @@ describe('mensajes del frontend y del backend', () => {
   })
 
   it('ningún mensaje es ambiguo ni está vacío', () => {
-    for (const texto of Object.values(MENSAJES)) {
+    for (const texto of Object.values(ESPEJO)) {
       expect(texto.trim()).not.toBe('')
       expect(['Error', 'Datos incorrectos']).not.toContain(texto)
     }

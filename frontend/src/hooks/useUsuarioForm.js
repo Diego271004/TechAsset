@@ -3,6 +3,7 @@ import { MENSAJES } from '../constants/messages.js'
 import { TEXTOS_USUARIO } from '../constants/textosEntrada.js'
 import { actualizarUsuario, crearUsuario, obtenerUsuario } from '../services/recursosService.js'
 import { normalizarCorreo, validarUsuario, validarUsuarioEdicion } from '../utils/validators.js'
+import { useBorrador } from './useBorrador.js'
 import { useCargaParaEditar } from './useCargaParaEditar.js'
 import { useFormularioDeRegistro } from './useFormularioDeRegistro.js'
 
@@ -72,5 +73,12 @@ export function useUsuarioForm(id) {
   const cargarPorId = useCallback(() => obtenerUsuario(id), [id])
   const carga = useCargaParaEditar(editando ? cargarPorId : null, aValores, formulario.reiniciar)
 
-  return { ...formulario, editando, carga }
+  // Un borrador (sin la contraseña) se recupera cuando el formulario ya tiene sus valores de base (al editar, ya cargada la persona).
+  const borrador = useBorrador({
+    valores: formulario.valores,
+    aplicar: formulario.setValores,
+    listo: !carga.cargando,
+  })
+
+  return { ...formulario, editando, carga, borrador }
 }

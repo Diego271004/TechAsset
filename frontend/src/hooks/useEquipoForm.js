@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { TEXTOS_EQUIPO } from '../constants/textosEntrada.js'
 import { actualizarEquipo, crearEquipo, obtenerEquipo } from '../services/recursosService.js'
 import { normalizarCodigo, validarEquipo, validarEquipoEdicion } from '../utils/validators.js'
+import { useBorrador } from './useBorrador.js'
 import { useCargaParaEditar } from './useCargaParaEditar.js'
 import { useFormularioDeRegistro } from './useFormularioDeRegistro.js'
 
@@ -60,5 +61,11 @@ export function useEquipoForm(id) {
   const cargarPorId = useCallback(() => obtenerEquipo(id), [id])
   const carga = useCargaParaEditar(editando ? cargarPorId : null, aValores, formulario.reiniciar)
 
-  return { ...formulario, editando, carga }
+  const borrador = useBorrador({
+    valores: formulario.valores,
+    aplicar: formulario.setValores,
+    listo: !carga.cargando,
+  })
+
+  return { ...formulario, editando, carga, borrador }
 }

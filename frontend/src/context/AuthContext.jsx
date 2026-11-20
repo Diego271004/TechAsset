@@ -1,6 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { registrarSesionExpirada } from '../services/apiClient.js'
-import { borrarSesion, guardarSesion, leerSesion } from '../services/sesionStorage.js'
+import {
+  borrarBorradores,
+  borrarSesion,
+  guardarSesion,
+  leerSesion,
+} from '../services/sesionStorage.js'
 
 const AuthContext = createContext(null)
 
@@ -19,6 +24,7 @@ export function AuthProvider({ children }) {
 
   const cerrarSesion = useCallback(() => {
     borrarSesion()
+    borrarBorradores() // quien cierra a voluntad no deja nada escrito atrás; al expirar, en cambio, los borradores se conservan
     setSalidaVoluntaria(true)
     setSesion(null)
   }, [])
