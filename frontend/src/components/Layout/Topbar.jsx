@@ -4,6 +4,7 @@ import { fechaAIso, hoyEnLima } from '../../utils/fechas.js'
 import { seccionActualDe } from '../../utils/migas.js'
 import Button from '../ui/Button.jsx'
 import InterruptorDeTema from '../ui/InterruptorDeTema.jsx'
+import Marca from '../ui/Marca.jsx'
 import { Icono } from '../ui/Icono.jsx'
 import MenuDeUsuario from './MenuDeUsuario.jsx'
 import estilos from './Topbar.module.css'
@@ -63,6 +64,9 @@ export default function Topbar({
           <Icono nombre="menu" tamano={22} />
         </Button>
       </div>
+      <span className={estilos.marcaMovil}>
+        <Marca tamano={28} decorativa />
+      </span>
       <div className={estilos.areaNavegacion}>
         {migas.length > 0 ? (
           <Migas migas={migas} />

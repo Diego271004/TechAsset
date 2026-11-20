@@ -4,6 +4,12 @@
   margin-top: var(--espacio-3);
 }
 
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-1);
+}
+
 .texto {
   margin: 0;
   font-weight: 600;

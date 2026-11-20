@@ -65,6 +65,12 @@
   padding-bottom: 64px;
 }
 
+.marcaHero {
+  margin-bottom: var(--espacio-3);
+  display: flex;
+  align-items: flex-start;
+}
+
 /* La serif se usa solo aquí: el titular del hero. */
 .titular {
   margin: 0;
@@ -121,7 +127,7 @@
 
 /* Recorrido */
 .recorrido {
-  padding: 80px 0 40px;
+  padding: 48px 0 32px;
   background: var(--color-superficie);
   border-block: 2px solid var(--color-texto);
 }
@@ -135,9 +141,9 @@
 .recorridoGrilla {
   display: grid;
   grid-template-columns: 360px minmax(0, 1fr);
-  gap: 64px;
+  gap: 40px;
   align-items: start;
-  margin-top: var(--espacio-4);
+  margin-top: var(--espacio-3);
 }
 
 .pegajosa {
@@ -215,8 +221,8 @@
   gap: 14px;
   justify-content: center;
   max-width: 52ch;
-  min-height: 62vh;
-  padding: 8px 0 56px;
+  min-height: 38vh;
+  padding: 8px 0 28px;
 }
 
 /* Cada etapa lleva su sello en la línea: vacío hasta que la etapa pasa por pantalla. */
@@ -264,6 +270,10 @@
   background: var(--color-fondo);
   border: 2px solid var(--color-texto);
   border-radius: var(--radio-pequeno);
+}
+
+.seccionDemo {
+  margin: var(--espacio-4) auto;
 }
 
 /* El sistema por dentro */

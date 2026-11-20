@@ -68,7 +68,33 @@ describe('Login: contenido', () => {
       logo.compareDocumentPosition(screen.getByRole('heading', { name: 'Iniciar sesión' })) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
-    expect(logo.getAttribute('src')).toMatch(/logo-techasset|^data:image\/svg\+xml/)
+    expect(logo.tagName.toLowerCase()).toBe('svg')
+  })
+
+  it('el panel izquierdo incluye la marca animada con botón visible de pausa', async () => {
+    mostrar()
+    const botonPausa = screen.getByRole('button', { name: 'Pausar animación de la marca' })
+    expect(botonPausa).toBeInTheDocument()
+    expect(botonPausa).toHaveAttribute('aria-pressed', 'false')
+
+    await userEvent.click(botonPausa)
+    expect(botonPausa).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      screen.getByRole('button', { name: 'Reanudar animación de la marca' }),
+    ).toBeInTheDocument()
+  })
+
+  it('el formulario de login expone controles de tamaño de letra y tema antes de ingresar', () => {
+    mostrar()
+    expect(screen.getByRole('group', { name: 'Tamaño de letra' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /modo/i })).toBeInTheDocument()
+  })
+
+  it('al escribir un correo con formato válido se activa la reacción sutil en la marca', async () => {
+    mostrar()
+    expect(screen.queryByTestId('onda-reaccion')).toBeNull()
+    await userEvent.type(campoCorreo(), CORREO)
+    expect(screen.getByTestId('onda-reaccion')).toBeInTheDocument()
   })
 
   it('no tiene notificaciones ni enlaces que no estén en el diseño', () => {

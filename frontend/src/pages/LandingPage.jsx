@@ -1,16 +1,18 @@
 import EstanteriaViva from '../components/EstanteriaViva/EstanteriaViva.jsx'
 import PorDentro from '../components/PorDentro/PorDentro.jsx'
 import Button from '../components/ui/Button.jsx'
+import DemoCicloEquipo from '../components/ui/DemoCicloEquipo.jsx'
 import EtiquetaEquipo from '../components/ui/EtiquetaEquipo.jsx'
 import IconoEstado from '../components/ui/IconoEstado.jsx'
 import IndiceDeCategorias from '../components/ui/IndiceDeCategorias.jsx'
 import InterruptorDeTema from '../components/ui/InterruptorDeTema.jsx'
+import Marca from '../components/ui/Marca.jsx'
+import MarcaAnimada from '../components/ui/MarcaAnimada.jsx'
+import TamanoDeLetra from '../components/ui/TamanoDeLetra.jsx'
 import { LANDING } from '../constants/landing.js'
-import { TEXTOS } from '../constants/messages.js'
 import { useConsulta } from '../hooks/useConsulta.js'
 import { useEstanteriaViva } from '../hooks/useEstanteriaViva.js'
 import { useEtapaActiva } from '../hooks/useEtapaActiva.js'
-import logo from '../assets/logo-techasset.svg'
 import estilos from './LandingPage.module.css'
 
 const { portada, equipoDeEjemplo, indice, recorrido, dentro, reglas, cierre } = LANDING
@@ -34,10 +36,10 @@ export default function LandingPage({ ahora = new Date() }) {
       </a>
       <header className={estilos.cabecera}>
         <span className={estilos.marca}>
-          <img src={logo} width="36" height="36" alt="" />
-          {TEXTOS.nombreProducto}
+          <Marca variante="horizontal" tamano={150} />
         </span>
         <div className={estilos.acciones}>
+          <TamanoDeLetra horizontal />
           <InterruptorDeTema />
           <Button to="/login">{LANDING.iniciarSesion}</Button>
         </div>
@@ -45,7 +47,15 @@ export default function LandingPage({ ahora = new Date() }) {
 
       <main id="contenido" tabIndex={-1} className={estilos.principal}>
         <section className={`${estilos.ancho} ${estilos.portada}`} aria-labelledby="titulo-landing">
-          <div>
+          <div className={estilos.portadaTexto}>
+            <div className={estilos.marcaHero}>
+              <MarcaAnimada
+                tamano={180}
+                fondo="auto"
+                decorativa
+                className={estilos.marcaHeroAnimada}
+              />
+            </div>
             <h1 id="titulo-landing" className={estilos.titular}>
               {portada.antes}
               <em>{portada.resaltado}</em>
@@ -116,6 +126,10 @@ export default function LandingPage({ ahora = new Date() }) {
               </ol>
             </div>
           </div>
+        </section>
+
+        <section className={`${estilos.ancho} ${estilos.seccionDemo}`} aria-labelledby="t-demo">
+          <DemoCicloEquipo />
         </section>
 
         <section className={`${estilos.ancho} ${estilos.dentro}`} aria-labelledby="t-dentro">

@@ -1,4 +1,5 @@
 import Ilustracion from './Ilustracion.jsx'
+import Marca from './Marca.jsx'
 import estilos from './EstadoVacio.module.css'
 
 /**
@@ -19,6 +20,9 @@ export default function EstadoVacio({
       <Ilustracion nombre={ilustracion} ancho={compacto ? 96 : 160} />
       {mensaje && <p className={estilos.mensaje}>{mensaje}</p>}
       {children}
+      <span className={estilos.marcaAgua} aria-hidden="true">
+        <Marca tamano={compacto ? 18 : 24} decorativa />
+      </span>
     </div>
   )
 }

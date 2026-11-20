@@ -13,12 +13,12 @@ const OPCIONES = [
  * Elige el tamaño de letra de toda la aplicación. Tres botones en un grupo con nombre; el elegido se marca con aria-pressed y con
  * un borde grueso (no solo con el color). Cada botón mide al menos 44 px y escribe su nombre completo.
  */
-export default function TamanoDeLetra() {
+export default function TamanoDeLetra({ horizontal = false, className = '' }) {
   const [tamano, elegir] = useTamanoLetra()
   const idTitulo = useId()
 
   return (
-    <div className={estilos.bloque}>
+    <div className={`${estilos.bloque} ${horizontal ? estilos.horizontal : ''} ${className}`}>
       <p id={idTitulo} className={estilos.titulo}>
         {TEXTOS.tamanoDeLetra}
       </p>
