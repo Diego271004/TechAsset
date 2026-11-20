@@ -63,7 +63,23 @@ export default function UsuariosPage() {
       titulo: TEXTOS_USUARIO.columnaNombre,
       render: (usuario) => <CeldaDePersona nombre={usuario.nombreCompleto} />,
     },
-    { clave: 'correo', ordenable: 'correo', titulo: 'Correo' },
+    {
+      clave: 'correo',
+      ordenable: 'correo',
+      titulo: 'Correo',
+      // Si la columna no alcanza, el correo se parte solo después de la arroba, no a mitad de palabra.
+      render: (usuario) => {
+        const [local, ...resto] = usuario.correo.split('@')
+        return resto.length ? (
+          <>
+            {local}@<wbr />
+            {resto.join('@')}
+          </>
+        ) : (
+          usuario.correo
+        )
+      },
+    },
     { clave: 'area', ordenable: 'area', titulo: TEXTOS_USUARIO.columnaArea },
     {
       clave: 'rol',

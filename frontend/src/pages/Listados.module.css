@@ -16,6 +16,21 @@
   align-items: center;
 }
 
+/* En la tabla de escritorio las acciones van en una sola línea y más bajas, para que la fila no crezca ni la columna se corte.
+   En el móvil (tarjetas) conservan el alto de 44 px de los controles táctiles. */
+@media (min-width: 768px) {
+  .acciones {
+    flex-wrap: nowrap;
+  }
+
+  .acciones :is(a, button) {
+    min-height: 36px;
+    padding: 0 var(--espacio-2);
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+}
+
 .nota {
   font-size: 0.875rem;
   color: var(--color-texto-suave);

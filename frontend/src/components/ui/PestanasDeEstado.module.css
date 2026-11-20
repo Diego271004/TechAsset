@@ -26,6 +26,18 @@
     border-color var(--duracion-transicion) ease-out;
 }
 
+/* En móvil las pestañas pasan a una segunda fila: con scroll horizontal las últimas quedaban fuera de la vista sin ninguna pista. */
+@media (max-width: 599px) {
+  .pestanas {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .pestana {
+    flex-shrink: 1;
+  }
+}
+
 .pestana:hover {
   color: var(--texto-marino);
   border-bottom-color: var(--color-borde-control);

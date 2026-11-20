@@ -1,13 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { act, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import { CATEGORIAS } from '../constants/categorias.js'
+import { ESTANTE, MOVIMIENTOS_DEL_ESTANTE, estanteEnElPaso } from '../constants/estanteria.js'
 import { LANDING } from '../constants/landing.js'
 import { renderEnRuta } from '../test/utils.jsx'
 import LandingPage from './LandingPage.jsx'
 
 const mostrar = () => renderEnRuta(<LandingPage ahora={new Date('2026-06-15T12:00:00Z')} />)
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
+})
 
 describe('LandingPage: contenido', () => {
   it('tiene un solo h1, el titular de la portada', () => {
@@ -17,12 +21,13 @@ describe('LandingPage: contenido', () => {
     expect(h1[0]).toHaveTextContent('Cada equipo tiene un camino.')
   })
 
-  it('la historia sigue el orden portada, categorías, recorrido, reglas y cierre', () => {
+  it('la historia sigue el orden portada, categorías, recorrido, el sistema por dentro, reglas y cierre', () => {
     mostrar()
     const h2 = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
     expect(h2).toEqual([
       LANDING.indice.titulo,
       LANDING.recorrido.titulo,
+      LANDING.dentro.titulo,
       LANDING.reglas.titulo,
       LANDING.cierre.titulo,
     ])
@@ -89,7 +94,7 @@ describe('LandingPage: contenido', () => {
 describe('LandingPage: la etiqueta que cambia de estado es solo un adorno', () => {
   it('sin IntersectionObserver no se dibuja la etiqueta del recorrido y el texto sigue completo', () => {
     mostrar()
-    expect(document.querySelectorAll('[data-estado]')).toHaveLength(1) // solo la del hero
+    expect(document.querySelectorAll('[data-estado]')).toHaveLength(0) // la etiqueta del recorrido no se dibuja
   })
 
   it('con IntersectionObserver la etiqueta sigue a la etapa visible, sin foco y oculta al lector', () => {
@@ -104,16 +109,16 @@ describe('LandingPage: la etiqueta que cambia de estado es solo un adorno', () =
     vi.stubGlobal('IntersectionObserver', Observador)
     mostrar()
     const etiquetas = () => [...document.querySelectorAll('[data-estado]')]
-    expect(etiquetas()).toHaveLength(2)
-    const adorno = etiquetas()[1]
+    expect(etiquetas()).toHaveLength(1)
+    const adorno = etiquetas()[0]
     expect(adorno.closest('[aria-hidden="true"]')).not.toBeNull()
     expect(adorno.querySelector('a, button, input, [tabindex]')).toBeNull()
     expect(adorno).toHaveAttribute('data-estado', 'disponible')
 
     const etapa = screen.getAllByRole('listitem').find((li) => li.dataset.etapa === '2')
     act(() => alObservar([{ isIntersecting: true, target: etapa }]))
-    expect(etiquetas()[1]).toHaveAttribute('data-estado', 'prestado')
-    expect(etiquetas()[1]).toHaveTextContent('Prestado')
+    expect(etiquetas()[0]).toHaveAttribute('data-estado', 'prestado')
+    expect(etiquetas()[0]).toHaveTextContent('Prestado')
   })
 
   it('en el recorrido no hay ningún elemento enfocable que la etiqueta pueda tapar', () => {
@@ -122,5 +127,122 @@ describe('LandingPage: la etiqueta que cambia de estado es solo un adorno', () =
       .getByRole('heading', { name: LANDING.recorrido.titulo })
       .closest('section')
     expect(recorrido.querySelector('a, button, input, select, textarea, [tabindex]')).toBeNull()
+  })
+})
+
+const celdas = () => [...document.querySelectorAll('[data-situacion]')]
+
+describe('LandingPage: el estante vivo de la portada', () => {
+  it('es una imagen con su descripción y las doce celdas son los equipos reales del inventario de prueba', () => {
+    mostrar()
+    const estante = screen.getByRole('img', { name: LANDING.estante.descripcion })
+    expect(estante.querySelector('a, button, input, [tabindex]')).toBeNull()
+    expect(celdas()).toHaveLength(12)
+    expect(celdas().map((c) => c.textContent)).toEqual(
+      ESTANTE.map((e) => expect.stringContaining(e.codigo)),
+    )
+    expect(celdas()[1]).toHaveAttribute('data-situacion', 'vencido')
+  })
+
+  it('cada situación se dice con texto y con icono, no solo con color', () => {
+    mostrar()
+    for (const celda of celdas()) {
+      expect(celda.querySelectorAll('svg[aria-hidden="true"]').length).toBeGreaterThanOrEqual(2)
+      expect(celda.textContent).toMatch(/Disponible|Prestado|Vencido|Mantenimiento|Baja/)
+    }
+  })
+
+  it('los movimientos del estante suman un paso a la vez y el último vuelve al principio', () => {
+    expect(estanteEnElPaso(0).map((c) => c.situacion)).toEqual(ESTANTE.map((e) => e.situacion))
+    const primero = MOVIMIENTOS_DEL_ESTANTE[0]
+    expect(estanteEnElPaso(1)[primero.indice].situacion).toBe(primero.situacion)
+    expect(estanteEnElPaso(1)[primero.indice].persona).toBe(primero.persona)
+    const ultimo = estanteEnElPaso(MOVIMIENTOS_DEL_ESTANTE.length)
+    expect(ultimo[1].situacion).toBe('disponible')
+    expect(ultimo[1].persona).toBeUndefined()
+  })
+
+  it('avanza solo cada pocos segundos, resalta la celda que cambió y se puede pausar', () => {
+    vi.useFakeTimers()
+    mostrar()
+    expect(celdas()[3]).toHaveAttribute('data-situacion', 'disponible')
+    act(() => vi.advanceTimersByTime(3200))
+    expect(celdas()[3]).toHaveAttribute('data-situacion', 'prestado')
+    expect(celdas()[3]).toHaveAttribute('data-cambio', 'si')
+
+    const pausa = screen.getByRole('button', { name: LANDING.estante.pausar })
+    expect(pausa).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(pausa)
+    expect(screen.getByRole('button', { name: LANDING.estante.reanudar })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    act(() => vi.advanceTimersByTime(20000))
+    expect(celdas()[1]).toHaveAttribute('data-situacion', 'vencido')
+  })
+
+  it('con prefers-reduced-motion el estante no se mueve nunca y el contenido sigue completo', () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('matchMedia', (consulta) => ({
+      matches: consulta.includes('prefers-reduced-motion'),
+      addEventListener() {},
+      removeEventListener() {},
+    }))
+    mostrar()
+    act(() => vi.advanceTimersByTime(20000))
+    expect(celdas().map((c) => c.dataset.situacion)).toEqual(ESTANTE.map((e) => e.situacion))
+    expect(screen.getByText(LANDING.estante.reposo)).toBeInTheDocument()
+  })
+})
+
+describe('LandingPage: el sistema por dentro', () => {
+  it('muestra inventario, reglas con su mensaje, resumen por estado e historial con los textos reales', () => {
+    mostrar()
+    const dentro = screen.getByRole('heading', { name: LANDING.dentro.titulo }).closest('section')
+    const fichas = within(dentro).getAllByRole('heading', { level: 3 })
+    expect(fichas.map((h) => h.textContent)).toEqual([
+      LANDING.dentro.inventario.titulo,
+      LANDING.dentro.estados.titulo,
+      LANDING.dentro.reglas.titulo,
+      LANDING.dentro.movimientos.titulo,
+    ])
+    for (const [, mensaje] of LANDING.dentro.reglas.ejemplos) {
+      expect(within(dentro).getByText(mensaje)).toBeInTheDocument()
+    }
+    expect(within(dentro).getAllByText('Disponible').length).toBeGreaterThan(0)
+  })
+
+  it('el resumen por estado suma los treinta equipos del inventario de prueba', () => {
+    const total = LANDING.dentro.estados.filas.reduce((suma, [, valor]) => suma + valor, 0)
+    expect(total).toBe(30)
+  })
+
+  it('la fila del historial resaltada es la del último movimiento del estante', () => {
+    vi.useFakeTimers()
+    mostrar()
+    act(() => vi.advanceTimersByTime(6400))
+    const resaltadas = document.querySelectorAll('[data-ultimo="si"]')
+    expect(resaltadas).toHaveLength(1)
+    expect(resaltadas[0]).toHaveTextContent(MOVIMIENTOS_DEL_ESTANTE[1].frase)
+  })
+})
+
+describe('LandingPage: el pasaporte', () => {
+  it('cada etapa que ya pasó por pantalla se marca y la línea avanza con ella', () => {
+    let alObservar
+    class Observador {
+      constructor(devolucion) {
+        alObservar = devolucion
+      }
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('IntersectionObserver', Observador)
+    mostrar()
+    const etapas = screen.getAllByRole('listitem').filter((li) => li.dataset.etapa !== undefined)
+    expect(etapas.map((e) => e.dataset.hecha)).toEqual(['si', 'no', 'no', 'no'])
+    act(() => alObservar([{ isIntersecting: true, target: etapas[2] }]))
+    expect(etapas.map((e) => e.dataset.hecha)).toEqual(['si', 'si', 'si', 'no'])
+    expect(etapas[0].parentElement.style.getPropertyValue('--progreso')).toBe(String(2 / 3))
   })
 })

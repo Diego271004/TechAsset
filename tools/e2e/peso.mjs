@@ -6,7 +6,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { BASE, CARPETA_EVIDENCIAS, abrirNavegador, nuevaPagina } from "./lib.mjs";
 
-const PRESUPUESTO_KB = { js: 120, css: 20, fuentes: 120, imagenes: 5, total: 260 };
+// JS: 125 KB desde la landing con estante vivo (eran 120): el estante y la sección «por dentro» suman unos 3 KB y el bundle es único.
+// El total sigue en 260 KB.
+const PRESUPUESTO_KB = { js: 125, css: 20, fuentes: 120, imagenes: 5, total: 260 };
 const CLS_MAXIMO = 0.1;
 const kb = (bytes) => Math.round((bytes / 1024) * 10) / 10;
 

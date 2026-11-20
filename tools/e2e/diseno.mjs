@@ -131,7 +131,7 @@ try {
     await pagina.getByRole("heading", { name: "Se aprueba y sale." }).scrollIntoViewIfNeeded();
     await pagina.evaluate(() => document.querySelectorAll("li[data-etapa]")[2]?.scrollIntoView({ block: "center" }));
     await pagina.waitForTimeout(500);
-    const estadoDeLaEtiqueta = await pagina.evaluate(() => document.querySelectorAll("[data-estado]")[1]?.getAttribute("data-estado"));
+    const estadoDeLaEtiqueta = await pagina.evaluate(() => document.querySelector("[data-estado]")?.getAttribute("data-estado"));
     if (estadoDeLaEtiqueta !== "prestado") fallar(`landing ${ancho}: con la etapa 3 visible la etiqueta está en «${estadoDeLaEtiqueta}»`);
     else ok("con la etapa «Se aprueba y sale» visible, la etiqueta pasa a Prestado");
     await pagina.screenshot({ path: resolve(DESTINO, `landing-etapa-prestado-${ancho}.png`) });
@@ -145,13 +145,15 @@ try {
   await pagina.goto(BASE);
   await pagina.getByRole("heading", { level: 1 }).waitFor();
   const movimiento = await pagina.evaluate(() => {
-    const colgada = document.querySelector("[data-estado]");
-    const estilo = getComputedStyle(colgada);
-    const estado = getComputedStyle(colgada.querySelector("span:last-child"));
-    return { animacion: estilo.animationName, transicion: estado.transitionDuration };
+    const celda = document.querySelector("[data-situacion]");
+    return { animacion: getComputedStyle(celda).animationName, transicion: getComputedStyle(celda).transitionDuration, situaciones: [...document.querySelectorAll("[data-situacion]")].map((c) => c.dataset.situacion).join() };
   });
-  if (movimiento.animacion !== "none") fallar(`movimiento reducido: la etiqueta aún anima (${movimiento.animacion})`);
-  else ok("movimiento reducido: sin animación de entrada");
+  if (movimiento.animacion !== "none") fallar(`movimiento reducido: el estante aún anima (${movimiento.animacion})`);
+  else ok("movimiento reducido: sin animación en el estante");
+  await pagina.waitForTimeout(4000);
+  const despues = await pagina.evaluate(() => [...document.querySelectorAll("[data-situacion]")].map((c) => c.dataset.situacion).join());
+  if (despues !== movimiento.situaciones) fallar("movimiento reducido: el estante cambió de situación solo");
+  else ok("movimiento reducido: el estante se queda quieto (se pasan 4 s y no cambia)");
   if (!/^0s(, 0s)*$/.test(movimiento.transicion)) fallar(`movimiento reducido: transición ${movimiento.transicion}`);
   else ok("movimiento reducido: sin transiciones");
   for (const titulo of ["Se registra y queda disponible.", "Alguien lo pide.", "Se aprueba y sale.", "Vuelve, con observaciones."]) {

@@ -1,0 +1,203 @@
+.contenedor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  align-items: flex-start;
+  width: 100%;
+  max-width: 560px;
+  justify-self: end;
+}
+
+/* El armario es oscuro en ambos temas: las celdas claras destacan sobre él y el hueco vacío se lee como «salió». */
+.armario {
+  position: relative;
+  width: 100%;
+  padding: 14px 14px 12px;
+  color: var(--color-sobre-oscuro);
+  background: var(--color-menu);
+  border: 2px solid var(--color-texto);
+  border-radius: var(--radio-tarjeta);
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.celda {
+  --c-fondo: var(--color-superficie);
+  --c-texto: var(--color-texto);
+  --c-borde: var(--color-superficie);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+  padding: 8px 4px 7px;
+  font-size: 0.75rem;
+  line-height: 1.15;
+  color: var(--c-texto);
+  text-align: center;
+  background: var(--c-fondo);
+  border: 2px solid var(--c-borde);
+  border-radius: var(--radio);
+  transition:
+    background-color 450ms ease,
+    color 450ms ease,
+    border-color 450ms ease,
+    transform var(--duracion-transicion) ease;
+}
+
+/* Prestado: el hueco queda vacío, con la persona que lo tiene. */
+.celda[data-situacion='prestado'] {
+  --c-fondo: transparent;
+  --c-texto: var(--color-sobre-oscuro);
+  --c-borde: var(--color-sobre-oscuro);
+
+  border-style: dashed;
+}
+
+/* Vencido: lleva el color de acento sólido, que es el único relleno fuerte del estante. */
+.celda[data-situacion='vencido'] {
+  --c-fondo: var(--color-acento);
+  --c-texto: var(--color-sobre-acento);
+  --c-borde: var(--color-acento);
+}
+
+.celda[data-situacion='mantenimiento'] {
+  --c-borde: var(--color-aviso);
+
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 7px,
+    color-mix(in srgb, var(--color-aviso) 22%, transparent) 7px 9px
+  );
+}
+
+.celda[data-situacion='baja'] {
+  --c-fondo: transparent;
+  --c-texto: color-mix(in srgb, var(--color-sobre-oscuro) 55%, transparent);
+  --c-borde: color-mix(in srgb, var(--color-sobre-oscuro) 30%, transparent);
+}
+
+.celda[data-situacion='baja'] .codigo {
+  text-decoration: line-through;
+}
+
+.codigo {
+  font-family: var(--fuente-codigo);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.dibujo {
+  color: inherit;
+}
+
+.situacion {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+/* La ficha del equipo aparece al pasar el puntero: es un adorno, el texto completo está en la descripción del estante. */
+.detalle {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 2;
+  width: max-content;
+  max-width: 190px;
+  padding: 8px 10px;
+  font-size: 0.75rem;
+  color: var(--color-fondo);
+  text-align: left;
+  pointer-events: none;
+  visibility: hidden;
+  background: var(--color-texto);
+  border-radius: var(--radio);
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity var(--duracion-transicion) ease,
+    transform var(--duracion-transicion) ease,
+    visibility var(--duracion-transicion);
+}
+
+.detalle b {
+  display: block;
+  font-weight: 700;
+}
+
+.celda:hover {
+  z-index: 3;
+  transform: translateY(-2px);
+}
+
+.celda:hover .detalle {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* La celda que acaba de cambiar late una vez, para que el ojo la encuentre. */
+.celda[data-cambio='si'] {
+  animation: cambio 1100ms ease-out 1;
+}
+
+@keyframes cambio {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-sobre-oscuro) 70%, transparent);
+  }
+
+  100% {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+
+.ultimo {
+  min-height: 1.4em;
+  padding-top: 10px;
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  color: var(--color-sobre-oscuro);
+  border-top: 1px solid color-mix(in srgb, var(--color-sobre-oscuro) 30%, transparent);
+}
+
+@media (max-width: 860px) {
+  .contenedor {
+    justify-self: stretch;
+    max-width: none;
+  }
+
+  .rejilla {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .detalle {
+    display: none;
+  }
+}
+
+/* Con el texto muy ampliado las celdas no caben en tres columnas: dos, y una sola en lo más angosto. */
+@media (max-width: 340px) {
+  .rejilla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 240px) {
+  .rejilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -251,6 +251,14 @@ describe('TableList e Insignia', () => {
     expect(screen.getByText('Auditorio Principal')).toHaveAttribute('data-etiqueta', 'Ambiente')
   })
 
+  it('desplazable: el contenedor es una región con nombre que recibe el foco; sin la opción no añade una parada de Tab', () => {
+    const { rerender } = render(<TableList titulo="Préstamos" columnas={columnas} filas={filas} />)
+    expect(screen.queryByRole('region', { name: 'Préstamos' })).not.toBeInTheDocument()
+
+    rerender(<TableList titulo="Préstamos" columnas={columnas} filas={filas} desplazable />)
+    expect(screen.getByRole('region', { name: 'Préstamos' })).toHaveAttribute('tabindex', '0')
+  })
+
   it('estado vacío: muestra el texto en lugar de filas', () => {
     render(
       <TableList

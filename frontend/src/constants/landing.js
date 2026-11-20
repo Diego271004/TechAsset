@@ -7,6 +7,14 @@ export const LANDING = Object.freeze({
     resaltado: 'camino',
     despues: '.',
     lema: 'TechAsset registra dónde está cada laptop, monitor o proyector de Innovatech: quién lo tiene, desde cuándo y cuándo vuelve.',
+    hecho: 'Siete categorías de equipos, cuatro estados y tres roles en un solo inventario.',
+  },
+  estante: {
+    descripcion:
+      'Un estante con doce equipos del inventario de prueba. Cada hueco dice si el equipo está disponible, prestado, vencido, en mantenimiento o dado de baja, y cambia cuando alguien lo presta o lo devuelve.',
+    reposo: 'Así parte el inventario de prueba.',
+    pausar: 'Pausar movimiento',
+    reanudar: 'Reanudar movimiento',
   },
   equipoDeEjemplo: {
     codigo: 'INV-0042',
@@ -57,6 +65,39 @@ export const LANDING = Object.freeze({
           'Al devolverlo se anota cómo regresó. El equipo vuelve a Disponible y todo el recorrido queda en el historial de movimientos.',
       },
     ],
+  },
+  dentro: {
+    titulo: 'El sistema por dentro.',
+    detalle: 'Lo que ve cada rol al entrar, con las filas del inventario de prueba del proyecto.',
+    inventario: {
+      titulo: 'Cada equipo, con su estado.',
+      filas: [
+        ['INV-0001', 'Laptop Latitude 5440', 'Disponible'],
+        ['INV-0002', 'Laptop ThinkPad E14', 'Prestado'],
+        ['INV-0005', 'Laptop ThinkPad L14', 'Mantenimiento'],
+        ['INV-0007', 'PC OptiPlex 7010', 'Disponible'],
+        ['INV-0006', 'Laptop Inspiron 15', 'Baja'],
+      ],
+    },
+    estados: {
+      titulo: 'Cuántos hay de cada estado.',
+      filas: [
+        ['Disponible', 18],
+        ['Prestado', 6],
+        ['Mantenimiento', 3],
+        ['Baja', 3],
+      ],
+      nota: 'El Administrador y el Responsable de Tecnología ven este resumen al iniciar sesión.',
+    },
+    reglas: {
+      titulo: 'Las reglas responden en el momento.',
+      ejemplos: [
+        ['RN-01', 'Ese equipo ya tiene un préstamo activo.'],
+        ['RN-02', 'El equipo está en mantenimiento y no se puede prestar.'],
+        ['RN-04', 'La fecha de devolución debe ser posterior a la fecha de préstamo.'],
+      ],
+    },
+    movimientos: { titulo: 'Todo queda en el historial.' },
   },
   reglas: {
     titulo: 'Las reglas viven en el sistema, no en la memoria de alguien.',

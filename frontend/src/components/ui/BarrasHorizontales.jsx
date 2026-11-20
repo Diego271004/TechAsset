@@ -46,6 +46,7 @@ export default function BarrasHorizontales({
           columnas={columnasDeTabla}
           filas={filasDeTabla}
           claveFila="clave"
+          desplazable
         />
       ) : (
         <ul className={estilos.lista}>

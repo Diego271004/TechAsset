@@ -21,7 +21,7 @@
 }
 
 .tabla th {
-  padding: var(--espacio-2);
+  padding: 12px 12px;
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -48,7 +48,7 @@
 }
 
 .tabla td {
-  padding: var(--espacio-2);
+  padding: 12px 12px;
   color: var(--color-texto-suave);
   overflow-wrap: break-word; /* una palabra no se parte a mitad salvo que no quepa en la tarjeta */
   border-bottom: 1px solid var(--color-borde);
@@ -63,6 +63,13 @@
   white-space: nowrap;
 }
 
+/* Un nombre de persona cabe en dos líneas como mucho: sin un mínimo la columna se quedaba con el ancho que sobraba y lo partía en tres. */
+@media (min-width: 768px) {
+  .tabla td[data-etiqueta='Nombre'] {
+    min-width: 13rem;
+  }
+}
+
 .tabla tbody tr:last-child td {
   border-bottom: 0;
 }
@@ -71,6 +78,8 @@
   text-align: center;
 }
 
+/* En móvil cada fila es una tarjeta de dos columnas: el dato principal arriba y a todo el ancho, las etiquetas pequeñas sobre cada
+   valor, los textos largos a todo el ancho y las acciones al final. Es más corta que una etiqueta y un valor por línea. */
 @media (max-width: 767px) {
   .tabla thead {
     position: absolute;
@@ -80,33 +89,84 @@
     clip: rect(0 0 0 0);
   }
 
+  /* Las tarjetas llevan su propio borde: el marco de la tabla sobra. */
+  .contenedor {
+    overflow: visible;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
   .tabla,
-  .tabla tbody,
-  .tabla tr,
-  .tabla td {
+  .tabla tbody {
     display: block;
     width: 100%;
   }
 
   .tabla tr {
-    border-bottom: 8px solid var(--color-fondo);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px var(--espacio-2);
+    padding: var(--espacio-2);
+    margin: 0 0 var(--espacio-1);
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-tarjeta);
   }
 
   .tabla tr:last-child {
-    border-bottom: 0;
+    margin-bottom: 0;
   }
 
   .tabla td {
     display: flex;
-    gap: var(--espacio-1);
-    justify-content: space-between;
+    flex-direction: column;
+    gap: 2px;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 4px 0;
     border-bottom: 0;
   }
 
   .tabla td::before {
-    content: attr(data-etiqueta);
+    font-size: 0.75rem;
     font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    content: attr(data-etiqueta);
     color: var(--texto-marino);
+  }
+
+  /* El primer dato identifica la fila: va sin etiqueta, destacado y a todo el ancho. Las acciones, al final y sin etiqueta. */
+  .tabla td:first-child,
+  .tabla td:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .tabla td:first-child {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--color-texto);
+  }
+
+  .tabla td:first-child::before,
+  .tabla td[data-etiqueta='Acciones']::before {
+    display: none;
+  }
+
+  .tabla td[data-etiqueta='Acciones'] {
+    padding-top: var(--espacio-1);
+    margin-top: 4px;
+    border-top: 1px solid var(--color-borde);
+  }
+
+  /* Textos largos: ocupan toda la fila. */
+  .tabla td[data-etiqueta='Correo'],
+  .tabla td[data-etiqueta='Equipo'],
+  .tabla td[data-etiqueta='Persona'],
+  .tabla td[data-etiqueta='Fechas'],
+  .tabla td[data-etiqueta='Nombre'] {
+    grid-column: 1 / -1;
   }
 }
 

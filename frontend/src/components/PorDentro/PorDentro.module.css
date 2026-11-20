@@ -1,0 +1,156 @@
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--espacio-3);
+}
+
+.ficha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  min-width: 0;
+  padding: var(--espacio-3);
+  background: var(--color-superficie);
+  border: 2px solid var(--color-texto);
+  border-radius: var(--radio-tarjeta);
+}
+
+.ficha h3 {
+  margin: 0;
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+}
+
+.inventario {
+  grid-column: span 7;
+}
+
+.estados {
+  grid-column: span 5;
+}
+
+.reglas {
+  grid-column: span 5;
+  color: var(--color-sobre-oscuro);
+  background: var(--color-menu);
+}
+
+.reglas h3 {
+  color: var(--color-sobre-oscuro);
+}
+
+.historial {
+  grid-column: span 7;
+}
+
+.filas,
+.barras,
+.respuestas,
+.movimientos {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.filas li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--espacio-2);
+  align-items: center;
+  min-height: 48px;
+  border-top: 1px solid var(--color-borde);
+}
+
+.nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barras li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) 2rem;
+  gap: var(--espacio-2);
+  align-items: center;
+  min-height: 40px;
+}
+
+.barras b {
+  font-family: var(--fuente-titulo);
+  font-size: 1.25rem;
+  text-align: right;
+}
+
+.pista {
+  height: 14px;
+  background: var(--color-borde);
+}
+
+.barra {
+  display: block;
+  height: 100%;
+  background: var(--color-texto);
+}
+
+.nota {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--color-texto-suave);
+}
+
+/* Cada regla responde con el mismo mensaje que muestra el sistema, con el código de la regla al lado. */
+.respuestas li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--espacio-2);
+  align-items: baseline;
+  padding: 14px 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-sobre-oscuro) 30%, transparent);
+}
+
+.respuestas :global(.codigo) {
+  color: var(--color-sobre-oscuro);
+}
+
+.movimientos li {
+  padding: 12px 14px;
+  margin-left: -14px;
+  border-left: 4px solid transparent;
+  transition:
+    background-color 400ms ease,
+    border-color 400ms ease;
+}
+
+.movimientos li[data-ultimo='si'] {
+  background: var(--fondo-aviso);
+  border-left-color: var(--color-acento);
+}
+
+/* En pantallas angostas (o con el texto muy ampliado) el nombre y el estado no caben en una línea: el nombre pasa a ocupar su propia línea. */
+@media (max-width: 560px) {
+  .filas li {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 8px 0;
+  }
+
+  .nombre {
+    white-space: normal;
+  }
+
+  .filas li > :last-child {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 860px) {
+  .inventario,
+  .estados,
+  .reglas,
+  .historial {
+    grid-column: 1 / -1;
+  }
+
+  .barras li {
+    grid-template-columns: 6.5rem minmax(0, 1fr) 2rem;
+  }
+}
