@@ -122,12 +122,11 @@ export default function MarcaAnimada({
         </span>
       )}
 
-      {/* Botón visible de pausa/reanudación */}
+      {/* Botón visible de pausa/reanudación (solo aria-label que cambia con el estado, sin aria-pressed) */}
       {mostrarBotonPausa && !reducedMotion && (
         <button
           type="button"
           className={estilos.botonPausa}
-          aria-pressed={pausada}
           aria-label={textoBoton}
           onClick={() => setPausada((p) => !p)}
         >

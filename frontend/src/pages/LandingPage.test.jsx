@@ -3,6 +3,8 @@ import { act, fireEvent, screen, within } from '@testing-library/react'
 import { CATEGORIAS } from '../constants/categorias.js'
 import { ESTANTE, MOVIMIENTOS_DEL_ESTANTE, estanteEnElPaso } from '../constants/estanteria.js'
 import { LANDING } from '../constants/landing.js'
+import { MENSAJES } from '../constants/messages.js'
+import { TEXTOS_MARCA } from '../constants/marca.js'
 import { renderEnRuta } from '../test/utils.jsx'
 import LandingPage from './LandingPage.jsx'
 
@@ -248,20 +250,28 @@ describe('LandingPage: el pasaporte', () => {
 })
 
 describe('LandingPage: identidad, accesibilidad y demo interactiva (Fase 9)', () => {
-  it('el hero incluye la marca animada con botón visible de pausa', async () => {
+  it('el hero incluye la marca animada con botón visible de pausa con nombre accesible sin aria-pressed', async () => {
     mostrar()
     const botonPausa = screen.getAllByRole('button', { name: 'Pausar animación de la marca' })[0]
     expect(botonPausa).toBeInTheDocument()
-    expect(botonPausa).toHaveAttribute('aria-pressed', 'false')
+    expect(botonPausa).not.toHaveAttribute('aria-pressed')
 
     fireEvent.click(botonPausa)
-    expect(botonPausa).toHaveAttribute('aria-pressed', 'true')
+    expect(botonPausa).not.toHaveAttribute('aria-pressed')
+    expect(
+      screen.getAllByRole('button', { name: 'Reanudar animación de la marca' })[0],
+    ).toBeInTheDocument()
   })
 
   it('la cabecera expone el selector de tamaño de letra y el de tema', () => {
     mostrar()
     expect(screen.getByRole('group', { name: 'Tamaño de letra' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /modo/i })).toBeInTheDocument()
+  })
+
+  it('el texto de la regla RN-02 en la demo contiene la frase oficial de messages.js', () => {
+    expect(TEXTOS_MARCA.demo.anuncioMantenimiento).toContain(MENSAJES.equipoEnMantenimiento)
+    expect(TEXTOS_MARCA.demo.reglaRN02Mensaje).toContain(MENSAJES.equipoEnMantenimiento)
   })
 
   it('demo interactiva: ciclo de pedir, aprobar y devolver un equipo', async () => {
@@ -299,9 +309,7 @@ describe('LandingPage: identidad, accesibilidad y demo interactiva (Fase 9)', ()
     const alerta = screen.getByTestId('alerta-rn02')
     expect(alerta).toBeInTheDocument()
     expect(within(alerta).getByText(/Regla RN-02 aplicada/)).toBeInTheDocument()
-    expect(
-      within(alerta).getByText(/El equipo está en mantenimiento y no se puede prestar/),
-    ).toBeInTheDocument()
+    expect(within(alerta).getByText(new RegExp(MENSAJES.equipoEnMantenimiento))).toBeInTheDocument()
 
     // Restablecer limpia la alerta y regresa a Disponible
     fireEvent.click(within(demo).getByRole('button', { name: 'Restablecer etiqueta' }))
