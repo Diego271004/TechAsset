@@ -63,6 +63,13 @@
   white-space: nowrap;
 }
 
+/* Un nombre de persona cabe en dos líneas como mucho: sin un mínimo la columna se quedaba con el ancho que sobraba y lo partía en tres. */
+@media (min-width: 768px) {
+  .tabla td[data-etiqueta='Nombre'] {
+    min-width: 13rem;
+  }
+}
+
 .tabla tbody tr:last-child td {
   border-bottom: 0;
 }
