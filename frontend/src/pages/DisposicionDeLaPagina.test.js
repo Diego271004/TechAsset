@@ -69,6 +69,12 @@ describe('estante de la landing', () => {
     expect(estante).not.toMatch(/minmax\(\d+px/)
   })
 
+  it('el panel deja arriba un margen (al menos 40 px) para la etiqueta colgante: no tapa el código de ninguna celda', () => {
+    const relleno = regla(estante, '.armario').match(/padding:\s*(\d+)px/)
+    expect(relleno, 'el panel debe declarar su relleno en px').not.toBeNull()
+    expect(Number(relleno[1])).toBeGreaterThanOrEqual(40)
+  })
+
   it('la etiqueta que cuelga del panel es un adorno: no recibe el puntero', () => {
     expect(regla(estante, '.etiquetaColgante')).toContain('pointer-events: none')
   })

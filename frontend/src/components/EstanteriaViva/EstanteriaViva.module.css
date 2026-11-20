@@ -13,7 +13,7 @@
 .armario {
   position: relative;
   width: 100%;
-  padding: 14px 14px 12px;
+  padding: 44px 14px 12px; /* arriba, sitio para la etiqueta colgante: su parte inferior cae en este margen y no tapa el código de ninguna celda */
   color: var(--color-sobre-oscuro);
   background: var(--color-menu);
   border: 2px solid var(--color-texto);
