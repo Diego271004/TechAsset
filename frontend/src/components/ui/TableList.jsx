@@ -7,6 +7,7 @@ import estilos from './TableList.module.css'
  * tarjeta apilada (cada celda lleva su título en data-etiqueta), así que nunca hay desplazamiento horizontal.
  * Una columna con `ordenable` (el nombre de la columna en la API) es un botón en el encabezado que pide el orden al servidor
  * (`orden`, `direccion` y `alOrdenar(ordenable)`); el estado se anuncia con aria-sort y con una flecha.
+ * Con `desplazable` el contenedor es una región enfocable con el título como nombre (para tablas dentro de tarjetas estrechas).
  * Con `alActivarFila` toda la fila responde al puntero (el botón de la fila sigue siendo el camino del teclado).
  */
 export default function TableList({
@@ -19,9 +20,15 @@ export default function TableList({
   orden = '',
   direccion = 'asc',
   alOrdenar = null,
+  desplazable = false,
 }) {
+  // Una tabla que cabe en una tarjeta estrecha puede desplazarse a los lados: su contenedor debe poder recibir el foco para que el
+  // teclado la desplace (WCAG 2.1.1, regla axe scrollable-region-focusable) y tener nombre para el lector de pantalla.
+  const regionDesplazable = desplazable
+    ? { role: 'region', 'aria-label': titulo, tabIndex: 0 }
+    : undefined
   return (
-    <div className={estilos.contenedor}>
+    <div className={estilos.contenedor} {...regionDesplazable}>
       <table className={estilos.tabla}>
         <caption className={estilos.titulo}>{titulo}</caption>
         <thead>

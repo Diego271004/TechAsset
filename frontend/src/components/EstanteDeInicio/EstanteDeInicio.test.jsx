@@ -88,6 +88,8 @@ describe('EstanteDeInicio', () => {
     listarEquipos.mockResolvedValue({ tipo: RESULTADO.error })
     listarPrestamos.mockResolvedValue(exito([]))
     dibujar()
-    expect(await screen.findByText('No se pudo cargar el estado del inventario.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('No se pudo cargar el estado del inventario.'),
+    ).toBeInTheDocument()
   })
 })
