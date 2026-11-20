@@ -7,13 +7,14 @@
 #   TECHASSET_PGDATA  datos de la instancia PostgreSQL (por defecto ~/techasset-pg)
 #   TECHASSET_PGPORT  puerto de PostgreSQL           (por defecto 55432)
 #   TECHASSET_COPIA   copia del código para compilar (por defecto ~/techasset)
+#   TECHASSET_API_PUERTO  puerto de la API            (por defecto 5263)
 #   TECHASSET_REPO    carpeta del repositorio vista desde WSL (la fija demo.mjs)
 SEC="${TECHASSET_SEC:-$HOME/.techasset}"
 PGDATA_DIR="${TECHASSET_PGDATA:-$HOME/techasset-pg}"
 PGPORT="${TECHASSET_PGPORT:-55432}"
 COPIA="${TECHASSET_COPIA:-$HOME/techasset}"
 PGBIN=/usr/lib/postgresql/18/bin
-API_PUERTO=5263
+API_PUERTO="${TECHASSET_API_PUERTO:-5263}"
 export DOTNET_ROOT="$HOME/.dotnet" PATH="$HOME/.dotnet:$PATH" DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 
 falla() { echo "ERROR: $*" >&2; exit 1; }
