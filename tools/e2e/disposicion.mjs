@@ -78,6 +78,33 @@ function revisar({ dentroDe }) {
     return true;
   };
 
+  const recorte = (r, elemento, incluirPropio = false) => {
+    let izq = r.left;
+    let arr = r.top;
+    let der = r.right;
+    let aba = r.bottom;
+    for (let a = incluirPropio ? elemento : elemento.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (s.overflowX === "visible" && s.overflowY === "visible") continue;
+      const b = a.getBoundingClientRect();
+      if (s.overflowX !== "visible") {
+        izq = Math.max(izq, b.left);
+        der = Math.min(der, b.right);
+      }
+      if (s.overflowY !== "visible") {
+        arr = Math.max(arr, b.top);
+        aba = Math.min(aba, b.bottom);
+      }
+      if (der - izq < 2 || aba - arr < 2) return null;
+    }
+    return { left: izq, top: arr, width: der - izq, height: aba - arr };
+  };
+  const nuevaCaja = (dueno, tipo, r) => {
+    const v = recorte(r, dueno, tipo === "texto");
+    if (!v) return;
+    cajas.push({ dueno, tipo, x: v.left + scrollX, y: v.top + scrollY, w: v.width, h: v.height, ox: r.left + scrollX, oy: r.top + scrollY, ow: r.width, oh: r.height });
+  };
+
   // ---- Las cajas: cada línea de texto y cada control
   const cajas = [];
   const EXCLUIDOS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "OPTION", "TEXTAREA"]);
@@ -90,7 +117,7 @@ function revisar({ dentroDe }) {
     rango.selectNodeContents(nodo);
     for (const r of rango.getClientRects()) {
       if (r.width < 2 || r.height < 2) continue;
-      cajas.push({ dueno, tipo: "texto", x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height });
+      nuevaCaja(dueno, "texto", r);
     }
   }
   const CONTROLES = 'a[href], button, input:not([type="hidden"]), select, textarea, [role="button"], [role="switch"], [role="radio"], summary';
@@ -98,14 +125,14 @@ function revisar({ dentroDe }) {
   for (const c of controles) {
     const r = c.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) continue;
-    cajas.push({ dueno: c, tipo: "control", x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height });
+    nuevaCaja(c, "control", r);
   }
 
   for (const img of raiz.querySelectorAll('img:not([aria-hidden="true"]), [role="img"]')) {
     if (!visible(img) || img.closest(".saltar")) continue;
     const r = img.getBoundingClientRect();
     if (r.width < 8 || r.height < 8) continue;
-    cajas.push({ dueno: img, tipo: "imagen", x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height });
+    nuevaCaja(img, "imagen", r);
   }
 
   // ---- (a) cajas que se intersectan (salvo las anidadas: una dentro de la otra no es un choque)
@@ -142,7 +169,9 @@ function revisar({ dentroDe }) {
     if (caja.dueno.closest("[role='alertdialog'], [role='dialog']") !== null && !dentroDe) continue;
     for (const rec of recuadros) {
       if (rec.contains(caja.dueno) || caja.dueno.contains(rec)) continue;
-      const r = rec.getBoundingClientRect();
+      const visibleRec = recorte(rec.getBoundingClientRect(), rec);
+      if (!visibleRec) continue;
+      const r = { left: visibleRec.left, right: visibleRec.left + visibleRec.width, top: visibleRec.top, bottom: visibleRec.top + visibleRec.height };
       const dx = Math.min(caja.x + caja.w, r.right + scrollX) - Math.max(caja.x, r.left + scrollX);
       const dy = Math.min(caja.y + caja.h, r.bottom + scrollY) - Math.max(caja.y, r.top + scrollY);
       if (dx < 3 || dy < 3) continue;
@@ -171,17 +200,17 @@ function revisar({ dentroDe }) {
       const r = a.getBoundingClientRect();
       const fuera = (cx, cy, cw, ch, tol) => cx < r.left + scrollX - tol || cx + cw > r.right + scrollX + tol || cy < r.top + scrollY - tol || cy + ch > r.bottom + scrollY + tol;
       if (SCROLL.has(s.overflowX) || SCROLL.has(s.overflowY)) break; // un contenedor con desplazamiento propio: lo que sale se desplaza
-      if ((OCULTO.has(s.overflowX) || OCULTO.has(s.overflowY)) && fuera(caja.x, caja.y, caja.w, caja.h, 1)) {
+      if ((OCULTO.has(s.overflowX) || OCULTO.has(s.overflowY)) && fuera(caja.ox, caja.oy, caja.ow, caja.oh, 1)) {
         cortes.add(`(b) texto cortado por overflow en ${nombre(a)}: «${(caja.dueno.textContent || "").trim().slice(0, 30)}»`);
       }
       if (!recuadroRevisado && a.getBoundingClientRect().width > 0 && hayRecuadro(a) && a.tagName !== "MAIN" && r.width < ancho * 0.95) {
         recuadroRevisado = true;
-        if (fuera(caja.x, caja.y, caja.w, caja.h, 1.5)) cortes.add(`(b) texto fuera de su recuadro ${nombre(a)}: «${(caja.dueno.textContent || "").trim().slice(0, 30)}»`);
+        if (fuera(caja.ox, caja.oy, caja.ow, caja.oh, 1.5)) cortes.add(`(b) texto fuera de su recuadro ${nombre(a)}: «${(caja.dueno.textContent || "").trim().slice(0, 30)}»`);
       }
     }
   }
   for (const e of raiz.querySelectorAll("*")) {
-    if (!visible(e)) continue;
+    if (!visible(e) || !recorte(e.getBoundingClientRect(), e) || e.clientWidth <= 2) continue;
     const s = getComputedStyle(e);
     if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 && (OCULTO.has(s.overflowX) || s.textOverflow === "ellipsis") && !e.matches(".solo-lector")) {
       cortes.add(`(b) scrollWidth ${e.scrollWidth} > clientWidth ${e.clientWidth} con texto cortado en ${nombre(e)}`);
@@ -216,7 +245,7 @@ function revisar({ dentroDe }) {
 
   // ---- (d) el centro de cada control no lo tapa otro elemento (al final: desplaza la página)
   for (const c of controles) {
-    if (getComputedStyle(c).pointerEvents === "none") continue;
+    if (getComputedStyle(c).pointerEvents === "none" || !recorte(c.getBoundingClientRect(), c)) continue;
     c.scrollIntoView({ block: "center", inline: "center" });
     const r = c.getBoundingClientRect();
     const cx = r.left + r.width / 2;
