@@ -24,7 +24,7 @@ const CATEGORIAS_DEL_PANEL = [
 ]
 
 export default function LoginPage({ duracionEscaneo = 450 }) {
-  const { sesion, sesionTerminada } = useAuth()
+  const { sesion, sesionTerminada, mensajeDeSesion } = useAuth()
   const reducedMotion = useMovimientoReducido()
   const [escaneando, setEscaneando] = useState(false)
 
@@ -54,7 +54,7 @@ export default function LoginPage({ duracionEscaneo = 450 }) {
             <p className={estilos.subtitulo}>{TEXTOS.subtituloLogin}</p>
 
             {sesionTerminada && !form.alerta && (
-              <AlertMessage tipo="info">{MENSAJES.sesionTerminada}</AlertMessage>
+              <AlertMessage tipo="info">{mensajeDeSesion ?? MENSAJES.sesionTerminada}</AlertMessage>
             )}
             {form.alerta && (
               <AlertMessage tipo={form.alerta.tipo}>{form.alerta.mensaje}</AlertMessage>

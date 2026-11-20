@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { MENSAJES_DE_SESION } from '../constants/messages.js'
 import { registrarSesionExpirada } from '../services/apiClient.js'
 import {
   borrarBorradores,
@@ -9,15 +10,21 @@ import {
 
 const AuthContext = createContext(null)
 
+// Mensajes que la API puede dar al terminar la sesión y que el login muestra en lugar del genérico. Solo los de la fuente única
+// de mensajes: cualquier otro texto del servidor se ignora y se usa «Tu sesión terminó».
+const MENSAJES_QUE_SE_MUESTRAN = new Set(Object.values(MENSAJES_DE_SESION))
+
 export function AuthProvider({ children }) {
   const [sesion, setSesion] = useState(() => leerSesion())
   const [sesionTerminada, setSesionTerminada] = useState(false)
+  const [mensajeDeSesion, setMensajeDeSesion] = useState(null) // por qué terminó, si la API lo dijo (p. ej. duración máxima)
   // Quien cierra su sesión vuelve a la landing; quien nunca entró, o cuya sesión venció, va al login.
   const [salidaVoluntaria, setSalidaVoluntaria] = useState(false)
 
   const iniciarSesion = useCallback((nuevaSesion) => {
     guardarSesion(nuevaSesion)
     setSesionTerminada(false)
+    setMensajeDeSesion(null)
     setSalidaVoluntaria(false)
     setSesion(nuevaSesion)
   }, [])
@@ -30,8 +37,9 @@ export function AuthProvider({ children }) {
   }, [])
 
   useEffect(() => {
-    registrarSesionExpirada(() => {
+    registrarSesionExpirada((mensaje) => {
       borrarSesion()
+      setMensajeDeSesion(MENSAJES_QUE_SE_MUESTRAN.has(mensaje) ? mensaje : null)
       setSesionTerminada(true)
       setSesion(null)
     })
@@ -39,8 +47,15 @@ export function AuthProvider({ children }) {
   }, [])
 
   const valor = useMemo(
-    () => ({ sesion, sesionTerminada, salidaVoluntaria, iniciarSesion, cerrarSesion }),
-    [sesion, sesionTerminada, salidaVoluntaria, iniciarSesion, cerrarSesion],
+    () => ({
+      sesion,
+      sesionTerminada,
+      mensajeDeSesion,
+      salidaVoluntaria,
+      iniciarSesion,
+      cerrarSesion,
+    }),
+    [sesion, sesionTerminada, mensajeDeSesion, salidaVoluntaria, iniciarSesion, cerrarSesion],
   )
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
 }
