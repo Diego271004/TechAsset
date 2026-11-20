@@ -172,13 +172,13 @@ describe('LandingPage: el estante vivo de la portada', () => {
     expect(celdas()[3]).toHaveAttribute('data-situacion', 'prestado')
     expect(celdas()[3]).toHaveAttribute('data-cambio', 'si')
 
+    // El estado del botón lo dice su nombre accesible («Pausar movimiento» ↔ «Reanudar movimiento»), no aria-pressed.
     const pausa = screen.getByRole('button', { name: LANDING.estante.pausar })
-    expect(pausa).toHaveAttribute('aria-pressed', 'false')
+    expect(pausa).not.toHaveAttribute('aria-pressed')
     fireEvent.click(pausa)
-    expect(screen.getByRole('button', { name: LANDING.estante.reanudar })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    const reanudar = screen.getByRole('button', { name: LANDING.estante.reanudar })
+    expect(reanudar).not.toHaveAttribute('aria-pressed')
+    expect(screen.queryByRole('button', { name: LANDING.estante.pausar })).not.toBeInTheDocument()
     act(() => vi.advanceTimersByTime(20000))
     expect(celdas()[1]).toHaveAttribute('data-situacion', 'vencido')
   })

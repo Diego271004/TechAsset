@@ -46,7 +46,8 @@ export default function EstanteriaViva({ paso, pausado, alternarPausa }) {
         </ul>
         <p className={estilos.ultimo}>{movimiento ? movimiento.frase : LANDING.estante.reposo}</p>
       </div>
-      <Button variante="secundario" onClick={alternarPausa} aria-pressed={pausado}>
+      {/* Sin aria-pressed: el nombre ya cambia entre «Pausar» y «Reanudar»; con las dos cosas el lector lo diría dos veces. */}
+      <Button variante="secundario" onClick={alternarPausa}>
         {pausado ? LANDING.estante.reanudar : LANDING.estante.pausar}
       </Button>
     </div>
