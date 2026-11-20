@@ -95,6 +95,19 @@ describe('lo que crece con la letra tiene sitio para crecer', () => {
   })
 })
 
+describe('las ayudas ilustradas envuelven solas, sin puntos de corte en px', () => {
+  const ayudas = css('components/ayuda/Ayudas.module.css')
+
+  it('el código patrimonial y la leyenda de estados usan flex con wrap (no una rejilla de ancho fijo)', () => {
+    for (const selector of ['.codigo', '.filaLeyenda']) {
+      const reglaDe = regla(ayudas, selector)
+      expect(reglaDe, selector).toContain('display: flex')
+      expect(reglaDe, selector).toContain('flex-wrap: wrap')
+    }
+    expect(ayudas).not.toMatch(/grid-template-columns: 11rem/)
+  })
+})
+
 describe('el movimiento de la marca solo vive donde la guía lo permite', () => {
   /** Todos los .jsx del proyecto que NO son pruebas. */
   const archivos = (carpeta) =>
