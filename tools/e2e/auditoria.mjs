@@ -40,6 +40,8 @@ function revisar() {
   for (const e of document.querySelectorAll("main *")) {
     const r = e.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue;
+    // El texto solo para lectores de pantalla (clase solo-lector) y los títulos de tabla (caption) se recortan a propósito.
+    if (e.classList.contains("solo-lector") || e.tagName === "CAPTION") continue;
     const estilo = getComputedStyle(e);
     if (estilo.visibility === "hidden" || estilo.display === "none") continue;
     // Se sale del borde derecho de la ventana (salvo lo que tiene su propio scroll horizontal).
