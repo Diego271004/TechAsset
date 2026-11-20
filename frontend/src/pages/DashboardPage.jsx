@@ -116,6 +116,43 @@ function DashboardDeGestion() {
     valor: area.totalPrestamos,
   }))
 
+  const graficos = [
+    {
+      area: estilos.porEstado,
+      titulo: TEXTOS_DASHBOARD.tituloEstado,
+      unidad: 'equipos',
+      filas: filasEstado,
+      columnas: [
+        { clave: 'estado', titulo: TEXTOS_DASHBOARD.columnaEstado },
+        { clave: 'valor', titulo: TEXTOS_DASHBOARD.columnaEquipos, alineacion: 'derecha' },
+      ],
+    },
+    {
+      area: estilos.masUtilizados,
+      titulo: TEXTOS_DASHBOARD.tituloMasUtilizados,
+      nota: TEXTOS_DASHBOARD.notaS20,
+      unidad: 'préstamos',
+      filas: filasUtilizados,
+      columnas: [
+        { clave: 'codigoPatrimonial', titulo: TEXTOS_DASHBOARD.columnaEquipo },
+        { clave: 'nombre', titulo: 'Nombre' },
+        { clave: 'categoria', titulo: TEXTOS_DASHBOARD.columnaCategoria },
+        { clave: 'valor', titulo: TEXTOS_DASHBOARD.columnaPrestamos, alineacion: 'derecha' },
+      ],
+    },
+    {
+      area: estilos.porArea,
+      titulo: TEXTOS_DASHBOARD.tituloPorArea,
+      nota: TEXTOS_DASHBOARD.notaS20,
+      unidad: 'préstamos',
+      filas: filasAreas,
+      columnas: [
+        { clave: 'area', titulo: TEXTOS_DASHBOARD.columnaArea },
+        { clave: 'valor', titulo: TEXTOS_DASHBOARD.columnaPrestamos, alineacion: 'derecha' },
+      ],
+    },
+  ]
+
   return (
     <>
       <EstanteDeInicio />
@@ -125,43 +162,11 @@ function DashboardDeGestion() {
         columnas={3}
       />
       <div className={estilos.graficos}>
-        <div className={estilos.porEstado}>
-          <BarrasHorizontales
-            titulo={TEXTOS_DASHBOARD.tituloEstado}
-            unidad="equipos"
-            filas={filasEstado}
-            columnasDeTabla={[
-              { clave: 'estado', titulo: TEXTOS_DASHBOARD.columnaEstado },
-              { clave: 'valor', titulo: TEXTOS_DASHBOARD.columnaEquipos, alineacion: 'derecha' },
-            ]}
-          />
-        </div>
-        <div className={estilos.masUtilizados}>
-          <BarrasHorizontales
-            titulo={TEXTOS_DASHBOARD.tituloMasUtilizados}
-            nota={TEXTOS_DASHBOARD.notaS20}
-            unidad="préstamos"
-            filas={filasUtilizados}
-            columnasDeTabla={[
-              { clave: 'codigoPatrimonial', titulo: TEXTOS_DASHBOARD.columnaEquipo },
-              { clave: 'nombre', titulo: 'Nombre' },
-              { clave: 'categoria', titulo: TEXTOS_DASHBOARD.columnaCategoria },
-              { clave: 'valor', titulo: TEXTOS_DASHBOARD.columnaPrestamos, alineacion: 'derecha' },
-            ]}
-          />
-        </div>
-        <div className={estilos.porArea}>
-          <BarrasHorizontales
-            titulo={TEXTOS_DASHBOARD.tituloPorArea}
-            nota={TEXTOS_DASHBOARD.notaS20}
-            unidad="préstamos"
-            filas={filasAreas}
-            columnasDeTabla={[
-              { clave: 'area', titulo: TEXTOS_DASHBOARD.columnaArea },
-              { clave: 'valor', titulo: TEXTOS_DASHBOARD.columnaPrestamos, alineacion: 'derecha' },
-            ]}
-          />
-        </div>
+        {graficos.map(({ area, columnas, ...grafico }) => (
+          <div key={grafico.titulo} className={area}>
+            <BarrasHorizontales {...grafico} columnasDeTabla={columnas} />
+          </div>
+        ))}
       </div>
     </>
   )
