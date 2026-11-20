@@ -225,6 +225,13 @@
   padding: var(--espacio-4);
 }
 
+/* Con el menú abierto en un portátil (1280 px) las tablas necesitan el ancho: el relleno lateral baja de 32 a 24 px. */
+@media (min-width: 768px) and (max-width: 1439px) {
+  .contenido {
+    padding-inline: var(--espacio-3);
+  }
+}
+
 @media (min-width: 768px) {
   .menu[data-colapsado='true'] {
     width: var(--ancho-menu-colapsado);

@@ -7,14 +7,17 @@
   margin-bottom: var(--espacio-2);
 }
 
+/* La búsqueda se estira y los filtros se encogen: búsqueda y hasta tres filtros caben en una sola fila a 1280 px con el menú abierto. */
 .busqueda {
-  width: 100%;
+  flex: 1 1 240px;
+  min-width: 200px;
   max-width: 440px;
 }
 
 .filtro {
-  width: 100%;
-  max-width: 220px;
+  flex: 0 1 215px;
+  min-width: 150px;
+  max-width: 240px;
 }
 
 /* «Ordenar por» solo se ve donde los encabezados de la tabla no están (en el móvil la tabla se vuelve tarjetas). */
@@ -27,8 +30,16 @@
     display: block;
   }
 
-  .busqueda,
+  .busqueda {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  /* Los filtros van de dos en dos (fechas, estado, categoría), no uno por línea. */
   .filtro {
+    flex: 1 1 calc(50% - var(--espacio-1));
+    min-width: min(140px, 100%);
     max-width: none;
   }
 }

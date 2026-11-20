@@ -144,9 +144,12 @@ describe('objetivos táctiles de 44 px', () => {
 
 describe('listados en móvil', () => {
   it('cada registro se separa del siguiente con una banda visible, no con una línea de 1 px', () => {
-    expect(css('components/ui/TableList.module.css')).toMatch(
-      /\.tabla tr \{[^}]*border-bottom: 8px solid var\(--color-fondo\)/,
-    )
+    // Cada registro es una tarjeta con su borde y 8 px de aire hasta la siguiente (no una línea de 1 px).
+    const tarjeta = css('components/ui/TableList.module.css')
+      .match(/\.tabla tr \{[^}]*\}/g)
+      ?.at(-1)
+    expect(tarjeta).toMatch(/border: 1px solid var\(--color-borde\)/)
+    expect(tarjeta).toMatch(/margin: 0 0 var\(--espacio-1\)/)
   })
 
   it('el botón del encabezado de un listado puede partir su texto en lugar de salirse de la pantalla', () => {

@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import EstanteDeInicio from '../components/EstanteDeInicio/EstanteDeInicio.jsx'
 import GrupoDeIndicadores from '../components/GrupoDeIndicadores/GrupoDeIndicadores.jsx'
 import BarrasHorizontales from '../components/ui/BarrasHorizontales.jsx'
 import AvisoDeError from '../components/AvisoDeError/AvisoDeError.jsx'
@@ -117,43 +118,50 @@ function DashboardDeGestion() {
 
   return (
     <>
+      <EstanteDeInicio />
       <GrupoDeIndicadores
         indicadores={indicadoresDeGestion(datos)}
         etiqueta={TEXTOS_DASHBOARD.etiquetaIndicadores}
         columnas={3}
       />
       <div className={estilos.graficos}>
-        <BarrasHorizontales
-          titulo={TEXTOS_DASHBOARD.tituloEstado}
-          unidad="equipos"
-          filas={filasEstado}
-          columnasDeTabla={[
-            { clave: 'estado', titulo: TEXTOS_DASHBOARD.columnaEstado },
-            { clave: 'valor', titulo: TEXTOS_DASHBOARD.columnaEquipos, alineacion: 'derecha' },
-          ]}
-        />
-        <BarrasHorizontales
-          titulo={TEXTOS_DASHBOARD.tituloMasUtilizados}
-          nota={TEXTOS_DASHBOARD.notaS20}
-          unidad="préstamos"
-          filas={filasUtilizados}
-          columnasDeTabla={[
-            { clave: 'codigoPatrimonial', titulo: TEXTOS_DASHBOARD.columnaEquipo },
-            { clave: 'nombre', titulo: 'Nombre' },
-            { clave: 'categoria', titulo: TEXTOS_DASHBOARD.columnaCategoria },
-            { clave: 'valor', titulo: TEXTOS_DASHBOARD.columnaPrestamos, alineacion: 'derecha' },
-          ]}
-        />
-        <BarrasHorizontales
-          titulo={TEXTOS_DASHBOARD.tituloPorArea}
-          nota={TEXTOS_DASHBOARD.notaS20}
-          unidad="préstamos"
-          filas={filasAreas}
-          columnasDeTabla={[
-            { clave: 'area', titulo: TEXTOS_DASHBOARD.columnaArea },
-            { clave: 'valor', titulo: TEXTOS_DASHBOARD.columnaPrestamos, alineacion: 'derecha' },
-          ]}
-        />
+        <div className={estilos.porEstado}>
+          <BarrasHorizontales
+            titulo={TEXTOS_DASHBOARD.tituloEstado}
+            unidad="equipos"
+            filas={filasEstado}
+            columnasDeTabla={[
+              { clave: 'estado', titulo: TEXTOS_DASHBOARD.columnaEstado },
+              { clave: 'valor', titulo: TEXTOS_DASHBOARD.columnaEquipos, alineacion: 'derecha' },
+            ]}
+          />
+        </div>
+        <div className={estilos.masUtilizados}>
+          <BarrasHorizontales
+            titulo={TEXTOS_DASHBOARD.tituloMasUtilizados}
+            nota={TEXTOS_DASHBOARD.notaS20}
+            unidad="préstamos"
+            filas={filasUtilizados}
+            columnasDeTabla={[
+              { clave: 'codigoPatrimonial', titulo: TEXTOS_DASHBOARD.columnaEquipo },
+              { clave: 'nombre', titulo: 'Nombre' },
+              { clave: 'categoria', titulo: TEXTOS_DASHBOARD.columnaCategoria },
+              { clave: 'valor', titulo: TEXTOS_DASHBOARD.columnaPrestamos, alineacion: 'derecha' },
+            ]}
+          />
+        </div>
+        <div className={estilos.porArea}>
+          <BarrasHorizontales
+            titulo={TEXTOS_DASHBOARD.tituloPorArea}
+            nota={TEXTOS_DASHBOARD.notaS20}
+            unidad="préstamos"
+            filas={filasAreas}
+            columnasDeTabla={[
+              { clave: 'area', titulo: TEXTOS_DASHBOARD.columnaArea },
+              { clave: 'valor', titulo: TEXTOS_DASHBOARD.columnaPrestamos, alineacion: 'derecha' },
+            ]}
+          />
+        </div>
       </div>
     </>
   )

@@ -47,7 +47,7 @@
   --radio-modal: 8px;
   --radio-completo: 999px; /* solo avatares e interruptores */
   --grosor-foco: 3px;
-  --ancho-menu: 260px;
+  --ancho-menu: 240px;
   --ancho-menu-colapsado: 80px;
   --alto-barra-superior: 64px;
   --duracion-transicion: 150ms; /* hover, foco, paneles y avisos: 120 a 160 ms, sin movimiento con prefers-reduced-motion */
