@@ -1,5 +1,10 @@
+import { MENSAJES } from './messages.js'
+
 // Textos y constantes de identidad de marca de TechAsset (Fase 9).
 // Todos los textos nuevos de marca van aquí, sin modificar constants/messages.js.
+const CONSEJO_RN02 = 'Elige otro equipo, o pide a Tecnología que lo regrese a Disponible.'
+const MENSAJE_COMPLETO_RN02 = `${MENSAJES.equipoEnMantenimiento} ${CONSEJO_RN02}`
+
 export const TEXTOS_MARCA = Object.freeze({
   nombre: 'TechAsset',
   lema: 'Por Innovatech Solutions',
@@ -23,10 +28,8 @@ export const TEXTOS_MARCA = Object.freeze({
     anuncioSolicitado: 'Equipo INV-0042 solicitado. Estado: Pendiente de aprobación.',
     anuncioPrestado: 'Préstamo de INV-0042 aprobado. Estado: Prestado.',
     anuncioDevuelto: 'Equipo INV-0042 devuelto con observaciones. Estado: Disponible.',
-    anuncioMantenimiento:
-      'Regla RN-02: El equipo está en mantenimiento y no se puede prestar. Elige otro equipo, o pide a Tecnología que lo regrese a Disponible.',
+    anuncioMantenimiento: `Regla RN-02: ${MENSAJE_COMPLETO_RN02}`,
     reglaRN02Titulo: 'Regla RN-02 aplicada',
-    reglaRN02Mensaje:
-      'El equipo está en mantenimiento y no se puede prestar. Elige otro equipo, o pide a Tecnología que lo regrese a Disponible.',
+    reglaRN02Mensaje: MENSAJE_COMPLETO_RN02,
   },
 })

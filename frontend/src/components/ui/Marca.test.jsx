@@ -47,16 +47,17 @@ describe('Componente Marca (estática)', () => {
 })
 
 describe('Componente MarcaAnimada', () => {
-  it('renderiza la etiqueta animada y el botón visible de pausa', () => {
+  it('renderiza la etiqueta animada y el botón visible de pausa con nombre accesible sin aria-pressed', () => {
     render(<MarcaAnimada />)
     const boton = screen.getByRole('button', { name: TEXTOS_MARCA.pausarAnimacion })
     expect(boton).toBeInTheDocument()
-    expect(boton).toHaveAttribute('aria-pressed', 'false')
+    expect(boton).not.toHaveAttribute('aria-pressed')
 
-    // Al pulsar pausa, el estado y el texto cambian
+    // Al pulsar pausa, el estado y el nombre accesible cambian sin duplicar estados con aria-pressed
     fireEvent.click(boton)
-    expect(boton).toHaveAttribute('aria-pressed', 'true')
+    expect(boton).not.toHaveAttribute('aria-pressed')
     expect(screen.getByRole('button', { name: TEXTOS_MARCA.reanudarAnimacion })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: TEXTOS_MARCA.pausarAnimacion })).toBeNull()
     expect(screen.getByTestId('marca-animada-contenedor').className).toMatch(/pausado/)
   })
 

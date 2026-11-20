@@ -71,14 +71,14 @@ describe('Login: contenido', () => {
     expect(logo.tagName.toLowerCase()).toBe('svg')
   })
 
-  it('el panel izquierdo incluye la marca animada con botón visible de pausa', async () => {
+  it('el panel izquierdo incluye la marca animada con botón visible de pausa con nombre accesible sin aria-pressed', async () => {
     mostrar()
     const botonPausa = screen.getByRole('button', { name: 'Pausar animación de la marca' })
     expect(botonPausa).toBeInTheDocument()
-    expect(botonPausa).toHaveAttribute('aria-pressed', 'false')
+    expect(botonPausa).not.toHaveAttribute('aria-pressed')
 
     await userEvent.click(botonPausa)
-    expect(botonPausa).toHaveAttribute('aria-pressed', 'true')
+    expect(botonPausa).not.toHaveAttribute('aria-pressed')
     expect(
       screen.getByRole('button', { name: 'Reanudar animación de la marca' }),
     ).toBeInTheDocument()
