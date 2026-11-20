@@ -1,0 +1,70 @@
+.bloque {
+  padding: var(--espacio-1);
+  margin-bottom: var(--espacio-1);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.titulo {
+  margin: 0 0 var(--espacio-1);
+  font-family: var(--fuente-titulo);
+  font-size: var(--tipo-etiqueta);
+  font-weight: 600;
+}
+
+.opciones {
+  display: grid;
+  gap: var(--espacio-1);
+}
+
+.opcion {
+  display: flex;
+  gap: var(--espacio-1);
+  align-items: center;
+  min-height: var(--alto-control);
+  padding: 0 var(--espacio-1);
+  font: inherit;
+  color: var(--color-texto);
+  text-align: left;
+  cursor: pointer;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-control);
+  border-radius: var(--radio);
+}
+
+.opcion:hover {
+  background: var(--fondo-libre-hover);
+}
+
+/* El elegido lleva borde grueso y fondo propios: no depende solo del color. */
+.opcion[aria-pressed='true'] {
+  font-weight: 700;
+  background: var(--fondo-seleccion);
+  border: 3px solid var(--color-primario);
+}
+
+.opcion:focus-visible {
+  outline: var(--grosor-foco) solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+/* La «A» de cada botón ya muestra el tamaño que ofrece. */
+.muestra {
+  display: inline-flex;
+  justify-content: center;
+  min-width: 1.75rem;
+  font-family: var(--fuente-titulo);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.normal .muestra {
+  font-size: 0.875rem;
+}
+
+.grande .muestra {
+  font-size: 1.125rem;
+}
+
+.muyGrande .muestra {
+  font-size: 1.375rem;
+}

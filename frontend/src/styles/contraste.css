@@ -1,0 +1,32 @@
+/* Alto contraste y colores forzados. Va DESPUÉS de tokens.css: respeta lo que la persona pide en su sistema operativo, sin botón propio.
+   - prefers-contrast: more (macOS, iOS, Android, Windows): bordes y texto secundario pasan a la tinta fuerte (razón de 7:1 o más,
+     WCAG 1.4.6) y el anillo de foco se engrosa.
+   - forced-colors: active (modo de alto contraste de Windows): el sistema sustituye los colores; aquí solo se asegura que lo que
+     se dibujaba con fondos (barras, el elemento actual del menú, las celdas del estante) siga viéndose con bordes y contornos. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-borde: #1b2420;
+    --color-borde-control: #1b2420;
+    --color-texto-suave: #1b2420;
+    --color-texto-secundario: #1b2420;
+    --grosor-foco: 4px;
+  }
+
+  :root[data-tema='oscuro'] {
+    --color-borde: #efebdd;
+    --color-borde-control: #efebdd;
+    --color-texto-suave: #efebdd;
+    --color-texto-secundario: #efebdd;
+  }
+}
+
+@media (forced-colors: active) {
+  a[aria-current='page'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  [data-situacion] {
+    border: 1px solid CanvasText;
+  }
+}

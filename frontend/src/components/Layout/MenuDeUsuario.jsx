@@ -4,10 +4,11 @@ import { TEXTOS } from '../../constants/messages.js'
 import { iniciales } from '../../utils/personas.js'
 import Button from '../ui/Button.jsx'
 import { Icono } from '../ui/Icono.jsx'
+import TamanoDeLetra from '../ui/TamanoDeLetra.jsx'
 import estilos from './MenuDeUsuario.module.css'
 
 /**
- * Menú de usuario de la barra superior: avatar con iniciales, nombre y rol, y al abrirlo «Cerrar sesión». Es un botón que
+ * Menú de usuario de la barra superior: avatar con iniciales, nombre y rol, y al abrirlo el tamaño de letra y «Cerrar sesión». Es un botón que
  * despliega un panel (no un role="menu"): Escape lo cierra devolviendo el foco, y también un clic fuera o salir con Tab.
  */
 export default function MenuDeUsuario({ sesion, alCerrarSesion }) {
@@ -62,6 +63,7 @@ export default function MenuDeUsuario({ sesion, alCerrarSesion }) {
             <p className={estilos.nombrePanel}>{sesion.nombreCompleto}</p>
             <p className={estilos.rolPanel}>{rol}</p>
           </div>
+          <TamanoDeLetra />
           <Button variante="filaDeMenu" onClick={alCerrarSesion}>
             <Icono nombre="salir" tamano={18} />
             {TEXTOS.cerrarSesion}
