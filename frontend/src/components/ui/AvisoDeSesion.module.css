@@ -9,8 +9,12 @@
   background: var(--capa-modal);
 }
 
+/* Más alto que la ventana (320 px de ancho con letra «Muy grande»): se desplaza dentro de sí mismo y sus botones siguen al alcance. */
 .cuadro {
   width: min(100%, 460px);
+  max-height: calc(100vh - 2 * var(--espacio-2));
+  max-height: calc(100dvh - 2 * var(--espacio-2));
+  overflow-y: auto;
   padding: var(--espacio-3);
   background: var(--color-superficie);
   border: 2px solid var(--color-borde-control);

@@ -74,6 +74,27 @@ describe('estante de la landing', () => {
   })
 })
 
+describe('lo que crece con la letra tiene sitio para crecer', () => {
+  it('el menú lateral se ensancha con la letra (en rem, con 240 px como mínimo) para que «Movimientos» quepa con «Muy grande»', () => {
+    expect(css('styles/tokens.css')).toMatch(/--ancho-menu:\s*max\(\s*240px,\s*\d+(\.\d+)?rem\s*\)/)
+    expect(regla(css('components/Layout/Layout.module.css'), '.textoOpcion')).toContain(
+      'overflow-wrap: anywhere',
+    )
+  })
+
+  it('el aviso de sesión se desplaza dentro de sí mismo si es más alto que la ventana (botones siempre al alcance)', () => {
+    const cuadro = regla(css('components/ui/AvisoDeSesion.module.css'), '.cuadro')
+    expect(cuadro).toMatch(/max-height: calc\(100d?vh - 2 \* var\(--espacio-2\)\)/)
+    expect(cuadro).toContain('overflow-y: auto')
+  })
+
+  it('en «El sistema por dentro» el nombre de una barra no pisa su cifra en pantallas angostas', () => {
+    const angosto = css('components/PorDentro/PorDentro.module.css')
+    const bloque = angosto.slice(angosto.lastIndexOf('@media (max-width: 560px)'))
+    expect(bloque).toMatch(/\.barras li > :first-child \{[^}]*overflow-wrap: anywhere/)
+  })
+})
+
 describe('el movimiento de la marca solo vive donde la guía lo permite', () => {
   /** Todos los .jsx del proyecto que NO son pruebas. */
   const archivos = (carpeta) =>
