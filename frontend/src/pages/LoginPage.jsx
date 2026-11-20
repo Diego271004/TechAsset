@@ -1,16 +1,20 @@
+import { useCallback, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import AlertMessage from '../components/ui/AlertMessage.jsx'
 import Button from '../components/ui/Button.jsx'
-import Ilustracion from '../components/ui/Ilustracion.jsx'
 import IconoCategoria from '../components/ui/IconoCategoria.jsx'
 import InterruptorDeTema from '../components/ui/InterruptorDeTema.jsx'
+import Marca from '../components/ui/Marca.jsx'
+import MarcaAnimada from '../components/ui/MarcaAnimada.jsx'
 import PasswordInput from '../components/ui/PasswordInput.jsx'
+import TamanoDeLetra from '../components/ui/TamanoDeLetra.jsx'
 import TextInput from '../components/ui/TextInput.jsx'
 import { MENSAJES, TEXTOS } from '../constants/messages.js'
 import { RUTA_INICIAL_POR_ROL } from '../constants/navegacion.js'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useLoginForm } from '../hooks/useLoginForm.js'
-import logo from '../assets/logo-techasset.svg'
+import { useMovimientoReducido } from '../hooks/useTemaDeLaPagina.js'
+import { validarCorreo } from '../utils/validators.js'
 import estilos from './LoginPage.module.css'
 
 const CATEGORIAS_DEL_PANEL = [
@@ -19,38 +23,31 @@ const CATEGORIAS_DEL_PANEL = [
   { id: 'red', texto: TEXTOS.loginRed },
 ]
 
-export default function LoginPage() {
+export default function LoginPage({ duracionEscaneo = 450 }) {
   const { sesion, sesionTerminada } = useAuth()
-  const form = useLoginForm()
+  const reducedMotion = useMovimientoReducido()
+  const [escaneando, setEscaneando] = useState(false)
+
+  const alEntrar = useCallback(async () => {
+    if (!reducedMotion && duracionEscaneo > 0) {
+      setEscaneando(true)
+      await new Promise((resolver) => setTimeout(resolver, duracionEscaneo))
+    }
+  }, [duracionEscaneo, reducedMotion])
+
+  const form = useLoginForm({ alEntrar })
 
   if (sesion) return <Navigate to={RUTA_INICIAL_POR_ROL[sesion.rol] ?? '/'} replace />
 
   const { enviando } = form
+  const correoEsValido = Boolean(form.valores.correo && validarCorreo(form.valores.correo) === null)
 
   return (
     <div className={estilos.pagina}>
-      <aside className={estilos.panel}>
-        <div className={estilos.texto}>
-          <p className={estilos.empresa}>{TEXTOS.empresa}</p>
-          <div data-testid="encabezado-panel">
-            <p className={estilos.marca}>{TEXTOS.nombreProducto}</p>
-            <p className={estilos.lema}>{TEXTOS.lemaLogin}</p>
-          </div>
-          <ul className={estilos.categorias} aria-label={TEXTOS.loginEquipos}>
-            {CATEGORIAS_DEL_PANEL.map(({ id, texto }) => (
-              <li key={id}>
-                <IconoCategoria categoria={id} tamano={28} />
-                {texto}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <Ilustracion nombre="bienvenida" ancho={260} className={estilos.dibujo} />
-      </aside>
       <main className={estilos.contenido}>
         <div className={estilos.tarjeta}>
           <span className={estilos.logo}>
-            <img src={logo} width="56" height="56" alt={TEXTOS.nombreProducto} />
+            <Marca tamano={56} />
           </span>
           <form className={estilos.formulario} onSubmit={form.handleSubmit} noValidate>
             <h1>{TEXTOS.tituloLogin}</h1>
@@ -96,8 +93,37 @@ export default function LoginPage() {
             </p>
           </form>
         </div>
-        <InterruptorDeTema className={estilos.interruptor} />
+        <div className={estilos.preferencias}>
+          <TamanoDeLetra horizontal />
+          <InterruptorDeTema />
+        </div>
       </main>
+      <aside className={estilos.panel}>
+        <div className={estilos.texto}>
+          <p className={estilos.empresa}>{TEXTOS.empresa}</p>
+          <div data-testid="encabezado-panel">
+            <p className={estilos.marca}>{TEXTOS.nombreProducto}</p>
+            <p className={estilos.lema}>{TEXTOS.lemaLogin}</p>
+          </div>
+          <ul className={estilos.categorias} aria-label={TEXTOS.loginEquipos}>
+            {CATEGORIAS_DEL_PANEL.map(({ id, texto }) => (
+              <li key={id}>
+                <IconoCategoria categoria={id} tamano={28} />
+                {texto}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className={estilos.marcaAnimada}>
+          <MarcaAnimada
+            tamano={180}
+            fondo="oscuro"
+            decorativa
+            reaccion={correoEsValido}
+            escaneando={escaneando}
+          />
+        </div>
+      </aside>
     </div>
   )
 }

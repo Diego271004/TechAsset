@@ -7,6 +7,8 @@
 
 /* El panel de marca es siempre oscuro: redefine los tokens para que las ilustraciones se dibujen en claro sobre él. */
 .panel {
+  grid-column: 1;
+  grid-row: 1;
   --color-texto: #efebdd;
   --color-texto-suave: #b7bdb4;
   --color-superficie: #1b2420;
@@ -69,11 +71,14 @@
   align-items: center;
 }
 
-.dibujo {
-  align-self: flex-end;
+.marcaAnimada {
+  align-self: center;
+  margin-top: var(--espacio-2);
 }
 
 .contenido {
+  grid-column: 2;
+  grid-row: 1;
   position: relative;
   display: flex;
   align-items: center;
@@ -97,10 +102,6 @@
 .logo {
   display: inline-flex;
   align-self: flex-start;
-}
-
-.logo img {
-  display: block;
 }
 
 .formulario {
@@ -145,10 +146,16 @@
   color: var(--color-texto);
 }
 
-.interruptor {
+.preferencias {
   position: absolute;
   top: var(--espacio-2);
   right: var(--espacio-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1);
+  align-items: center;
+  justify-content: flex-end;
+  z-index: 5;
 }
 
 @media (max-width: 860px) {
@@ -157,12 +164,13 @@
   }
 
   .panel {
+    grid-column: 1;
+    grid-row: 1;
     gap: var(--espacio-2);
     padding: var(--espacio-3) var(--espacio-2);
   }
 
-  .categorias,
-  .dibujo {
+  .categorias {
     display: none;
   }
 
@@ -174,7 +182,27 @@
     font-size: 1rem;
   }
 
+  .contenido {
+    grid-column: 1;
+    grid-row: 2;
+    flex-direction: column;
+    padding: var(--espacio-2);
+  }
+
+  .preferencias {
+    position: static;
+    margin-bottom: var(--espacio-2);
+    width: 100%;
+    justify-content: center;
+  }
+
   .tarjeta {
     padding: var(--espacio-3) var(--espacio-2);
+  }
+}
+
+@media (max-width: 360px) {
+  .tarjeta {
+    padding: var(--espacio-2) var(--espacio-1);
   }
 }

@@ -21,3 +21,9 @@
   line-height: 1.5;
   color: var(--color-texto-suave);
 }
+
+.marcaAgua {
+  display: inline-flex;
+  opacity: 0.35;
+  margin-top: var(--espacio-1);
+}

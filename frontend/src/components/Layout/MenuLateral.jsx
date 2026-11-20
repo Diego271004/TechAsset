@@ -2,8 +2,8 @@ import { useRef } from 'react'
 import { NavLink } from 'react-router-dom'
 import { TEXTOS } from '../../constants/messages.js'
 import { useTrampaDeFoco } from '../../hooks/useTrampaDeFoco.js'
-import logo from '../../assets/logo-techasset.svg'
 import Button from '../ui/Button.jsx'
+import Marca from '../ui/Marca.jsx'
 import { Icono } from '../ui/Icono.jsx'
 import estilos from './Layout.module.css'
 
@@ -63,7 +63,7 @@ export default function MenuLateral({ opciones, colapsado, alternarColapso, abie
       <div className={estilos.cabecera}>
         <div className={estilos.identidad}>
           <span className={estilos.logo}>
-            <img src={logo} width="40" height="40" alt="" />
+            <Marca fondo="oscuro" tamano={40} decorativa />
           </span>
           <span className={estilos.marca}>{TEXTOS.nombreProducto}</span>
         </div>

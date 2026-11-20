@@ -246,3 +246,66 @@ describe('LandingPage: el pasaporte', () => {
     expect(etapas[0].parentElement.style.getPropertyValue('--progreso')).toBe(String(2 / 3))
   })
 })
+
+describe('LandingPage: identidad, accesibilidad y demo interactiva (Fase 9)', () => {
+  it('el hero incluye la marca animada con botón visible de pausa', async () => {
+    mostrar()
+    const botonPausa = screen.getAllByRole('button', { name: 'Pausar animación de la marca' })[0]
+    expect(botonPausa).toBeInTheDocument()
+    expect(botonPausa).toHaveAttribute('aria-pressed', 'false')
+
+    fireEvent.click(botonPausa)
+    expect(botonPausa).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('la cabecera expone el selector de tamaño de letra y el de tema', () => {
+    mostrar()
+    expect(screen.getByRole('group', { name: 'Tamaño de letra' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /modo/i })).toBeInTheDocument()
+  })
+
+  it('demo interactiva: ciclo de pedir, aprobar y devolver un equipo', async () => {
+    mostrar()
+    const demo = screen.getByTestId('demo-interactiva')
+    expect(demo).toBeInTheDocument()
+
+    // Estado inicial: Disponible
+    expect(within(demo).getByText('Disponible')).toBeInTheDocument()
+
+    // 1. Pedir equipo -> pasa a Pendiente
+    fireEvent.click(within(demo).getByRole('button', { name: 'Pedir equipo' }))
+    expect(within(demo).getByText('Pendiente de aprobación')).toBeInTheDocument()
+
+    // 2. Aprobar préstamo -> pasa a Prestado
+    fireEvent.click(within(demo).getByRole('button', { name: 'Aprobar préstamo' }))
+    expect(within(demo).getByText('Prestado')).toBeInTheDocument()
+
+    // 3. Devolver equipo -> regresa a Disponible
+    fireEvent.click(within(demo).getByRole('button', { name: 'Devolver equipo' }))
+    expect(within(demo).getByText('Disponible')).toBeInTheDocument()
+  })
+
+  it('demo interactiva: regla RN-02 al intentar prestar un equipo en mantenimiento', async () => {
+    mostrar()
+    const demo = screen.getByTestId('demo-interactiva')
+
+    // Poner en mantenimiento
+    fireEvent.click(within(demo).getByRole('button', { name: 'Probar equipo en mantenimiento' }))
+    expect(within(demo).getByText('En mantenimiento')).toBeInTheDocument()
+    expect(screen.queryByTestId('alerta-rn02')).toBeNull()
+
+    // Intentar pedir equipo en mantenimiento dispara la regla RN-02
+    fireEvent.click(within(demo).getByRole('button', { name: 'Pedir equipo' }))
+    const alerta = screen.getByTestId('alerta-rn02')
+    expect(alerta).toBeInTheDocument()
+    expect(within(alerta).getByText(/Regla RN-02 aplicada/)).toBeInTheDocument()
+    expect(
+      within(alerta).getByText(/El equipo está en mantenimiento y no se puede prestar/),
+    ).toBeInTheDocument()
+
+    // Restablecer limpia la alerta y regresa a Disponible
+    fireEvent.click(within(demo).getByRole('button', { name: 'Restablecer etiqueta' }))
+    expect(screen.queryByTestId('alerta-rn02')).toBeNull()
+    expect(within(demo).getByText('Disponible')).toBeInTheDocument()
+  })
+})

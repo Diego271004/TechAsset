@@ -16,6 +16,26 @@
   gap: var(--espacio-1);
 }
 
+.horizontal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-1);
+  padding: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.horizontal .opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.horizontal .titulo {
+  margin: 0;
+}
+
 .opcion {
   display: flex;
   gap: var(--espacio-1);
