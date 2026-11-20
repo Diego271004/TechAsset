@@ -36,15 +36,19 @@ export function AuthProvider({ children }) {
     setSesion(null)
   }, [])
 
-  useEffect(() => {
-    registrarSesionExpirada((mensaje) => {
-      borrarSesion()
-      setMensajeDeSesion(MENSAJES_QUE_SE_MUESTRAN.has(mensaje) ? mensaje : null)
-      setSesionTerminada(true)
-      setSesion(null)
-    })
-    return () => registrarSesionExpirada(null)
+  // La sesión terminó sin que la persona lo pidiera (la API respondió 401 o llegó la hora de vencimiento): se borra, se conservan los
+  // borradores y el login explica por qué.
+  const expirarSesion = useCallback((mensaje) => {
+    borrarSesion()
+    setMensajeDeSesion(MENSAJES_QUE_SE_MUESTRAN.has(mensaje) ? mensaje : null)
+    setSesionTerminada(true)
+    setSesion(null)
   }, [])
+
+  useEffect(() => {
+    registrarSesionExpirada(expirarSesion)
+    return () => registrarSesionExpirada(null)
+  }, [expirarSesion])
 
   const valor = useMemo(
     () => ({
@@ -54,8 +58,17 @@ export function AuthProvider({ children }) {
       salidaVoluntaria,
       iniciarSesion,
       cerrarSesion,
+      expirarSesion,
     }),
-    [sesion, sesionTerminada, mensajeDeSesion, salidaVoluntaria, iniciarSesion, cerrarSesion],
+    [
+      sesion,
+      sesionTerminada,
+      mensajeDeSesion,
+      salidaVoluntaria,
+      iniciarSesion,
+      cerrarSesion,
+      expirarSesion,
+    ],
   )
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
 }

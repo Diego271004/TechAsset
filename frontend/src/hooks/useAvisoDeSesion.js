@@ -18,10 +18,12 @@ const segundosHasta = (instante) => Math.max(0, Math.ceil((instante - Date.now()
  *  - en la ventana de aviso cuenta cada segundo (`restante`, solo para mostrarlo) y fija DOS anuncios para lectores de pantalla
  *    (`anuncio`): uno al aparecer y otro a los 30 s, así que un lector no oye la cuenta regresiva segundo a segundo;
  *  - `renovar` pide un token nuevo; si la API responde 401 el cliente HTTP ya cierra la sesión y lleva al login;
- *  - al llegar a 0 intenta renovar una vez: con el token vencido la API responde 401 y se sigue el camino de sesión terminada.
+ *  - al llegar a 0 la sesión termina sola y se lleva al login con el aviso de sesión terminada. No se intenta renovar: el token ya
+ *    venció (la API no tolera desfase de reloj) y la sesión guardada deja de leerse, así que la petición saldría sin token y su 401
+ *    no cerraría nada (defecto visto en el navegador real: el aviso se quedaba en 0 para siempre).
  */
 export function useAvisoDeSesion() {
-  const { sesion, iniciarSesion } = useAuth()
+  const { sesion, iniciarSesion, expirarSesion } = useAuth()
   const expiraEn = sesion ? Date.parse(sesion.expiraEn) : null
   const [restante, setRestante] = useState(null) // null = fuera de la ventana de aviso
   const [renovando, setRenovando] = useState(false)
@@ -66,13 +68,13 @@ export function useAvisoDeSesion() {
     return false
   }, [iniciarSesion])
 
-  // Al llegar a 0 se intenta una última renovación: con el token vencido la API responde 401 y se sigue el camino normal.
+  // Al llegar a 0 la sesión terminó: se cierra y se vuelve al login (los borradores se conservan).
   useEffect(() => {
     if (restante === 0 && !intentoFinal.current) {
       intentoFinal.current = true
-      renovar()
+      expirarSesion()
     }
-  }, [restante, renovar])
+  }, [restante, expirarSesion])
 
   const visible = restante !== null
   const anuncio =

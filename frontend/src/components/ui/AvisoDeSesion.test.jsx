@@ -203,16 +203,40 @@ describe('AvisoDeSesion: «Seguir conectado»', () => {
     expect(screen.getByRole('button', { name: 'Seguir conectado' })).toBeEnabled()
   })
 
-  it('al llegar la cuenta a 0 intenta renovar una sola vez (con el token vencido la API responde 401)', async () => {
-    vi.mocked(renovarSesion).mockResolvedValue({ tipo: RESULTADO.noAutorizado })
-    renderEnRuta(<AvisoDeSesion />, { sesionInicial: venceEn(100) })
+  it('al llegar la cuenta a 0 la sesión termina SOLA y se vuelve al login (sin pedir nada a la API: el token ya venció)', async () => {
+    const pedir = vi.fn().mockResolvedValue(new Response('{}', { status: 401 }))
+    vi.stubGlobal('fetch', pedir)
+    function Login() {
+      const { sesionTerminada } = useAuth()
+      return <p>{sesionTerminada ? MENSAJES.sesionTerminada : 'Login sin aviso'}</p>
+    }
+    sessionStorage.clear()
+    iniciarSesionEnPrueba(venceEn(100))
+    render(
+      <MemoryRouter initialEntries={['/panel']}>
+        <AuthProvider>
+          <Routes>
+            <Route element={<RutaProtegida />}>
+              <Route path="/panel" element={<p>Panel</p>} />
+            </Route>
+            <Route path="/login" element={<Login />} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    )
+    await vaciar() // el aviso se descarga solo en rutas protegidas (carga diferida)
 
     await avanzar(99)
-    expect(renovarSesion).not.toHaveBeenCalled()
-    await avanzar(1)
-    await avanzar(5)
+    expect(screen.getByText('Panel')).toBeInTheDocument()
+    await avanzar(2)
+    await vaciar()
 
-    expect(renovarSesion).toHaveBeenCalledTimes(1)
+    // Antes: la última renovación salía sin token, el cliente HTTP no avisaba de ese 401 y el usuario se quedaba con el aviso en 0.
+    expect(await screen.findByText(MENSAJES.sesionTerminada)).toBeInTheDocument()
+    expect(sessionStorage.getItem(SESION_STORAGE_KEY)).toBeNull()
+    expect(dialogo()).toBeNull()
+    expect(renovarSesion).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
   })
 })
 
