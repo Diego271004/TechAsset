@@ -81,12 +81,11 @@
 /* En móvil cada fila es una tarjeta de dos columnas: el dato principal arriba y a todo el ancho, las etiquetas pequeñas sobre cada
    valor, los textos largos a todo el ancho y las acciones al final. Es más corta que una etiqueta y un valor por línea. */
 @media (max-width: 767px) {
+  /* El encabezado no se ve en móvil (cada tarjeta lleva sus etiquetas) y tampoco debe recibir el foco: con «clip» sus botones de ordenar
+     seguían en el orden de Tab y el foco desaparecía en un control invisible (WCAG 2.4.7). Ordenar se hace con «Ordenar por», que se ve
+     sobre las tarjetas (BarraDeBusqueda, solo en móvil). */
   .tabla thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
+    display: none;
   }
 
   /* Las tarjetas llevan su propio borde: el marco de la tabla sobra. */
