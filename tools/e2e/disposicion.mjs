@@ -5,7 +5,8 @@
 //   (c) scroll horizontal de la página;
 //   (d) un control cuyo centro queda tapado por otro elemento (elementFromPoint);
 //   (e) la etiqueta corta de un control de la cabecera, o de «Iniciar sesión», partida en varias líneas («Iniciar sesión» en dos renglones);
-//   (f) un cuadro de diálogo (aviso de sesión) más alto que la ventana sin poder desplazarse.
+//   (f) un cuadro de diálogo (aviso de sesión) más alto que la ventana sin poder desplazarse;
+//   (h) un control que recibe el foco con Tab pero no se ve (recortado por un ancestro): el foco desaparece (WCAG 2.4.7).
 // Los tres tamaños son el ajuste de LETRA de la aplicación (data-letra en <html>: normal, grande y muy grande), que es otra cosa que
 // el zoom del navegador: el zoom escala también las medidas en px, el ajuste solo el texto.
 // Pantallas: landing, login, aviso de sesión por expirar y las pantallas internas principales, con la API y la base reales.
@@ -78,7 +79,9 @@ function revisar({ dentroDe }) {
     return true;
   };
 
-  const recorte = (r, elemento, incluirPropio = false) => {
+  // `ignorarDesplazables`: un ancestro con scroll (auto o scroll) no oculta nada de forma definitiva: el navegador lo desplaza al
+  // enfocar el control. Solo recorta de verdad un ancestro con overflow hidden o clip.
+  const recorte = (r, elemento, incluirPropio = false, ignorarDesplazables = false) => {
     let izq = r.left;
     let arr = r.top;
     let der = r.right;
@@ -86,6 +89,7 @@ function revisar({ dentroDe }) {
     for (let a = incluirPropio ? elemento : elemento.parentElement; a && a !== document.documentElement; a = a.parentElement) {
       const s = getComputedStyle(a);
       if (s.overflowX === "visible" && s.overflowY === "visible") continue;
+      if (ignorarDesplazables && [s.overflowX, s.overflowY].some((v) => v === "auto" || v === "scroll")) continue;
       const b = a.getBoundingClientRect();
       if (s.overflowX !== "visible") {
         izq = Math.max(izq, b.left);
@@ -256,6 +260,18 @@ function revisar({ dentroDe }) {
     if (c.labels && [...c.labels].some((l) => l.contains(arriba))) continue;
     if (arriba.closest("label") && c.closest("label") === arriba.closest("label")) continue;
     hallazgos.push(`(d) el centro de ${nombre(c)} está tapado por ${nombre(arriba)}`);
+  }
+
+  // ---- (h) un control que recibe el foco con Tab pero no se ve (recortado por un ancestro o de menos de 2 px): el foco desaparece
+  // (WCAG 2.4.7). Se excluyen los enlaces para saltar y el contenido solo para el lector, que se muestran al recibir el foco.
+  const TABULABLES = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
+  for (const c of raiz.querySelectorAll(TABULABLES)) {
+    if (c.disabled || !visible(c) || c.matches(".saltar, [class*='saltar'], .solo-lector") || c.closest(".solo-lector")) continue;
+    // Radios y casillas nativos ocultos con una etiqueta visible: el foco se dibuja en la etiqueta o en su tarjeta (patrón válido).
+    if (c.matches('input[type="radio"], input[type="checkbox"]') && [...(c.labels ?? [])].some((l) => visible(l) && l.getBoundingClientRect().width >= 4)) continue;
+    const r = c.getBoundingClientRect();
+    if (r.width >= 2 && r.height >= 2 && recorte(r, c, false, true)) continue;
+    hallazgos.push(`(h) ${nombre(c)} recibe el foco con Tab pero no se ve (recortado o de menos de 2 px)`);
   }
   return hallazgos;
 }
