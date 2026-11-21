@@ -27,12 +27,19 @@ public sealed class JwtTokenGenerator : ITokenGenerator
         _credenciales = new SigningCredentials(_opciones.ObtenerClaveFirma(), SecurityAlgorithms.HmacSha256);
     }
 
-    public (string token, DateTime expiraEn) Generar(Usuario usuario)
+    public TimeSpan DuracionMaximaDeSesion => TimeSpan.FromMinutes(_opciones.MinutosMaximosSesion);
+
+    public (string token, DateTime expiraEn) Generar(Usuario usuario) =>
+        Generar(usuario, _reloj.GetUtcNow().UtcDateTime);
+
+    public (string token, DateTime expiraEn) Generar(Usuario usuario, DateTime inicioDeSesion)
     {
         ArgumentNullException.ThrowIfNull(usuario);
 
         var ahora = TruncarASegundos(_reloj.GetUtcNow().UtcDateTime);
-        var expiraEn = ahora.AddMinutes(_opciones.MinutosExpiracion);
+        var inicio = TruncarASegundos(inicioDeSesion.ToUniversalTime());
+        // Nunca después del límite absoluto: así una sesión renovada tampoco puede alargarse más allá de él.
+        var expiraEn = Minimo(ahora.AddMinutes(_opciones.MinutosExpiracion), inicio + DuracionMaximaDeSesion);
 
         var claims = new List<Claim>
         {
@@ -40,6 +47,7 @@ public sealed class JwtTokenGenerator : ITokenGenerator
             new(JwtRegisteredClaimNames.Email, usuario.Correo),
             new(JwtRegisteredClaimNames.Name, usuario.NombreCompleto),
             new(ClaimRol, usuario.Rol.ToString()),
+            new(NombresDeClaims.SesionInicio, new DateTimeOffset(inicio).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64),
         };
 
         var token = new JwtSecurityToken(
@@ -52,6 +60,8 @@ public sealed class JwtTokenGenerator : ITokenGenerator
 
         return (new JwtSecurityTokenHandler().WriteToken(token), expiraEn);
     }
+
+    private static DateTime Minimo(DateTime a, DateTime b) => a <= b ? a : b;
 
     private static DateTime TruncarASegundos(DateTime fecha) =>
         new(fecha.Ticks - fecha.Ticks % TimeSpan.TicksPerSecond, DateTimeKind.Utc);

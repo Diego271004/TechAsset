@@ -4,4 +4,7 @@ namespace TechAsset.Application.Common;
 public static class NombresDeClaims
 {
     public const string Rol = "rol";
+
+    /// <summary>Segundos Unix del inicio real de la sesión (el login). Lo conserva cada renovación: sin él una sesión se podría renovar para siempre.</summary>
+    public const string SesionInicio = "sesion_inicio";
 }

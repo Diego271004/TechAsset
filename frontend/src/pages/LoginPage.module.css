@@ -7,6 +7,8 @@
 
 /* El panel de marca es siempre oscuro: redefine los tokens para que las ilustraciones se dibujen en claro sobre él. */
 .panel {
+  grid-column: 1;
+  grid-row: 1;
   --color-texto: #efebdd;
   --color-texto-suave: #b7bdb4;
   --color-superficie: #1b2420;
@@ -69,25 +71,46 @@
   align-items: center;
 }
 
-.dibujo {
-  align-self: flex-end;
+.marcaAnimada {
+  align-self: center;
+  margin-top: var(--espacio-2);
 }
 
+/* La columna del formulario: arriba, en el flujo, la fila de preferencias (tamaño de letra y tema, alineada a la derecha); debajo,
+   la tarjeta centrada en el espacio que queda. Nada se coloca con posición absoluta sobre la tarjeta. */
 .contenido {
-  position: relative;
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
+  flex-direction: column;
+  padding: var(--espacio-2) var(--espacio-3) var(--espacio-4);
+}
+
+.preferencias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1);
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: var(--espacio-2);
+}
+
+.zonaTarjeta {
+  display: flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
-  padding: var(--espacio-4) var(--espacio-2);
 }
 
+/* Ancho mínimo en rem: con «Muy grande» «Accede con tu correo institucional» y el ejemplo del correo no se rompen. */
 .tarjeta {
   display: flex;
   flex-direction: column;
   gap: var(--espacio-2);
   align-items: stretch;
   width: 100%;
-  max-width: 440px;
+  min-width: min(100%, 22rem);
+  max-width: max(440px, 27.5rem);
   padding: var(--espacio-4);
   background: var(--color-superficie);
   border: 2px solid var(--color-texto);
@@ -97,10 +120,6 @@
 .logo {
   display: inline-flex;
   align-self: flex-start;
-}
-
-.logo img {
-  display: block;
 }
 
 .formulario {
@@ -145,24 +164,19 @@
   color: var(--color-texto);
 }
 
-.interruptor {
-  position: absolute;
-  top: var(--espacio-2);
-  right: var(--espacio-2);
-}
-
 @media (max-width: 860px) {
   .pagina {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .panel {
+    grid-column: 1;
+    grid-row: 1;
     gap: var(--espacio-2);
     padding: var(--espacio-3) var(--espacio-2);
   }
 
-  .categorias,
-  .dibujo {
+  .categorias {
     display: none;
   }
 
@@ -174,7 +188,20 @@
     font-size: 1rem;
   }
 
+  .contenido {
+    grid-column: 1;
+    grid-row: 2;
+    flex-direction: column;
+    padding: var(--espacio-2);
+  }
+
   .tarjeta {
     padding: var(--espacio-3) var(--espacio-2);
+  }
+}
+
+@media (max-width: 360px) {
+  .tarjeta {
+    padding: var(--espacio-2) var(--espacio-1);
   }
 }

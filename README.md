@@ -66,8 +66,11 @@ Cada suite se corre por separado y todas están en verde en la versión entregad
 | Escenarios 1 a 7 | `node tools/demo/demo.mjs e2e escenarios.mjs` | Los siete escenarios del caso en un solo guion, con la API, la base y el navegador reales; escribe un informe con capturas |
 | Repetición | `node tools/e2e/repetir-escenarios.mjs 3` | Repite los escenarios 3 veces desde datos iniciales y compara los resultados |
 | Seguridad | `node tools/demo/demo.mjs e2e seguridad.mjs` | Matriz rol × recurso, recursos ajenos por id, SQL hostil, login genérico y límite de intentos, cabeceras, CORS, registros y token en el navegador |
-| Accesibilidad | `node tools/demo/demo.mjs e2e axe-entrada.mjs` | axe (WCAG 2.2 AA) en 30 pantallas, claro y oscuro, a 1280, 375 y 320 px |
+| Accesibilidad | `node tools/demo/demo.mjs e2e axe-entrada.mjs` | axe (WCAG 2.2 AA) en 30 pantallas, claro y oscuro, a 1280, 375 y 320 px y con los tres tamaños de letra |
 | Recorrido | `node tools/demo/demo.mjs e2e recorrido.mjs` | Navegación por rol y teclado |
+| Disposición | `node tools/demo/demo.mjs e2e disposicion.mjs` | Cada pantalla × tres tamaños de letra × 1280, 768, 375 y 320 px × claro y oscuro: falla si dos cajas se solapan, hay texto cortado o scroll horizontal, un control queda tapado, una etiqueta se parte, un diálogo no cabe o **un control recibe el foco con Tab sin verse** |
+| Sesión | `node tools/demo/demo.mjs e2e sesion-real.mjs` | Aviso de sesión por expirar, renovación, expiración y borrador de formularios en navegador real (levantar la API con `Jwt__MinutosExpiracion=4`) |
+| Identidad e inclusión | `node tools/demo/demo.mjs e2e identidad-real.mjs` | Favicon y manifest, botones de pausa, movimiento reducido y menú «Aa» con teclado |
 
 Antes de las suites de navegador, una sola vez: `cd tools/e2e && npm ci`. El inicio de sesión admite 5 intentos por minuto y por IP: los guiones se ejecutan **uno tras otro, nunca en paralelo**, y esperan solos cuando lo necesitan. Las pruebas del backend leen `~/.techasset/entorno.env`, que el mismo arranque escribe.
 
@@ -142,7 +145,11 @@ sequenceDiagram
 - **Consultas seguras:** acceso a datos solo con LINQ parametrizado; el orden de los listados sale de listas fijas de columnas.
 - **Concurrencia:** `xmin` como token de concurrencia y un índice único parcial garantizan un solo préstamo activo por equipo (RN-01) aun con peticiones simultáneas.
 - **Seguridad:** contraseñas solo como hash BCrypt; JWT de 60 minutos que además se valida contra el usuario en cada petición (deshabilitar o cambiar de rol corta la sesión); límite de 5 intentos por minuto en el login con mensaje genérico; cabeceras de seguridad y CORS restringido; los secretos viven en `dotnet user-secrets` y variables de entorno.
+- **Sesión renovable con tope:** `POST /api/auth/renovar` entrega un token nuevo mientras el actual siga vigente. El token lleva `sesion_inicio` y la sesión no puede superar `Jwt:MinutosMaximosSesion` (720 minutos, 11 o más renovaciones) aunque se renueve sin parar; límite de 10 renovaciones por minuto y por persona. Una prueba de configuración falla si el tope deja de permitir al menos 10 extensiones (WCAG 2.2.1).
 - **Frontend:** componentes reutilizables y CSS Modules con tokens; accesibilidad WCAG 2.2 AA verificada con axe; los listados guardan filtros, orden y página en la URL.
+- **Preferencias de la persona:** tamaño de letra (normal, grande, muy grande) desde un botón «Aa» también antes de iniciar sesión; tema claro u oscuro según el sistema operativo; alto contraste (`prefers-contrast`) y colores forzados de Windows; movimiento reducido. Todo el movimiento de la landing y del login se puede pausar y queda quieto con «reducir movimiento».
+- **Aviso de sesión y borrador:** 2 minutos antes de expirar aparece un diálogo accesible con «Seguir conectado» (renueva) y «Cerrar sesión»; el lector de pantalla lo anuncia una sola vez, no cada segundo. Los formularios guardan un borrador (nunca contraseñas) que se restaura al volver a entrar.
+- **Marca:** el logo (etiqueta de inventario con una T) vive en `frontend/public` (favicon adaptable al tema, iconos y manifest) y en el componente `Marca`; dentro del sistema es siempre estático y solo se anima en la landing y el login.
 - **Estándares:** nombres en español del dominio, `.editorconfig`, ESLint y Prettier en el frontend, commits en español con el formato «tipo: descripción», una rama por fase y fusión con `--no-ff`.
 
 ## API
@@ -151,7 +158,7 @@ Los listados aceptan `pagina` y `tamano` (máximo 100) y filtran en el servidor.
 
 | Recurso | Endpoints | Quién |
 |---|---|---|
-| Sesión | `POST /api/auth/login`, `GET /api/auth/me` | todos |
+| Sesión | `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/renovar` (token vigente; `401` si la persona fue deshabilitada, cambió de rol o la sesión llegó a su duración máxima; `429` tras 10 por minuto) | todos |
 | Usuarios (RF-01 a RF-04) | `GET`, `GET /{id}`, `POST`, `PUT /{id}`, `PATCH /{id}/estado` en `/api/usuarios` | Administrador |
 | Equipos (RF-05 a RF-08) | `GET` y `GET /{id}` en `/api/equipos`: todos; `POST`, `PUT /{id}`, `PATCH /{id}/estado`: Administrador y Responsable | ver columna |
 | Préstamos (RF-09 a RF-12) | `POST /api/prestamos`: Colaborador; `POST /{id}/aprobar`, `/rechazar`, `/devolucion`: Responsable; `GET` y `GET /{id}`: todos (el Colaborador, solo los suyos); `GET /activos`: Administrador y Responsable | ver columna |
@@ -176,7 +183,9 @@ cd ../frontend && npm ci && npm run dev    # http://localhost:5180
 
 - **Entorno de demostración, no de producción:** corre en HTTP local. HTTPS, HSTS y las cabeceras del servidor estático son responsabilidad del despliegue y **no se verificaron**; tampoco se usaron herramientas de pruebas de penetración.
 - **La demostración depende de WSL** (ver «Por qué WSL»). La base de Windows (`localhost:5432`) no participa en las pruebas de la API.
-- **Sesión sin cierre en el servidor:** el JWT no se revoca al cerrar sesión (solo al deshabilitar a la persona o cambiarle el rol); vive 60 minutos y se guarda en `sessionStorage`.
+- **Sesión sin cierre en el servidor:** el JWT no se revoca al cerrar sesión (solo al deshabilitar a la persona o cambiarle el rol); vive 60 minutos, se renueva hasta un máximo de 12 horas desde el inicio y se guarda en `sessionStorage`. Un token emitido antes de existir la renovación no trae `sesion_inicio` y no se renueva: esa persona inicia sesión de nuevo una vez.
+- **Aviso de sesión con el reloj del navegador:** si el reloj de la persona está atrasado, el aviso aparece tarde; al llegar a 0 se intenta una última renovación.
+- **Lector de pantalla no probado:** la accesibilidad se verificó con axe, pruebas de componentes y navegador real, pero **no con NVDA ni otro lector**; la guía para hacerlo está preparada.
 - **Límite de intentos por IP**, no por cuenta; detrás de un proxy compartiría la IP.
 - **Historial de git:** una versión antigua del README mostraba la clave de los datos de demostración (ya no existe: se genera al azar por instalación). El historial no se reescribió; si esa clave se usó fuera de la demostración, cámbiela.
 - **Supuestos por confirmar con el docente** (correo institucional, fecha de devolución real, entre otros) están en la lista de pendientes de la entrega.

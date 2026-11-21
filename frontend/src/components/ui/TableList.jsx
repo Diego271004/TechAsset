@@ -1,5 +1,29 @@
+import { useEffect, useRef, useState } from 'react'
 import { TEXTOS } from '../../constants/messages.js'
 import estilos from './TableList.module.css'
+
+/**
+ * true mientras el contenido del elemento es más ancho que el elemento (se puede desplazar a los lados). Se vuelve a medir cuando
+ * cambia el tamaño del contenedor o de la tabla (letra más grande, otra ventana, otros datos) y al cambiar el tamaño de la ventana.
+ */
+function useSePuedeDesplazar(ref) {
+  const [desplaza, setDesplaza] = useState(false)
+  useEffect(() => {
+    const elemento = ref.current
+    if (!elemento) return undefined
+    const medir = () => setDesplaza(elemento.scrollWidth > elemento.clientWidth + 1)
+    medir()
+    const observador = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(medir)
+    observador?.observe(elemento)
+    if (elemento.firstElementChild) observador?.observe(elemento.firstElementChild)
+    window.addEventListener('resize', medir)
+    return () => {
+      observador?.disconnect()
+      window.removeEventListener('resize', medir)
+    }
+  }, [ref])
+  return desplaza
+}
 
 /**
  * Tabla única del sistema. `columnas`: [{ clave, titulo, render? }]; `render(fila)` permite mostrar una
@@ -7,7 +31,9 @@ import estilos from './TableList.module.css'
  * tarjeta apilada (cada celda lleva su título en data-etiqueta), así que nunca hay desplazamiento horizontal.
  * Una columna con `ordenable` (el nombre de la columna en la API) es un botón en el encabezado que pide el orden al servidor
  * (`orden`, `direccion` y `alOrdenar(ordenable)`); el estado se anuncia con aria-sort y con una flecha.
- * Con `desplazable` el contenedor es una región enfocable con el título como nombre (para tablas dentro de tarjetas estrechas).
+ * Con `desplazable` el contenedor es siempre una región enfocable con el título como nombre (para tablas dentro de tarjetas
+ * estrechas). Además lo es SIEMPRE que la tabla no quepa y se pueda desplazar (por ejemplo con la letra «Muy grande»): así el teclado
+ * la alcanza y la desplaza (WCAG 2.1.1). Si cabe, no añade una parada de Tab.
  * Con `alActivarFila` toda la fila responde al puntero (el botón de la fila sigue siendo el camino del teclado).
  */
 export default function TableList({
@@ -22,13 +48,16 @@ export default function TableList({
   alOrdenar = null,
   desplazable = false,
 }) {
-  // Una tabla que cabe en una tarjeta estrecha puede desplazarse a los lados: su contenedor debe poder recibir el foco para que el
-  // teclado la desplace (WCAG 2.1.1, regla axe scrollable-region-focusable) y tener nombre para el lector de pantalla.
-  const regionDesplazable = desplazable
-    ? { role: 'region', 'aria-label': titulo, tabIndex: 0 }
-    : undefined
+  const contenedorRef = useRef(null)
+  const sePuedeDesplazar = useSePuedeDesplazar(contenedorRef)
+  // Una tabla que se puede desplazar a los lados debe poder recibir el foco para que el teclado la desplace (WCAG 2.1.1, regla axe
+  // scrollable-region-focusable) y tener nombre para el lector de pantalla.
+  const regionDesplazable =
+    desplazable || sePuedeDesplazar
+      ? { role: 'region', 'aria-label': titulo, tabIndex: 0 }
+      : undefined
   return (
-    <div className={estilos.contenedor} {...regionDesplazable}>
+    <div ref={contenedorRef} className={estilos.contenedor} {...regionDesplazable}>
       <table className={estilos.tabla}>
         <caption className={estilos.titulo}>{titulo}</caption>
         <thead>

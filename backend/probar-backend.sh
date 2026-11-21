@@ -14,7 +14,7 @@ set -u
 AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}" PATH="$HOME/.dotnet:$PATH" DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 
-[ -f "$HOME/.techasset/entorno.env" ] && . "$HOME/.techasset/entorno.env"
+[ -f "${TECHASSET_SEC:-$HOME/.techasset}/entorno.env" ] && . "${TECHASSET_SEC:-$HOME/.techasset}/entorno.env"
 
 faltan=()
 for variable in TECHASSET_TEST_DB TECHASSET_TEST_DB_ADMIN TECHASSET_TEST_PASSWORD; do
@@ -33,9 +33,10 @@ trap 'rm -f "$registro"' EXIT
 # y llena de bin/ y obj/ una carpeta sincronizada.
 RAIZ="$(cd "$AQUI/.." && pwd)"
 if [[ "$RAIZ" == /mnt/* ]]; then
-  mkdir -p "$HOME/techasset"
-  rsync -a --delete --exclude bin --exclude obj --exclude node_modules --exclude .git --exclude frontend "$RAIZ/" "$HOME/techasset/" || exit 3
-  cd "$HOME/techasset/backend" || exit 3
+  COPIA="${TECHASSET_COPIA:-$HOME/techasset}"
+  mkdir -p "$COPIA"
+  rsync -a --delete --exclude bin --exclude obj --exclude node_modules --exclude .git --exclude frontend "$RAIZ/" "$COPIA/" || exit 3
+  cd "$COPIA/backend" || exit 3
 else
   cd "$AQUI" || exit 3
 fi

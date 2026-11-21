@@ -214,9 +214,31 @@ public sealed class FakeTokenGenerator : ITokenGenerator
 
     public int Llamadas { get; private set; }
 
+    /// <summary>El inicio de sesión con el que se pidió la última renovación (null si solo hubo logins).</summary>
+    public DateTime? InicioRecibido { get; private set; }
+
+    public TimeSpan DuracionMaximaDeSesion { get; init; } = TimeSpan.FromMinutes(720);
+
     public (string token, DateTime expiraEn) Generar(Usuario usuario)
     {
         Llamadas++;
         return ($"token-de-{usuario.Correo}", Expiracion);
     }
+
+    public (string token, DateTime expiraEn) Generar(Usuario usuario, DateTime inicioDeSesion)
+    {
+        Llamadas++;
+        InicioRecibido = inicioDeSesion;
+        return ($"token-renovado-de-{usuario.Correo}", Expiracion);
+    }
+}
+
+/// <summary>Reloj que solo avanza cuando la prueba lo mueve.</summary>
+public sealed class RelojFijoDeSesion : TimeProvider
+{
+    public static readonly DateTimeOffset Inicio = new(2026, 11, 3, 12, 0, 0, TimeSpan.Zero);
+
+    public DateTimeOffset Ahora { get; set; } = Inicio;
+
+    public override DateTimeOffset GetUtcNow() => Ahora;
 }

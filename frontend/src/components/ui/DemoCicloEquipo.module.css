@@ -1,0 +1,158 @@
+.contenedor {
+  padding: var(--espacio-4) var(--espacio-3);
+  margin: var(--espacio-4) 0;
+  background: var(--color-superficie);
+  border: 2px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta, 4px);
+}
+
+.encabezado {
+  margin-bottom: var(--espacio-3);
+}
+
+.titulo {
+  margin: 0 0 var(--espacio-1);
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+.detalle {
+  max-width: 60ch;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-texto-suave);
+}
+
+.cuerpo {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: var(--espacio-4);
+  align-items: start;
+}
+
+/* Etiqueta de inventario física simulada */
+.etiqueta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3);
+  background: var(--color-superficie);
+  border: 2px solid var(--color-texto);
+  border-radius: var(--radio-tarjeta, 4px);
+  clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  transition: border-color 200ms ease;
+}
+
+.ojal {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 10px;
+  height: 10px;
+  background: var(--color-fondo);
+  border: 2px solid var(--color-texto);
+  border-radius: 50%;
+}
+
+.cabeza {
+  display: flex;
+  flex-wrap: wrap; /* con letra grande el código y el rótulo pasan a dos líneas en vez de salirse de la etiqueta */
+  gap: 4px var(--espacio-1);
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 20px;
+}
+
+.codigo {
+  font-family: monospace;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--color-texto);
+}
+
+.rotulo {
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-texto-suave);
+  text-transform: uppercase;
+}
+
+.nombreEquipo {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--color-texto);
+}
+
+.categoriaEquipo {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-texto-suave);
+}
+
+.pieEstado {
+  display: inline-flex;
+  flex-wrap: wrap; /* con letra grande el estado pasa a otra línea dentro de su recuadro */
+  gap: var(--espacio-1);
+  align-items: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 6px 12px;
+  margin-top: var(--espacio-1);
+  font-weight: 600;
+  border-radius: var(--radio-pequeno, 2px);
+  background: var(--fondo-neutro, #f4f0e6);
+}
+
+.disponible .pieEstado {
+  color: var(--color-primario, #1e5446);
+}
+
+.pendiente .pieEstado {
+  color: #a65e08;
+}
+
+.prestado .pieEstado {
+  color: var(--color-acento, #b93c0b);
+}
+
+.mantenimiento .pieEstado {
+  color: #8c281f;
+}
+
+.estadoTexto {
+  font-size: 0.9375rem;
+}
+
+/* Panel de controles */
+.controles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.botonesAccion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1);
+  align-items: center;
+}
+
+.alerta {
+  margin-top: var(--espacio-1);
+  max-width: 52ch;
+}
+
+@media (max-width: 768px) {
+  .cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

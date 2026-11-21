@@ -3,6 +3,8 @@ import { act, fireEvent, screen, within } from '@testing-library/react'
 import { CATEGORIAS } from '../constants/categorias.js'
 import { ESTANTE, MOVIMIENTOS_DEL_ESTANTE, estanteEnElPaso } from '../constants/estanteria.js'
 import { LANDING } from '../constants/landing.js'
+import { MENSAJES } from '../constants/messages.js'
+import { TEXTOS_MARCA } from '../constants/marca.js'
 import { renderEnRuta } from '../test/utils.jsx'
 import LandingPage from './LandingPage.jsx'
 
@@ -170,13 +172,13 @@ describe('LandingPage: el estante vivo de la portada', () => {
     expect(celdas()[3]).toHaveAttribute('data-situacion', 'prestado')
     expect(celdas()[3]).toHaveAttribute('data-cambio', 'si')
 
+    // El estado del botón lo dice su nombre accesible («Pausar movimiento» ↔ «Reanudar movimiento»), no aria-pressed.
     const pausa = screen.getByRole('button', { name: LANDING.estante.pausar })
-    expect(pausa).toHaveAttribute('aria-pressed', 'false')
+    expect(pausa).not.toHaveAttribute('aria-pressed')
     fireEvent.click(pausa)
-    expect(screen.getByRole('button', { name: LANDING.estante.reanudar })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    const reanudar = screen.getByRole('button', { name: LANDING.estante.reanudar })
+    expect(reanudar).not.toHaveAttribute('aria-pressed')
+    expect(screen.queryByRole('button', { name: LANDING.estante.pausar })).not.toBeInTheDocument()
     act(() => vi.advanceTimersByTime(20000))
     expect(celdas()[1]).toHaveAttribute('data-situacion', 'vencido')
   })
@@ -244,5 +246,107 @@ describe('LandingPage: el pasaporte', () => {
     act(() => alObservar([{ isIntersecting: true, target: etapas[2] }]))
     expect(etapas.map((e) => e.dataset.hecha)).toEqual(['si', 'si', 'si', 'no'])
     expect(etapas[0].parentElement.style.getPropertyValue('--progreso')).toBe(String(2 / 3))
+  })
+})
+
+describe('LandingPage: identidad, accesibilidad y demo interactiva (Fase 9)', () => {
+  it('TODO el movimiento de la landing lo controla UN solo botón «Pausar movimiento»: no hay símbolo suelto ni otra pausa', () => {
+    mostrar()
+
+    expect(screen.getAllByRole('button', { name: /Pausar|Reanudar/ })).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: /de la marca/ })).not.toBeInTheDocument()
+    const pausa = screen.getByRole('button', { name: LANDING.estante.pausar })
+    expect(pausa).not.toHaveAttribute('aria-pressed')
+
+    // La etiqueta animada cuelga del panel del estante (dentro de su imagen) y la misma pausa la detiene.
+    const estante = screen.getByRole('img', { name: LANDING.estante.descripcion })
+    const etiqueta = within(estante).getByTestId('marca-animada-contenedor')
+    expect(etiqueta.className).not.toMatch(/pausado/)
+    fireEvent.click(pausa)
+    expect(etiqueta.className).toMatch(/pausado/)
+    fireEvent.click(screen.getByRole('button', { name: LANDING.estante.reanudar }))
+    expect(etiqueta.className).not.toMatch(/pausado/)
+  })
+
+  it('la etiqueta animada del estante es un adorno: oculta al lector y sin controles propios', () => {
+    mostrar()
+    const estante = screen.getByRole('img', { name: LANDING.estante.descripcion })
+    const etiqueta = within(estante).getByTestId('marca-animada-contenedor')
+
+    expect(etiqueta.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(etiqueta.querySelector('button, a, input')).toBeNull()
+  })
+
+  it('con prefers-reduced-motion la etiqueta del estante queda quieta aunque no se pulse la pausa', () => {
+    vi.stubGlobal('matchMedia', (consulta) => ({
+      matches: consulta.includes('prefers-reduced-motion'),
+      addEventListener() {},
+      removeEventListener() {},
+    }))
+    mostrar()
+    const estante = screen.getByRole('img', { name: LANDING.estante.descripcion })
+
+    expect(within(estante).getByTestId('marca-animada-contenedor').className).toMatch(/pausado/)
+  })
+
+  it('la cabecera tiene el logo, el botón «Aa» de tamaño de letra, el de tema e «Iniciar sesión» (un solo botón de letra, no tres)', () => {
+    mostrar()
+    const cabecera = screen.getByRole('banner')
+
+    expect(within(cabecera).getAllByRole('img', { name: 'TechAsset' }).length).toBeGreaterThan(0) // el logo
+    expect(
+      within(cabecera).getByRole('button', { name: 'Tamaño de letra: Normal' }),
+    ).toBeInTheDocument()
+    expect(within(cabecera).getByRole('button', { name: /modo/i })).toBeInTheDocument()
+    expect(within(cabecera).getByRole('link', { name: 'Iniciar sesión' })).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Tamaño de letra' })).not.toBeInTheDocument()
+  })
+
+  it('el texto de la regla RN-02 en la demo contiene la frase oficial de messages.js', () => {
+    expect(TEXTOS_MARCA.demo.anuncioMantenimiento).toContain(MENSAJES.equipoEnMantenimiento)
+    expect(TEXTOS_MARCA.demo.reglaRN02Mensaje).toContain(MENSAJES.equipoEnMantenimiento)
+  })
+
+  it('demo interactiva: ciclo de pedir, aprobar y devolver un equipo', async () => {
+    mostrar()
+    const demo = screen.getByTestId('demo-interactiva')
+    expect(demo).toBeInTheDocument()
+
+    // Estado inicial: Disponible
+    expect(within(demo).getByText('Disponible')).toBeInTheDocument()
+
+    // 1. Pedir equipo -> pasa a Pendiente
+    fireEvent.click(within(demo).getByRole('button', { name: 'Pedir equipo' }))
+    expect(within(demo).getByText('Pendiente de aprobación')).toBeInTheDocument()
+
+    // 2. Aprobar préstamo -> pasa a Prestado
+    fireEvent.click(within(demo).getByRole('button', { name: 'Aprobar préstamo' }))
+    expect(within(demo).getByText('Prestado')).toBeInTheDocument()
+
+    // 3. Devolver equipo -> regresa a Disponible
+    fireEvent.click(within(demo).getByRole('button', { name: 'Devolver equipo' }))
+    expect(within(demo).getByText('Disponible')).toBeInTheDocument()
+  })
+
+  it('demo interactiva: regla RN-02 al intentar prestar un equipo en mantenimiento', async () => {
+    mostrar()
+    const demo = screen.getByTestId('demo-interactiva')
+
+    // Poner en mantenimiento
+    fireEvent.click(within(demo).getByRole('button', { name: 'Probar equipo en mantenimiento' }))
+    expect(within(demo).getByText('En mantenimiento')).toBeInTheDocument()
+    expect(screen.queryByTestId('alerta-rn02')).toBeNull()
+
+    // Intentar pedir equipo en mantenimiento dispara la regla RN-02
+    fireEvent.click(within(demo).getByRole('button', { name: 'Pedir equipo' }))
+    const alerta = screen.getByTestId('alerta-rn02')
+    expect(alerta).toBeInTheDocument()
+    expect(within(alerta).getByText(/Regla RN-02 aplicada/)).toBeInTheDocument()
+    expect(within(alerta).getByText(new RegExp(MENSAJES.equipoEnMantenimiento))).toBeInTheDocument()
+
+    // Restablecer limpia la alerta y regresa a Disponible
+    fireEvent.click(within(demo).getByRole('button', { name: 'Restablecer etiqueta' }))
+    expect(screen.queryByTestId('alerta-rn02')).toBeNull()
+    expect(within(demo).getByText('Disponible')).toBeInTheDocument()
   })
 })

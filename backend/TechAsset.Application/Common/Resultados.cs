@@ -10,10 +10,12 @@ public enum EstadoAutenticacion
 {
     Exitoso,
     CredencialesInvalidas,
-    DatosInvalidos
+    DatosInvalidos,
+    SesionInvalida, // renovar: el token no trae el inicio de la sesión o la persona ya no existe
+    SesionMaxima // renovar: la sesión superó su duración máxima absoluta
 }
 
-/// <summary>Resultado del inicio de sesión. La API solo lo traduce a HTTP (200 / 401 / 400).</summary>
+/// <summary>Resultado del inicio y de la renovación de sesión. La API solo lo traduce a HTTP (200 / 401 / 400).</summary>
 public sealed class ResultadoAutenticacion
 {
     private static readonly IReadOnlyDictionary<string, string[]> SinErrores = new Dictionary<string, string[]>();
@@ -44,6 +46,12 @@ public sealed class ResultadoAutenticacion
 
     public static ResultadoAutenticacion DatosInvalidos(IReadOnlyDictionary<string, string[]> errores) =>
         new(EstadoAutenticacion.DatosInvalidos, null, null, errores);
+
+    public static ResultadoAutenticacion SesionInvalida() =>
+        new(EstadoAutenticacion.SesionInvalida, null, Domain.Common.MensajesValidacion.SesionTerminada, SinErrores);
+
+    public static ResultadoAutenticacion SesionMaxima() =>
+        new(EstadoAutenticacion.SesionMaxima, null, Domain.Common.MensajesValidacion.SesionMaxima, SinErrores);
 }
 
 public enum EstadoOperacion

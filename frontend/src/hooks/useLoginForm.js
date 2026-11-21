@@ -9,7 +9,7 @@ import { useFormulario } from './useFormulario.js'
 
 const VALORES_INICIALES = { correo: '', contrasena: '' }
 
-export function useLoginForm() {
+export function useLoginForm({ alEntrar } = {}) {
   const navigate = useNavigate()
   const { iniciarSesion } = useAuth()
   const [mostrarContrasena, setMostrarContrasena] = useState(false)
@@ -21,11 +21,14 @@ export function useLoginForm() {
   )
 
   const alExito = useCallback(
-    (sesion) => {
+    async (sesion) => {
+      if (alEntrar) {
+        await alEntrar(sesion)
+      }
       iniciarSesion(sesion)
       navigate(RUTA_INICIAL_POR_ROL[sesion.rol] ?? '/', { replace: true })
     },
-    [iniciarSesion, navigate],
+    [alEntrar, iniciarSesion, navigate],
   )
 
   const manejarResultado = useCallback(

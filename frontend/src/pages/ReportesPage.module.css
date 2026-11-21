@@ -39,7 +39,26 @@
   font-size: 0.875rem;
 }
 
+.cabeceraImpresion {
+  display: none;
+}
+
 @media print {
+  .cabeceraImpresion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--espacio-1);
+    margin-bottom: var(--espacio-2);
+    border-bottom: 2px solid var(--color-borde-control, #1b2420);
+  }
+
+  .subtituloImpresion {
+    font-size: 0.875rem;
+    color: var(--color-texto-suave, #4a544e);
+    font-weight: 600;
+  }
+
   .generado {
     display: block;
   }

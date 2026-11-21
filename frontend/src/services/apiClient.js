@@ -4,7 +4,8 @@
  * - Timeout con AbortController (15 s) y cancelación desde afuera (signal).
  * - Nunca lanza por errores HTTP: devuelve { ok, status, data }. Los fallos de transporte lanzan
  *   ApiError ('timeout' | 'red' | 'cancelado') para que la capa de servicio decida.
- * - Si una petición con token recibe 401, avisa a la sesión (registrarSesionExpirada).
+ * - Si una petición con token recibe 401, avisa a la sesión (registrarSesionExpirada) con el mensaje que trae el cuerpo
+ *   ({ mensaje }, por ejemplo el de duración máxima de la sesión), para que el login pueda mostrarlo.
  */
 
 export const API_BASE_URL = import.meta.env?.VITE_API_URL ?? '/api'
@@ -61,7 +62,7 @@ export async function request(
       signal: controller.signal,
     })
     const data = await leerCuerpo(respuesta)
-    if (respuesta.status === 401 && token) alExpirarSesion?.()
+    if (respuesta.status === 401 && token) alExpirarSesion?.(data?.mensaje)
     return { ok: respuesta.ok, status: respuesta.status, data }
   } catch (error) {
     if (error?.name === 'AbortError') throw new ApiError(motivo, error)

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { TEXTOS } from '../../constants/messages.js'
 import AvisoDeError from '../AvisoDeError/AvisoDeError.jsx'
+import AvisoDeBorrador from '../ui/AvisoDeBorrador.jsx'
 import EsqueletoDeLista from '../ui/EsqueletoDeLista.jsx'
 import ModalConfirmacion from '../ui/ModalConfirmacion.jsx'
 import FormularioTarjeta from './FormularioTarjeta.jsx'
@@ -9,7 +10,8 @@ import FormularioTarjeta from './FormularioTarjeta.jsx'
  * Una pantalla de formulario completa (registrar o editar): si hay que cargar lo que se edita (`carga`), muestra el
  * esqueleto mientras llega y el error con «Reintentar» si falla; después, la tarjeta con el formulario conectado a `form`
  * (envío sin doble clic, alerta general, cancelar), el aviso de que todos los campos son obligatorios y, si hay cambios
- * sin guardar, la confirmación antes de salir. Las pantallas solo declaran sus campos.
+ * sin guardar, la confirmación antes de salir. Si el formulario recuperó un borrador (`form.borrador`), lo avisa y deja descartarlo.
+ * Las pantallas solo declaran sus campos.
  */
 export default function PaginaDeFormulario({
   form,
@@ -32,6 +34,7 @@ export default function PaginaDeFormulario({
 
   return (
     <>
+      {form.borrador?.restaurado && <AvisoDeBorrador alDescartar={form.borrador.descartar} />}
       <FormularioTarjeta
         titulo={titulo}
         textoGuardar={textoGuardar}

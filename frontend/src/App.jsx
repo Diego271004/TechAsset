@@ -1,24 +1,36 @@
+import { Suspense, lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import Layout from './components/Layout/Layout.jsx'
 import { RUTA_INICIAL_POR_ROL } from './constants/navegacion.js'
 import { RUTAS } from './constants/rutas.js'
 import { useAuth } from './context/AuthContext.jsx'
 import { useTituloDelDocumento } from './hooks/useTituloDelDocumento.js'
-import AyudaPage from './pages/AyudaPage.jsx'
-import DashboardPage from './pages/DashboardPage.jsx'
 import { NoEncontradaPage } from './pages/ErrorRutaPage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
-import DevolucionPage from './pages/DevolucionPage.jsx'
-import EquipoFormPage from './pages/EquipoFormPage.jsx'
-import EquiposPage from './pages/EquiposPage.jsx'
-import MovimientosPage from './pages/MovimientosPage.jsx'
-import PrestamoFormPage from './pages/PrestamoFormPage.jsx'
-import PrestamosPage from './pages/PrestamosPage.jsx'
-import ReportesPage from './pages/ReportesPage.jsx'
-import UsuarioFormPage from './pages/UsuarioFormPage.jsx'
-import UsuariosPage from './pages/UsuariosPage.jsx'
 import RutaProtegida from './routes/RutaProtegida.jsx'
+import PantallaDeCarga from './components/ui/PantallaDeCarga.jsx'
+
+// Todo lo protegido (el menú, las pantallas y, con los formularios, el borrador de lo escrito) se descarga solo al entrar a una
+// ruta protegida: la landing y el login no cargan ese código.
+const Layout = lazy(() => import('./components/Layout/Layout.jsx'))
+const AyudaPage = lazy(() => import('./pages/AyudaPage.jsx'))
+const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'))
+const DevolucionPage = lazy(() => import('./pages/DevolucionPage.jsx'))
+const EquipoFormPage = lazy(() => import('./pages/EquipoFormPage.jsx'))
+const EquiposPage = lazy(() => import('./pages/EquiposPage.jsx'))
+const MovimientosPage = lazy(() => import('./pages/MovimientosPage.jsx'))
+const PrestamoFormPage = lazy(() => import('./pages/PrestamoFormPage.jsx'))
+const PrestamosPage = lazy(() => import('./pages/PrestamosPage.jsx'))
+const ReportesPage = lazy(() => import('./pages/ReportesPage.jsx'))
+const UsuarioFormPage = lazy(() => import('./pages/UsuarioFormPage.jsx'))
+const UsuariosPage = lazy(() => import('./pages/UsuariosPage.jsx'))
+
+/** El menú y la barra se descargan al entrar; mientras llegan se ve la pantalla de carga con la marca. */
+const conLayout = (
+  <Suspense fallback={<PantallaDeCarga />}>
+    <Layout />
+  </Suspense>
+)
 
 /** La raíz: la landing pública sin sesión; con sesión, la pantalla inicial del rol. */
 function Inicio() {
@@ -50,19 +62,26 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route index element={<Inicio />} />
       <Route element={<RutaProtegida />}>
-        <Route element={<Layout />}>
+        <Route element={conLayout}>
           {RUTAS.map(({ ruta, roles }) => {
             const Pantalla = PANTALLAS[ruta]
             return (
               <Route key={ruta} element={<RutaProtegida roles={roles} />}>
-                <Route path={ruta} element={<Pantalla />} />
+                <Route
+                  path={ruta}
+                  element={
+                    <Suspense fallback={<PantallaDeCarga />}>
+                      <Pantalla />
+                    </Suspense>
+                  }
+                />
               </Route>
             )
           })}
         </Route>
       </Route>
       <Route element={<RutaProtegida sinSesionA="/" />}>
-        <Route element={<Layout />}>
+        <Route element={conLayout}>
           <Route path="*" element={<NoEncontradaPage />} />
         </Route>
       </Route>

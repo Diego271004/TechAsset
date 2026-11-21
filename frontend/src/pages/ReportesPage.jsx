@@ -9,7 +9,9 @@ import InsigniaDeEstado from '../components/ui/InsigniaDeEstado.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import PestanasDeEstado from '../components/ui/PestanasDeEstado.jsx'
 import TableList from '../components/ui/TableList.jsx'
+import Marca from '../components/ui/Marca.jsx'
 import { TEXTOS } from '../constants/messages.js'
+import { TEXTOS_MARCA } from '../constants/marca.js'
 import { ROLES } from '../constants/navegacion.js'
 import { TEXTOS_MOVIMIENTO, TEXTOS_REPORTE } from '../constants/textosSalida.js'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -128,6 +130,10 @@ function ReporteElegido({ reporte, persona }) {
 
   return (
     <section aria-labelledby="titulo-del-reporte" className={estilos.reporte}>
+      <div className={estilos.cabeceraImpresion} aria-hidden="true">
+        <Marca variante="horizontal" tamano={160} fondo="claro" decorativa />
+        <span className={estilos.subtituloImpresion}>{TEXTOS_MARCA.impresionEncabezado}</span>
+      </div>
       <div className={estilos.encabezado}>
         <div>
           <h2 id="titulo-del-reporte" className={estilos.titulo}>

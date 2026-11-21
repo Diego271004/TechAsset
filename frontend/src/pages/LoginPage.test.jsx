@@ -68,7 +68,44 @@ describe('Login: contenido', () => {
       logo.compareDocumentPosition(screen.getByRole('heading', { name: 'Iniciar sesión' })) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
-    expect(logo.getAttribute('src')).toMatch(/logo-techasset|^data:image\/svg\+xml/)
+    expect(logo.tagName.toLowerCase()).toBe('svg')
+  })
+
+  it('el panel izquierdo incluye la marca animada con botón visible de pausa con nombre accesible sin aria-pressed', async () => {
+    mostrar()
+    const botonPausa = screen.getByRole('button', { name: 'Pausar animación de la marca' })
+    expect(botonPausa).toBeInTheDocument()
+    expect(botonPausa).not.toHaveAttribute('aria-pressed')
+
+    await userEvent.click(botonPausa)
+    expect(botonPausa).not.toHaveAttribute('aria-pressed')
+    expect(
+      screen.getByRole('button', { name: 'Reanudar animación de la marca' }),
+    ).toBeInTheDocument()
+  })
+
+  it('el login expone el botón «Aa» de tamaño de letra y el interruptor de tema, en el flujo y ANTES de la tarjeta', () => {
+    mostrar()
+    const letra = screen.getByRole('button', { name: 'Tamaño de letra: Normal' })
+    const tema = screen.getByRole('button', { name: /modo/i })
+    const titulo = screen.getByRole('heading', { name: 'Iniciar sesión' })
+
+    expect(screen.queryByRole('group', { name: 'Tamaño de letra' })).not.toBeInTheDocument()
+    for (const control of [letra, tema]) {
+      expect(
+        control.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    }
+    // Los dos controles comparten una fila propia (no están dentro de la tarjeta del formulario).
+    expect(letra.parentElement.parentElement).toBe(tema.parentElement)
+    expect(screen.getByRole('main')).toContainElement(letra)
+  })
+
+  it('al escribir un correo con formato válido se activa la reacción sutil en la marca', async () => {
+    mostrar()
+    expect(screen.queryByTestId('onda-reaccion')).toBeNull()
+    await userEvent.type(campoCorreo(), CORREO)
+    expect(screen.getByTestId('onda-reaccion')).toBeInTheDocument()
   })
 
   it('no tiene notificaciones ni enlaces que no estén en el diseño', () => {
@@ -369,9 +406,13 @@ describe('Login: mensajes de éxito y de error', () => {
 })
 
 describe('Login: solo con teclado', () => {
-  it('el orden de Tab es correo, contraseña, Mostrar e Ingresar; Enter envía', async () => {
+  it('el orden de Tab es «Aa», tema, correo, contraseña, Mostrar e Ingresar; Enter envía', async () => {
     login.mockResolvedValue({ tipo: 'credencialesInvalidas' })
     mostrar()
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: 'Tamaño de letra: Normal' })).toHaveFocus()
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: /modo/i })).toHaveFocus()
     await userEvent.tab()
     expect(campoCorreo()).toHaveFocus()
     await userEvent.keyboard(CORREO)
@@ -392,6 +433,8 @@ describe('Login: solo con teclado', () => {
 
   it('el foco se ve: los controles reciben foco con Tab (la regla :focus-visible de 3 px está en global.css)', async () => {
     mostrar()
+    await userEvent.tab() // «Aa»
+    await userEvent.tab() // tema
     await userEvent.tab()
     expect(document.activeElement).toBe(campoCorreo())
   })

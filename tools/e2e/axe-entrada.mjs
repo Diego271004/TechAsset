@@ -3,6 +3,9 @@
 // además comprueba que no haya scroll horizontal.
 // Requiere: frontend en :5180, API en :5263 y la base con los datos de prueba. Sale con código 1 si hay violaciones.
 // Uso: CLAVE_PRUEBA=<clave de prueba> node axe-entrada.mjs
+//   AUD_LETRA=normal|grande|muy-grande   tamaño de letra de la aplicación (por defecto normal)
+//   AUD_SALIDA=<carpeta>                 dónde dejar el informe (por defecto evidencias/entrada-datos)
+// Incluye el aviso de sesión por expirar (se acorta expiraEn a 90 s en el navegador; el token sigue siendo válido en la API).
 import {
   BASE,
   abrirNavegador,
@@ -14,6 +17,9 @@ import {
   nuevaPagina,
   registrarAxe,
 } from "./lib.mjs";
+
+const LETRA = process.env.AUD_LETRA ?? "normal";
+const acortarSesion = (texto, segundos) => JSON.stringify({ ...JSON.parse(texto), expiraEn: new Date(Date.now() + segundos * 1000).toISOString() });
 
 const navegador = await abrirNavegador();
 const informe = [];
@@ -133,12 +139,15 @@ const PANTALLAS = [
     preparar: enviarVacio("Registrar devolución"),
   },
 ];
+PANTALLAS.push({ id: "aviso-de-sesion", rol: "admin", ruta: "/dashboard", acortar: 90, esperar: async (p) => p.getByRole("alertdialog").waitFor() });
 
 try {
   for (const pantalla of PANTALLAS) {
     for (const [tema, ancho] of combinaciones(["escritorio", "movil", { width: 320, height: 700 }])) {
       {
-        const pagina = await nuevaPagina(navegador, ancho, sesiones[pantalla.rol], tema);
+        const sesion = pantalla.acortar ? acortarSesion(sesiones[pantalla.rol], pantalla.acortar) : sesiones[pantalla.rol];
+        const pagina = await nuevaPagina(navegador, ancho, sesion, tema);
+        if (LETRA !== "normal") await pagina.context().addInitScript((l) => localStorage.setItem("techasset.letra", l), LETRA);
         await pagina.goto(`${BASE}${pantalla.ruta}`);
         await pantalla.esperar(pagina);
         await pantalla.preparar?.(pagina);
@@ -147,7 +156,7 @@ try {
         const desborda = await pagina.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
         if (desborda) console.log(`   FALLO  scroll horizontal en ${pantalla.id} · ${tema} · ${nombreAncho}`);
         total +=
-          registrarAxe(informe, `${pantalla.id} · ${tema} · ${nombreAncho}`, await correrAxe(pagina), {
+          registrarAxe(informe, `${pantalla.id} · ${tema} · ${nombreAncho} · letra ${LETRA}`, await correrAxe(pagina), {
             desbordaHorizontalmente: desborda,
           }) + (desborda ? 1 : 0);
         await pagina.context().close();
@@ -158,4 +167,4 @@ try {
   await navegador.close();
 }
 
-cerrarInformeAxe("../TechAsset_archivo/evidencias/entrada-datos", informe, total, ` (${PANTALLAS.length} pantallas × claro/oscuro × 1280, 375 y 320 px)`);
+cerrarInformeAxe(process.env.AUD_SALIDA ?? "../TechAsset_archivo/evidencias/entrada-datos", informe, total, ` (${PANTALLAS.length} pantallas × claro/oscuro × 1280, 375 y 320 px, letra ${LETRA})`);

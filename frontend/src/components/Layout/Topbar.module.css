@@ -16,6 +16,10 @@
   display: none;
 }
 
+.marcaMovil {
+  display: none;
+}
+
 /* Mínimo de 5rem: a 188 px (zoom 200 %) la miga pasa a una segunda fila en vez de quedar bajo los botones. */
 .areaNavegacion {
   flex: 1 1 5rem;
@@ -95,6 +99,11 @@
 
   .hamburguesa {
     display: inline-flex;
+  }
+
+  .marcaMovil {
+    display: inline-flex;
+    align-items: center;
   }
 
   .listaEscritorio {

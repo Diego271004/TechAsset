@@ -1,7 +1,9 @@
 using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using TechAsset.API.Contracts;
 using TechAsset.Application.Common;
 using TechAsset.Application.Interfaces;
+using TechAsset.Domain.Common;
 
 namespace TechAsset.API.Middleware;
 
@@ -28,5 +30,18 @@ public static class SesionVigente
         {
             contexto.Fail("La sesión ya no es válida.");
         }
+    }
+
+    /// <summary>
+    /// El 401 de toda ruta protegida (token ausente, inválido, vencido, o de una persona deshabilitada o con otro rol) lleva el cuerpo
+    /// { mensaje } de la API, el mismo formato de los demás errores, y no explica por qué falló el token.
+    /// </summary>
+    public static async Task ResponderNoAutenticadoAsync(JwtBearerChallengeContext contexto)
+    {
+        contexto.HandleResponse();
+        contexto.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        contexto.Response.Headers.WWWAuthenticate = JwtBearerDefaults.AuthenticationScheme;
+        await contexto.Response.WriteAsJsonAsync(
+            new MensajeResponse(MensajesValidacion.SesionTerminada), contexto.HttpContext.RequestAborted);
     }
 }

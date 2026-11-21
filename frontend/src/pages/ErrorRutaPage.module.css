@@ -7,6 +7,10 @@
   padding: var(--espacio-4) var(--espacio-2);
 }
 
+.marca {
+  margin-bottom: var(--espacio-2);
+}
+
 .titulo {
   margin: 0 0 var(--espacio-2);
   text-align: center;

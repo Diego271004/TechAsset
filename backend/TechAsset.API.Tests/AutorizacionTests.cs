@@ -17,6 +17,8 @@ public class AutorizacionTests
     /// <summary>(método, ruta, ¿puede el Administrador?, ¿el Responsable?, ¿el Colaborador?)</summary>
     public static readonly IEnumerable<object[]> Matriz =
     [
+        // Sesión: cualquier persona con sesión válida puede renovarla (y sin sesión recibe 401)
+        ["POST", "/api/auth/renovar", true, true, true],
         // Usuarios (RF-01 a RF-04): solo el Administrador (RN-09)
         ["GET", "/api/usuarios", true, false, false],
         ["GET", $"/api/usuarios/{Id}", true, false, false],

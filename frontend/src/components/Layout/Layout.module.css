@@ -97,14 +97,6 @@
 .logo {
   display: inline-flex;
   padding: var(--relleno-logo);
-  background: var(--color-superficie);
-  border-radius: var(--radio-pequeno);
-}
-
-.logo img {
-  display: block;
-  width: auto;
-  height: var(--alto-logo-menu);
 }
 
 .marca {
@@ -196,6 +188,7 @@
 .textoOpcion {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere; /* red de seguridad: solo parte la palabra si el menú es más angosto que ella */
 }
 
 .contador {
