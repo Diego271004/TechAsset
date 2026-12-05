@@ -14,6 +14,19 @@ Hoy el inventario y los préstamos de equipos se llevan en hojas de cálculo: no
 
 Cubre los requisitos funcionales RF-01 a RF-17 y las reglas de negocio RN-01 a RN-10 del caso. Los siete escenarios de evaluación (registrar usuario, equipo, préstamo y devolución; consultar inventario, historial de préstamos y dashboard) están automatizados de extremo a extremo. **Fuera de alcance** (no está en el caso): compras y altas contables, depreciación, mantenimiento programado, notificaciones por correo, integración con otros sistemas y cancelar o editar un préstamo. Tampoco incluye el despliegue en producción.
 
+## Documentación para la evaluación
+
+Todo lo que pide cada criterio de la rúbrica está en el repositorio:
+
+| Criterio | Documento | Dónde está en el sistema |
+|---|---|---|
+| 1. Análisis y planificación | [Análisis](docs/01-analisis.md) (problema, actores, escenarios, supuestos, estándares), [Planificación](docs/04-planificacion.md) (ciclo de vida, fases, riesgos), [Modelo de datos](docs/03-modelo-de-datos.md), [RF y RN](docs/05-requisitos-y-reglas.md) | `database/`, `backend/TechAsset.Domain` |
+| 2. Entrada de datos | [Validación campo por campo](docs/07-validaciones.md) | `frontend/src/utils/validators.js`, `backend/TechAsset.Application/Validators`, `database/03_crear_tablas.sql` |
+| 3. Reutilización y refinamiento | [Trazabilidad](docs/02-trazabilidad.md), sección «Decisiones y estándares» de este README | `frontend/src/components/ui`, `frontend/src/pages/ListadoPage.jsx`, `frontend/src/hooks/useListado.js` |
+| 4. Salida de datos | [Escenarios 5 a 7 con capturas](docs/evidencias/escenarios.md) | Listados, Inicio, Reportes y Movimientos |
+| 5. Integración | [Escenarios 1 a 7 de punta a punta](docs/evidencias/escenarios.md) | `tools/e2e/escenarios.mjs` |
+| 6. Evaluación funcional | [Informe de los 7 escenarios](docs/evidencias/escenarios.md), [capturas](docs/evidencias/capturas), [pruebas por regla](docs/06-pruebas-por-regla.md) | `tools/e2e` |
+
 ## Requisitos
 
 | Dónde | Qué |
@@ -57,7 +70,7 @@ Los datos: 12 usuarios, 30 equipos de 7 categorías en los 4 estados y 29 prést
 
 ## Pruebas
 
-Cada suite se corre por separado y todas están en verde en la versión entregada (totales y evidencia en `TechAsset_archivo/entrega`, fuera del repositorio).
+Cada suite se corre por separado y todas están en verde en la versión entregada (totales en [docs/05-requisitos-y-reglas.md](docs/05-requisitos-y-reglas.md) y evidencia en [docs/evidencias](docs/evidencias/escenarios.md)).
 
 | Suite | Comando | Qué prueba |
 |---|---|---|
@@ -92,7 +105,7 @@ tools/demo/  arranque único de la demostración (Node en Windows + scripts de W
 tools/e2e/   pruebas de extremo a extremo con Playwright: escenarios, seguridad, axe y recorridos
 ```
 
-Los documentos, informes, capturas y mediciones no forman parte del repositorio.
+La documentación del proyecto (análisis, planificación, trazabilidad y evidencias) está en [`docs/`](docs/README.md).
 
 ## Arquitectura
 

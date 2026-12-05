@@ -24,8 +24,7 @@ Thumbs.db
 .env*
 appsettings.Development.json
 
-# Documentos, capturas e informe: viven fuera del repositorio (TechAsset_archivo); si llegan aquí, se ignoran
-docs/
+# Material de trabajo fuera del repositorio (la documentación entregable está en docs/)
 TechAsset_archivo/
 
 # Sesiones temporales de playwright-cli
