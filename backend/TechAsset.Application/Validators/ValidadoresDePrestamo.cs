@@ -37,11 +37,16 @@ public sealed class RechazarPrestamoValidator : AbstractValidator<RechazarPresta
     }
 }
 
-/// <summary>RN-10: las observaciones son obligatorias al devolver.</summary>
+/// <summary>RN-10: las observaciones son obligatorias al devolver. La fecha real también, y no puede ser futura.</summary>
 public sealed class DevolverPrestamoValidator : AbstractValidator<DevolverPrestamoDto>
 {
-    public DevolverPrestamoValidator()
+    public DevolverPrestamoValidator(IReloj reloj)
     {
+        RuleFor(x => x.FechaDevolucionReal)
+            .Cascade(CascadeMode.Stop)
+            .NotNull().WithMessage(MensajesValidacion.FechaDevolucionVacia)
+            .Must(fecha => fecha <= reloj.Hoy).WithMessage(MensajesValidacion.FechaDevolucionRealFutura)
+            .OverridePropertyName(CamposFormulario.FechaDevolucionReal);
         RuleFor(x => x.Observaciones)
             .TextoObligatorio(Prestamo.LongitudObservacion, MensajesValidacion.ObservacionesVacias, MensajesValidacion.ObservacionesDemasiadoLargas)
             .OverridePropertyName(CamposFormulario.Observaciones);

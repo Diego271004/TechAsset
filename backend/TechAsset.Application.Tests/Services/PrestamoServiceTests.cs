@@ -22,7 +22,7 @@ public class PrestamoServiceTests
 
     private Task<ResultadoOperacion<PrestamoDto>> Devolver(Prestamo prestamo, string? observaciones, DateOnly? fecha = null, Actor? actor = null) =>
         _mundo.CrearPrestamoService().DevolverAsync(
-            prestamo.Id, new DevolverPrestamoDto(fecha, observaciones), actor ?? _mundo.ActorResponsable, CancellationToken.None);
+            prestamo.Id, new DevolverPrestamoDto(fecha ?? Hoy, observaciones), actor ?? _mundo.ActorResponsable, CancellationToken.None);
 
     // ------------------------------------------------------------------ solicitar (RF-09)
 
@@ -318,6 +318,19 @@ public class PrestamoServiceTests
         Assert.Equal(("Devuelto", "Entregado con cargador.", Hoy), (resultado.Valor!.Estado, resultado.Valor.Observacion, resultado.Valor.FechaDevolucionReal));
         Assert.Equal(EstadoEquipo.Disponible, equipo.Estado);
         Assert.Equal(["Devolver", "Liberar"], _mundo.Movimientos.Movimientos.Select(m => m.Accion).ToArray());
+    }
+
+    [Fact]
+    public async Task La_devolucion_sin_fecha_real_se_rechaza_con_error_en_el_campo()
+    {
+        var equipo = _mundo.Equipos.Sembrar();
+        var prestamo = _mundo.SembrarPrestamo(equipo, EstadoPrestamo.Activo);
+
+        var resultado = await _mundo.CrearPrestamoService().DevolverAsync(
+            prestamo.Id, new DevolverPrestamoDto(null, "Entregado completo."), _mundo.ActorResponsable, CancellationToken.None);
+
+        Assert.Equal(MensajesValidacion.FechaDevolucionVacia, resultado.Errores[CamposFormulario.FechaDevolucionReal][0]);
+        Assert.Equal((EstadoPrestamo.Activo, EstadoEquipo.Prestado), (prestamo.Estado, equipo.Estado));
     }
 
     [Fact]

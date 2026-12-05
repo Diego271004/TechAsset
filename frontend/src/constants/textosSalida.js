@@ -69,7 +69,8 @@ export const TEXTOS_REPORTE = Object.freeze({
   filas: (n) => (n === 1 ? '1 fila' : `${n} filas`),
   descripcionDisponibles: 'Equipos que se pueden prestar hoy.',
   descripcionPrestados: 'Equipos que están con una persona ahora.',
-  descripcionPorArea: 'Préstamos activos y devueltos por área de quien los recibió.',
+  descripcionPorArea:
+    'Préstamos activos y devueltos, agrupados por el área actual de quien los recibió.',
   descripcionMovimientos: 'Todo lo que se creó o cambió, de lo más reciente a lo más antiguo.',
   limiteDeFilas: 5000,
 })

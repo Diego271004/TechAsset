@@ -64,12 +64,15 @@ internal static class ReglasDeUsuario
     {
         validador.RuleFor(nombres)
             .TextoObligatorio(Usuario.LongitudNombres, MensajesValidacion.NombresVacios, MensajesValidacion.NombresDemasiadoLargos)
+            .ConFormato(FormatosDeTexto.EsNombrePropio, MensajesValidacion.NombresFormatoInvalido)
             .OverridePropertyName(CamposFormulario.Nombres);
         validador.RuleFor(apellidos)
             .TextoObligatorio(Usuario.LongitudApellidos, MensajesValidacion.ApellidosVacios, MensajesValidacion.ApellidosDemasiadoLargos)
+            .ConFormato(FormatosDeTexto.EsNombrePropio, MensajesValidacion.ApellidosFormatoInvalido)
             .OverridePropertyName(CamposFormulario.Apellidos);
         validador.RuleFor(area)
             .TextoObligatorio(Usuario.LongitudArea, MensajesValidacion.AreaVacia, MensajesValidacion.AreaDemasiadoLarga)
+            .ConFormato(FormatosDeTexto.TieneLetra, MensajesValidacion.AreaFormatoInvalido)
             .OverridePropertyName(CamposFormulario.Area);
         validador.RuleFor(rol)
             .ValorDeLista(r => TextosDominio.TryRol(r, out _), MensajesValidacion.RolVacio, MensajesValidacion.RolInvalido)
@@ -88,12 +91,14 @@ internal static class ReglasDeEquipo
     {
         validador.RuleFor(nombre)
             .TextoObligatorio(Equipo.LongitudNombre, MensajesValidacion.EquipoNombreVacio, MensajesValidacion.EquipoNombreDemasiadoLargo)
+            .ConFormato(FormatosDeTexto.TieneLetraONumero, MensajesValidacion.EquipoNombreFormatoInvalido)
             .OverridePropertyName(CamposFormulario.Nombre);
         validador.RuleFor(categoria)
             .ValorDeLista(CategoriasEquipo.EsValida, MensajesValidacion.CategoriaVacia, MensajesValidacion.CategoriaInvalida)
             .OverridePropertyName(CamposFormulario.Categoria);
         validador.RuleFor(marca)
             .TextoObligatorio(Equipo.LongitudMarca, MensajesValidacion.MarcaVacia, MensajesValidacion.MarcaDemasiadoLarga)
+            .ConFormato(FormatosDeTexto.TieneLetraONumero, MensajesValidacion.MarcaFormatoInvalido)
             .OverridePropertyName(CamposFormulario.Marca);
     }
 }

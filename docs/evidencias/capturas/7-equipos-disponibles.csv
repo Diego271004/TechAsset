@@ -1,0 +1,20 @@
+﻿Código,Nombre,Categoría,Marca,Estado
+E2E-MWPOOIVD,Laptop de prueba E2E,Laptops,Dell,Disponible
+E2EF-MWPOR0NI,'=1+1,Laptops,Dell,Disponible
+INV-0001,Laptop Latitude 5440,Laptops,Dell,Disponible
+INV-0004,Laptop MacBook Air M2,Laptops,Apple,Disponible
+INV-0007,PC OptiPlex 7010,PCs de escritorio,Dell,Disponible
+INV-0009,PC ThinkCentre M70,PCs de escritorio,Lenovo,Disponible
+INV-0011,Monitor UltraSharp P2422H,Monitores,Dell,Disponible
+INV-0012,Monitor E24 G5,Monitores,HP,Disponible
+INV-0014,Monitor VA2406,Monitores,ViewSonic,Disponible
+INV-0016,Impresora LaserJet Pro M404,Impresoras,HP,Disponible
+INV-0020,Tablet Galaxy Tab A9,Tablets,Samsung,Disponible
+INV-0022,Tablet Tab M10,Tablets,Lenovo,Disponible
+INV-0023,Tablet Galaxy Tab S9,Tablets,Samsung,Disponible
+INV-0024,Proyector PowerLite E20,Proyectores,Epson,Disponible
+INV-0026,Proyector MS560,Proyectores,BenQ,Disponible
+INV-0027,Proyector PA503S,Proyectores,ViewSonic,Disponible
+INV-0028,Router RB4011,Equipos de red,MikroTik,Disponible
+INV-0029,Switch Catalyst 2960,Equipos de red,Cisco,Disponible
+INV-0030,Switch TL-SG1024,Equipos de red,TP-Link,Disponible

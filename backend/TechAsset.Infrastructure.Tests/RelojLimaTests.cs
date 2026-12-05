@@ -22,6 +22,21 @@ public class RelojLimaTests
     }
 
     [Fact]
+    public void El_dia_de_Lima_empieza_a_las_5_UTC_y_se_entrega_en_UTC()
+    {
+        var inicio = RelojLima.InicioDelDia(new DateOnly(2026, 11, 18));
+
+        Assert.Equal(DateTimeOffset.Parse("2026-11-18T05:00:00Z"), inicio);
+        Assert.Equal(TimeSpan.Zero, inicio.Offset);
+    }
+
+    [Fact]
+    public void El_inicio_del_ultimo_dia_posible_no_desborda()
+    {
+        Assert.Equal(DateTimeOffset.Parse("9999-12-31T05:00:00Z"), RelojLima.InicioDelDia(DateOnly.MaxValue));
+    }
+
+    [Fact]
     public void Ahora_es_un_instante_en_UTC()
     {
         var instante = DateTimeOffset.Parse("2026-11-17T15:00:00Z");

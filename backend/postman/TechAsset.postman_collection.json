@@ -1570,7 +1570,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"observaciones\": \"  \"\n}",
+              "raw": "{\n  \"fechaDevolucionReal\": \"{{hoy}}\",\n  \"observaciones\": \"  \"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1619,7 +1619,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"observaciones\": \"Devuelto con cargador y funda.\"\n}",
+              "raw": "{\n  \"fechaDevolucionReal\": \"{{hoy}}\",\n  \"observaciones\": \"Devuelto con cargador y funda.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1667,7 +1667,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"observaciones\": \"Otra vez\"\n}",
+              "raw": "{\n  \"fechaDevolucionReal\": \"{{hoy}}\",\n  \"observaciones\": \"Otra vez\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

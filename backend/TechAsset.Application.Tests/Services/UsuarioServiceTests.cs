@@ -21,6 +21,41 @@ public class UsuarioServiceTests
 
     private int Usuarios => _mundo.Usuarios.Usuarios.Count;
 
+    [Theory]
+    [InlineData("12345")]
+    [InlineData("!!!")]
+    [InlineData("Ana2")]
+    [InlineData("-Ana")]
+    public async Task Nombres_y_apellidos_sin_formato_de_nombre_se_rechazan(string texto)
+    {
+        var resultado = await Crear(Valido() with { Nombres = texto, Apellidos = texto });
+
+        Assert.Equal(MensajesValidacion.NombresFormatoInvalido, resultado.Errores[CamposFormulario.Nombres][0]);
+        Assert.Equal(MensajesValidacion.ApellidosFormatoInvalido, resultado.Errores[CamposFormulario.Apellidos][0]);
+        Assert.Equal(EstadoOperacion.DatosInvalidos, resultado.Estado);
+    }
+
+    [Theory]
+    [InlineData("María José", "De la Cruz")]
+    [InlineData("Ñusta", "O'Higgins")]
+    [InlineData("José-Luis", "Pérez Ávila")]
+    public async Task Nombres_reales_con_tildes_enie_apostrofo_y_guion_se_aceptan(string nombres, string apellidos)
+    {
+        var resultado = await Crear(Valido() with { Nombres = nombres, Apellidos = apellidos });
+
+        Assert.Equal(EstadoOperacion.Exitoso, resultado.Estado);
+    }
+
+    [Theory]
+    [InlineData("12345")]
+    [InlineData("!!!")]
+    public async Task El_area_sin_letras_se_rechaza(string area)
+    {
+        var resultado = await Crear(Valido() with { Area = area });
+
+        Assert.Equal(MensajesValidacion.AreaFormatoInvalido, resultado.Errores[CamposFormulario.Area][0]);
+    }
+
     [Fact]
     public async Task Todos_los_campos_vacios_devuelven_un_error_por_campo()
     {

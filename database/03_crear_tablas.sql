@@ -53,6 +53,8 @@ CREATE TABLE IF NOT EXISTS equipos (
     CONSTRAINT uq_equipos_codigo UNIQUE (codigo_patrimonial),
     CONSTRAINT ck_equipos_codigo_normalizado CHECK (
         codigo_patrimonial <> '' AND codigo_patrimonial = upper(codigo_patrimonial) AND codigo_patrimonial !~ '[[:space:]]'),
+    -- Mismo formato que CodigoPatrimonial (dominio): empieza con letra o dígito; luego letras, dígitos, punto, guion bajo, barra o guion.
+    CONSTRAINT ck_equipos_codigo_patron CHECK (codigo_patrimonial ~ '^[A-Z0-9][A-Z0-9._/-]*$'),
     CONSTRAINT ck_equipos_textos CHECK (btrim(nombre) <> '' AND btrim(marca) <> ''),
     CONSTRAINT ck_equipos_categoria CHECK (categoria IN (
         'Laptops', 'PCs de escritorio', 'Monitores', 'Impresoras', 'Tablets', 'Proyectores', 'Equipos de red')),
@@ -90,6 +92,8 @@ CREATE TABLE IF NOT EXISTS prestamos (
     CONSTRAINT ck_prestamos_rn10_observacion_al_devolver CHECK (
         estado <> 'Devuelto' OR length(btrim(coalesce(observacion, ''))) > 0),
     -- Un préstamo Pendiente todavía no tiene quien lo apruebe.
+    -- Observaciones (RN-10) y motivo de rechazo: hasta 500 caracteres, igual que la API.
+    CONSTRAINT ck_prestamos_observacion_longitud CHECK (observacion IS NULL OR char_length(observacion) <= 500),
     CONSTRAINT ck_prestamos_pendiente_sin_aprobador CHECK (estado <> 'Pendiente' OR aprobado_por IS NULL)
 );
 

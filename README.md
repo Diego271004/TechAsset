@@ -14,16 +14,62 @@ Hoy el inventario y los préstamos de equipos se llevan en hojas de cálculo: no
 
 Cubre los requisitos funcionales RF-01 a RF-17 y las reglas de negocio RN-01 a RN-10 del caso. Los siete escenarios de evaluación (registrar usuario, equipo, préstamo y devolución; consultar inventario, historial de préstamos y dashboard) están automatizados de extremo a extremo. **Fuera de alcance** (no está en el caso): compras y altas contables, depreciación, mantenimiento programado, notificaciones por correo, integración con otros sistemas y cancelar o editar un préstamo. Tampoco incluye el despliegue en producción.
 
+## Documentación para la evaluación
+
+Todo lo que pide cada criterio de la rúbrica está en el repositorio:
+
+| Criterio | Documento | Dónde está en el sistema |
+|---|---|---|
+| 1. Análisis y planificación | [Análisis](docs/01-analisis.md) (problema, actores, escenarios, supuestos, estándares), [Planificación](docs/04-planificacion.md) (ciclo de vida, fases, riesgos), [Modelo de datos](docs/03-modelo-de-datos.md), [RF y RN](docs/05-requisitos-y-reglas.md) | `database/`, `backend/TechAsset.Domain` |
+| 2. Entrada de datos | [Validación campo por campo](docs/07-validaciones.md) | `frontend/src/utils/validators.js`, `backend/TechAsset.Application/Validators`, `database/03_crear_tablas.sql` |
+| 3. Reutilización y refinamiento | [Trazabilidad](docs/02-trazabilidad.md), sección «Decisiones y estándares» de este README | `frontend/src/components/ui`, `frontend/src/pages/ListadoPage.jsx`, `frontend/src/hooks/useListado.js` |
+| 4. Salida de datos | [Escenarios 5 a 7 con capturas](docs/evidencias/escenarios.md) | Listados, Inicio, Reportes y Movimientos |
+| 5. Integración | [Escenarios 1 a 7 de punta a punta](docs/evidencias/escenarios.md), [guion de demostración](docs/08-guion-demostracion.md) | `tools/e2e/escenarios.mjs` |
+| 6. Evaluación funcional | [Informe de los 7 escenarios](docs/evidencias/escenarios.md), [capturas](docs/evidencias/capturas), [pruebas por regla](docs/06-pruebas-por-regla.md) | `tools/e2e` |
+
 ## Requisitos
 
-| Dónde | Qué |
+Hay dos formas de ejecutarlo. Las dos usan los mismos scripts de `database/` y el mismo código.
+
+| Forma | Qué se necesita |
 |---|---|
-| Windows | Node.js 20 o superior, WSL con una distribución Ubuntu, Microsoft Edge o Chrome (solo para las pruebas de navegador) |
-| WSL (Ubuntu) | PostgreSQL 18 (`/usr/lib/postgresql/18/bin`), SDK de .NET 8 en `~/.dotnet`, `rsync` |
+| **A. Windows, sin WSL** (recomendada para revisar) | SDK de .NET 8, Node.js 20 o superior y PostgreSQL 16 o superior instalados en Windows, con la clave del usuario `postgres` |
+| B. Windows + WSL | En Windows: Node.js 20 o superior. En WSL (Ubuntu): PostgreSQL 18 (`/usr/lib/postgresql/18/bin`), SDK de .NET 8 en `~/.dotnet` y `rsync` |
 
-Los scripts comprueban todo esto al arrancar y dicen qué falta. No se necesita `sudo` ni instalar nada más.
+Los scripts comprueban todo esto al arrancar y dicen qué falta.
 
-## Arranque con un comando
+## A. Arranque en Windows sin WSL
+
+Desde la raíz del repositorio, en PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\windows\techasset.ps1 iniciar
+```
+
+El script:
+
+1. Comprueba .NET 8, Node.js y `psql` (lo busca en el PATH o en `C:\Program Files\PostgreSQL\<versión>\bin`).
+2. Pide **una vez** la clave del usuario `postgres`. No la guarda; si ya está en la variable `PGPASSWORD`, no la pide.
+3. Genera al azar la clave del rol de la aplicación, la clave JWT y la clave de los usuarios de prueba. Las guarda en `%LOCALAPPDATA%\TechAsset`, fuera del repositorio.
+4. Crea la base `TechAssetDB` con `database/00` a `05`, la verifica con `06` y prueba las restricciones con `07`.
+5. Guarda la cadena de conexión y la clave JWT en `user-secrets`, y compila y arranca la API (`http://localhost:5263/swagger`).
+6. Instala las dependencias del frontend si faltan y lo arranca (`http://localhost:5180`).
+7. Al final imprime la dirección, la clave de prueba y los usuarios.
+
+| Comando (`powershell -ExecutionPolicy Bypass -File tools\windows\techasset.ps1 …`) | Para qué |
+|---|---|
+| `iniciar` | Base (si falta), API y frontend |
+| `reiniciar-datos` | Borra y vuelve a crear la base con los datos de prueba; si la API está en marcha, la reinicia |
+| `probar-backend` | Las 4 suites del backend contra esa base; falla si alguna prueba falla **o se omite** |
+| `clave` | Muestra la clave de los usuarios de prueba |
+| `estado` | Dice si la API y el frontend responden |
+| `detener` | Detiene la API y el frontend iniciados por el script |
+
+Si PostgreSQL no usa el puerto 5432, defínelo antes: `$env:TECHASSET_PGPORT = '5433'`. Si `psql.exe` está en otra carpeta: `$env:TECHASSET_PSQL = 'D:\PostgreSQL\bin\psql.exe'`.
+
+**Atención:** `iniciar` y `reiniciar-datos` borran y recrean la base `TechAssetDB` y el rol `techasset_app` de ese servidor. No tocan otras bases.
+
+## B. Arranque con WSL
 
 Desde la raíz del repositorio, en Windows:
 
@@ -40,7 +86,7 @@ Deja funcionando la base de datos, la API (`http://localhost:5263`) y el fronten
 | `node tools/demo/demo.mjs estado` | Qué está en marcha |
 | `node tools/demo/demo.mjs detener [todo]` | Detiene la API y el frontend por PID (con `todo`, también PostgreSQL) |
 
-**Por qué WSL.** PostgreSQL y la API corren dentro de WSL y el frontend en Windows, que llega a la API por `localhost:5263`. Es la única ruta probada de punta a punta: Smart App Control de Windows bloquea los binarios .NET compilados en Windows, y desde WSL no se alcanza el PostgreSQL de Windows. Si tu equipo no tiene ese bloqueo, la API también corre con `dotnet run` (ver «Ejecutar sin el arranque único»).
+**Cuándo usar WSL.** En esta forma, PostgreSQL y la API corren dentro de WSL y el frontend en Windows. Sirve en equipos donde Smart App Control de Windows bloquea los binarios .NET compilados en Windows. Si Smart App Control está desactivado, como en la mayoría de equipos, usa la forma A. Las suites de navegador (`demo.mjs e2e …`) usan esta forma.
 
 ### Usuarios de prueba
 
@@ -57,11 +103,11 @@ Los datos: 12 usuarios, 30 equipos de 7 categorías en los 4 estados y 29 prést
 
 ## Pruebas
 
-Cada suite se corre por separado y todas están en verde en la versión entregada (totales y evidencia en `TechAsset_archivo/entrega`, fuera del repositorio).
+Cada suite se corre por separado y todas están en verde en la versión entregada (totales en [docs/05-requisitos-y-reglas.md](docs/05-requisitos-y-reglas.md) y evidencia en [docs/evidencias](docs/evidencias/escenarios.md)).
 
 | Suite | Comando | Qué prueba |
 |---|---|---|
-| Backend | `bash backend/probar-backend.sh` (en WSL) | Dominio, Application, Infrastructure y API contra la base real; falla si alguna prueba falla **o se omite** (código 0 solo si todo pasó) |
+| Backend | `powershell -ExecutionPolicy Bypass -File tools\windows\techasset.ps1 probar-backend` (Windows) o `bash backend/probar-backend.sh` (WSL) | Dominio, Application, Infrastructure y API contra la base real; falla si alguna prueba falla **o se omite** (código 0 solo si todo pasó) |
 | Frontend | `cd frontend && npm ci && npm run lint && npm run build && npm test` | Componentes, páginas, hooks y utilidades (Vitest) |
 | Escenarios 1 a 7 | `node tools/demo/demo.mjs e2e escenarios.mjs` | Los siete escenarios del caso en un solo guion, con la API, la base y el navegador reales; escribe un informe con capturas |
 | Repetición | `node tools/e2e/repetir-escenarios.mjs 3` | Repite los escenarios 3 veces desde datos iniciales y compara los resultados |
@@ -72,7 +118,7 @@ Cada suite se corre por separado y todas están en verde en la versión entregad
 | Sesión | `node tools/demo/demo.mjs e2e sesion-real.mjs` | Aviso de sesión por expirar, renovación, expiración y borrador de formularios en navegador real (levantar la API con `Jwt__MinutosExpiracion=4`) |
 | Identidad e inclusión | `node tools/demo/demo.mjs e2e identidad-real.mjs` | Favicon y manifest, botones de pausa, movimiento reducido y menú «Aa» con teclado |
 
-Antes de las suites de navegador, una sola vez: `cd tools/e2e && npm ci`. El inicio de sesión admite 5 intentos por minuto y por IP: los guiones se ejecutan **uno tras otro, nunca en paralelo**, y esperan solos cuando lo necesitan. Las pruebas del backend leen `~/.techasset/entorno.env`, que el mismo arranque escribe.
+Antes de las suites de navegador, una sola vez: `cd tools/e2e && npm ci`. El inicio de sesión admite 5 intentos por minuto y por IP: los guiones se ejecutan **uno tras otro, nunca en paralelo**, y esperan solos cuando lo necesitan. En WSL, las pruebas del backend leen `~/.techasset/entorno.env`, que el mismo arranque escribe; en Windows, el script les pasa las mismas variables.
 
 Medir la duplicación de código (jscpd; la configuración está versionada en la raíz):
 
@@ -92,7 +138,7 @@ tools/demo/  arranque único de la demostración (Node en Windows + scripts de W
 tools/e2e/   pruebas de extremo a extremo con Playwright: escenarios, seguridad, axe y recorridos
 ```
 
-Los documentos, informes, capturas y mediciones no forman parte del repositorio.
+La documentación del proyecto (análisis, planificación, trazabilidad y evidencias) está en [`docs/`](docs/README.md).
 
 ## Arquitectura
 
@@ -171,18 +217,30 @@ Swagger está disponible solo en Development. La colección de Postman con los s
 
 Los scripts de `database/` se ejecutan con `psql` (`-h localhost -p 5432 -v ON_ERROR_STOP=1`) en este orden: `00_eliminar_bd`, `01_crear_bd`, `02_crear_rol` (con `-v app_password=<clave>`), `03_crear_tablas`, `04_permisos`, `05_datos_prueba` (con `-v password_prueba=<clave>`), `06_verificacion` y `07_pruebas_restricciones` (intenta violar cada regla y termina en `ROLLBACK`). Después, los secretos y la API:
 
-```bash
+En PowerShell (Windows):
+
+```powershell
 cd backend
-dotnet user-secrets set "ConnectionStrings:TechAssetDB" "Host=localhost;Port=5432;Database=TechAssetDB;Username=techasset_app;Password=<clave del rol>" --project TechAsset.API/TechAsset.API.csproj
-dotnet user-secrets set "Jwt:Key" "<clave aleatoria de 64 caracteres o más>" --project TechAsset.API/TechAsset.API.csproj
-ASPNETCORE_ENVIRONMENT=Development dotnet run --project TechAsset.API/TechAsset.API.csproj --urls http://localhost:5263
-cd ../frontend && npm ci && npm run dev    # http://localhost:5180
+dotnet user-secrets set "ConnectionStrings:TechAssetDB" "Host=localhost;Port=5432;Database=TechAssetDB;Username=techasset_app;Password=<clave del rol>" --project TechAsset.API\TechAsset.API.csproj
+dotnet user-secrets set "Jwt:Key" "<clave aleatoria de 64 caracteres o más>" --project TechAsset.API\TechAsset.API.csproj
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+dotnet run --project TechAsset.API\TechAsset.API.csproj --urls http://localhost:5263
 ```
+
+En otra ventana de PowerShell:
+
+```powershell
+cd frontend
+npm ci
+npm run dev    # http://localhost:5180
+```
+
+En bash (WSL, Linux o macOS), la línea de la API es `ASPNETCORE_ENVIRONMENT=Development dotnet run --project TechAsset.API/TechAsset.API.csproj --urls http://localhost:5263`.
 
 ## Limitaciones conocidas
 
 - **Entorno de demostración, no de producción:** corre en HTTP local. HTTPS, HSTS y las cabeceras del servidor estático son responsabilidad del despliegue y **no se verificaron**; tampoco se usaron herramientas de pruebas de penetración.
-- **La demostración depende de WSL** (ver «Por qué WSL»). La base de Windows (`localhost:5432`) no participa en las pruebas de la API.
+- **Dos formas de ejecución:** la forma A (Windows sin WSL) se probó de punta a punta en Windows 11: creación de la base, 481 pruebas del backend, API, frontend e inicio de sesión. Las suites de navegador se ejecutan con la forma B (WSL).
 - **Sesión sin cierre en el servidor:** el JWT no se revoca al cerrar sesión (solo al deshabilitar a la persona o cambiarle el rol); vive 60 minutos, se renueva hasta un máximo de 12 horas desde el inicio y se guarda en `sessionStorage`. Un token emitido antes de existir la renovación no trae `sesion_inicio` y no se renueva: esa persona inicia sesión de nuevo una vez.
 - **Aviso de sesión con el reloj del navegador:** si el reloj de la persona está atrasado, el aviso aparece tarde; al llegar a 0 se intenta una última renovación.
 - **Lector de pantalla no probado:** la accesibilidad se verificó con axe, pruebas de componentes y navegador real, pero **no con NVDA ni otro lector**; la guía para hacerlo está preparada.

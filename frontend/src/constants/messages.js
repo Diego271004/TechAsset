@@ -9,7 +9,7 @@ export const MENSAJES = Object.freeze({
   correoVacio: 'Ingresa tu correo institucional.',
   correoFormatoInvalido:
     'El correo no tiene un formato válido. Ejemplo: nombre.apellido@innovatech.com.pe',
-  correoDemasiadoLargo: 'El correo no puede superar los 254 caracteres.',
+  correoDemasiadoLargo: 'El correo no puede superar los 150 caracteres.',
   contrasenaVacia: 'Ingresa tu contraseña.',
   contrasenaDemasiadoLarga: 'La contraseña no puede superar los 128 caracteres.',
   credencialesInvalidas:
@@ -40,6 +40,11 @@ export const MENSAJES = Object.freeze({
   apellidosDemasiadoLargos: 'Los apellidos no pueden superar los 100 caracteres.',
   areaVacia: 'Ingresa el área.',
   areaDemasiadoLarga: 'El área no puede superar los 100 caracteres.',
+  nombresFormatoInvalido:
+    'Los nombres solo admiten letras, espacios, apóstrofo, punto y guion. Ejemplo: María José',
+  apellidosFormatoInvalido:
+    'Los apellidos solo admiten letras, espacios, apóstrofo, punto y guion. Ejemplo: De la Cruz',
+  areaFormatoInvalido: 'El área debe contener letras. Ejemplo: Contabilidad',
   estadoUsuarioVacio: 'Indica si el usuario queda habilitado o deshabilitado.',
   soloAdministradorDeshabilita: 'Solo un Administrador puede deshabilitar o habilitar usuarios.',
   noPuedeDeshabilitarseASiMismo: 'No puedes deshabilitar tu propia cuenta.',
@@ -52,6 +57,9 @@ export const MENSAJES = Object.freeze({
   equipoNombreDemasiadoLargo: 'El nombre del equipo no puede superar los 100 caracteres.',
   marcaVacia: 'Ingresa la marca.',
   marcaDemasiadoLarga: 'La marca no puede superar los 50 caracteres.',
+  equipoNombreFormatoInvalido:
+    'El nombre del equipo debe contener letras o números. Ejemplo: Laptop Dell Latitude 5440',
+  marcaFormatoInvalido: 'La marca debe contener letras o números. Ejemplo: Lenovo',
   categoriaVacia: 'Selecciona una categoría.',
   categoriaInvalida: 'Selecciona una categoría de la lista.',
   estadoEquipoVacio: 'Selecciona un estado.',

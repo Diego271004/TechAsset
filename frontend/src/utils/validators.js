@@ -13,9 +13,13 @@ import { hoyEnLima, parsearFecha } from './fechas.js'
 
 const FORMATO_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const FORMATO_CODIGO = /^[A-Z0-9][A-Z0-9._/-]*$/
+// Mismos formatos que FormatosDeTexto (backend): nombres de persona, textos con letra y textos con letra o número.
+const FORMATO_NOMBRE = /^\p{L}[\p{L}\p{M} '’.-]*$/u
+const CON_LETRA = /\p{L}/u
+const CON_LETRA_O_NUMERO = /[\p{L}\p{N}]/u
 
 export const LIMITES = Object.freeze({
-  correo: 254,
+  correo: 150,
   contrasenaLogin: 128,
   contrasenaInicialMinima: 8,
   contrasenaInicial: 72,
@@ -35,10 +39,15 @@ export const normalizarCodigo = (codigo) => (codigo ?? '').trim().toUpperCase()
 const vacio = (valor) => (valor ?? '').trim() === ''
 const esUnoDe = (opciones, valor) => opciones.some((opcion) => opcion.valor === valor)
 
-/** Texto obligatorio con largo máximo: el mismo patrón para nombres, apellidos, área, nombre del equipo y marca. */
-function textoObligatorio(valor, maximo, mensajeVacio, mensajeLargo) {
+/**
+ * Texto obligatorio con largo máximo y formato: el mismo patrón para nombres, apellidos, área, nombre del equipo y
+ * marca. El formato (opcional; las observaciones no lo usan) evita valores sin sentido como «12345» o «!!!».
+ */
+function textoObligatorio(valor, maximo, mensajeVacio, mensajeLargo, formato, mensajeFormato) {
   if (vacio(valor)) return mensajeVacio
-  return valor.trim().length > maximo ? mensajeLargo : null
+  const texto = valor.trim()
+  if (texto.length > maximo) return mensajeLargo
+  return !formato || formato.test(texto) ? null : mensajeFormato
 }
 
 export function validarCorreo(
@@ -68,7 +77,14 @@ export function validarContrasenaInicial(valor) {
 }
 
 export const validarNombres = (valor) =>
-  textoObligatorio(valor, LIMITES.nombres, MENSAJES.nombresVacios, MENSAJES.nombresDemasiadoLargos)
+  textoObligatorio(
+    valor,
+    LIMITES.nombres,
+    MENSAJES.nombresVacios,
+    MENSAJES.nombresDemasiadoLargos,
+    FORMATO_NOMBRE,
+    MENSAJES.nombresFormatoInvalido,
+  )
 
 export const validarApellidos = (valor) =>
   textoObligatorio(
@@ -76,10 +92,19 @@ export const validarApellidos = (valor) =>
     LIMITES.apellidos,
     MENSAJES.apellidosVacios,
     MENSAJES.apellidosDemasiadoLargos,
+    FORMATO_NOMBRE,
+    MENSAJES.apellidosFormatoInvalido,
   )
 
 export const validarArea = (valor) =>
-  textoObligatorio(valor, LIMITES.area, MENSAJES.areaVacia, MENSAJES.areaDemasiadoLarga)
+  textoObligatorio(
+    valor,
+    LIMITES.area,
+    MENSAJES.areaVacia,
+    MENSAJES.areaDemasiadoLarga,
+    CON_LETRA,
+    MENSAJES.areaFormatoInvalido,
+  )
 
 export function validarRol(valor) {
   if (vacio(valor)) return MENSAJES.rolVacio
@@ -99,10 +124,19 @@ export const validarNombreEquipo = (valor) =>
     LIMITES.nombreEquipo,
     MENSAJES.equipoNombreVacio,
     MENSAJES.equipoNombreDemasiadoLargo,
+    CON_LETRA_O_NUMERO,
+    MENSAJES.equipoNombreFormatoInvalido,
   )
 
 export const validarMarca = (valor) =>
-  textoObligatorio(valor, LIMITES.marca, MENSAJES.marcaVacia, MENSAJES.marcaDemasiadoLarga)
+  textoObligatorio(
+    valor,
+    LIMITES.marca,
+    MENSAJES.marcaVacia,
+    MENSAJES.marcaDemasiadoLarga,
+    CON_LETRA_O_NUMERO,
+    MENSAJES.marcaFormatoInvalido,
+  )
 
 export function validarCategoria(valor) {
   if (vacio(valor)) return MENSAJES.categoriaVacia

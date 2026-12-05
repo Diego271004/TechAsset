@@ -17,6 +17,9 @@ import {
   validarNombreEquipo,
   validarPrestamo,
   validarPrestamoDirecto,
+  validarApellidos,
+  validarArea,
+  validarNombres,
   validarRechazo,
   validarUsuarioEdicion,
 } from './validators.js'
@@ -47,6 +50,17 @@ describe('los límites del frontend son los del backend (una sola cifra en cada 
     expect(LIMITES.marca).toBe(equipo.LongitudMarca)
     expect(LIMITES.observaciones).toBe(prestamo.LongitudObservacion)
     expect(LIMITES.motivo).toBe(prestamo.LongitudObservacion)
+  })
+
+  it('correo: el mismo largo en el frontend, la API y la columna de la base (VARCHAR(150) del caso)', () => {
+    const leer = (ruta) => readFileSync(resolve(__dirname, '../../..', ruta), 'utf8')
+    const api = leer('backend/TechAsset.Application/Validators/ReglasCorreo.cs').match(
+      /LongitudMaximaCorreo = (\d+);/,
+    )
+    const columna = leer('database/03_crear_tablas.sql').match(/correo\s+varchar\((\d+)\)/)
+    expect(LIMITES.correo).toBe(150)
+    expect(Number(api[1])).toBe(LIMITES.correo)
+    expect(Number(columna[1])).toBe(LIMITES.correo)
   })
 })
 
@@ -104,6 +118,33 @@ describe('equipo', () => {
       'categoria',
       'marca',
     ])
+  })
+})
+
+describe('formato de textos (mismas reglas que FormatosDeTexto del backend)', () => {
+  it.each(['12345', '!!!', 'Ana2', '-Ana'])('nombres y apellidos rechazan «%s»', (texto) => {
+    expect(validarNombres(texto)).toBe(MENSAJES.nombresFormatoInvalido)
+    expect(validarApellidos(texto)).toBe(MENSAJES.apellidosFormatoInvalido)
+  })
+
+  it.each(['María José', 'Ñusta', "O'Higgins", 'José-Luis', 'De la Cruz'])(
+    'nombres y apellidos aceptan «%s»',
+    (texto) => {
+      expect(validarNombres(texto)).toBeNull()
+      expect(validarApellidos(texto)).toBeNull()
+    },
+  )
+
+  it('el área debe tener letras', () => {
+    expect(validarArea('12345')).toBe(MENSAJES.areaFormatoInvalido)
+    expect(validarArea('Recursos Humanos')).toBeNull()
+  })
+
+  it('nombre del equipo y marca deben tener letras o números', () => {
+    expect(validarNombreEquipo('!!!')).toBe(MENSAJES.equipoNombreFormatoInvalido)
+    expect(validarMarca('---')).toBe(MENSAJES.marcaFormatoInvalido)
+    expect(validarNombreEquipo('Monitor 24" FHD')).toBeNull()
+    expect(validarMarca('HP')).toBeNull()
   })
 })
 

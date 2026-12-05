@@ -56,7 +56,7 @@ public class FlujoDePrestamoBdTests : IAsyncLifetime
         Assert.Equal(("Activo", "Prestado"), (await DatosTst.EstadoDePrestamoAsync(id), await DatosTst.EstadoDeEquipoAsync(equipo.Id)));
 
         var devuelto = await Con(sp => sp.GetRequiredService<IPrestamoService>().DevolverAsync(
-            id, new DevolverPrestamoDto(null, "Devuelto con cargador."), responsable, CancellationToken.None));
+            id, new DevolverPrestamoDto(reloj.Hoy, "Devuelto con cargador."), responsable, CancellationToken.None));
         Assert.Equal(EstadoOperacion.Exitoso, devuelto.Estado);
         Assert.Equal(("Devuelto", "Disponible"), (await DatosTst.EstadoDePrestamoAsync(id), await DatosTst.EstadoDeEquipoAsync(equipo.Id)));
         Assert.Equal(reloj.Hoy, devuelto.Valor!.FechaDevolucionReal);

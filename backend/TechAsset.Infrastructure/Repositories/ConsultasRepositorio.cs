@@ -283,12 +283,13 @@ public sealed class ConsultasRepositorio : IConsultasRepositorio
         }
         if (filtro.Desde is { } desde)
         {
-            var inicio = new DateTimeOffset(desde.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            var inicio = RelojLima.InicioDelDia(desde);
             movimientos = movimientos.Where(movimiento => movimiento.FechaHora >= inicio);
         }
-        if (filtro.Hasta is { } hasta)
+        // Con hasta = 9999-12-31 no hay día siguiente: el filtro no limita nada y se omite (antes, AddDays desbordaba en 500).
+        if (filtro.Hasta is { } hasta && hasta < DateOnly.MaxValue)
         {
-            var fin = new DateTimeOffset(hasta.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+            var fin = RelojLima.InicioDelDia(hasta.AddDays(1));
             movimientos = movimientos.Where(movimiento => movimiento.FechaHora < fin);
         }
 

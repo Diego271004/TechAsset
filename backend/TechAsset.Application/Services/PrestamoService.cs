@@ -168,13 +168,7 @@ public sealed class PrestamoService : IPrestamoService
             dto, EsResponsable(actor), _validadorDevolucion, d => d with { Observaciones = d.Observaciones?.Trim() },
             async solicitud =>
             {
-                var fechaReal = solicitud.FechaDevolucionReal ?? _reloj.Hoy;
-                if (fechaReal > _reloj.Hoy)
-                {
-                    return ResultadoOperacion<PrestamoDto>.DatosInvalidos(
-                        CamposFormulario.FechaDevolucionReal, MensajesValidacion.FechaDevolucionRealFutura);
-                }
-
+                var fechaReal = solicitud.FechaDevolucionReal!.Value;
                 var (prestamo, equipo) = await ObtenerConEquipoAsync(id, cancellationToken);
                 if (prestamo is null || equipo is null)
                 {
