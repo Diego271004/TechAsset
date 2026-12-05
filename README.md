@@ -24,7 +24,7 @@ Todo lo que pide cada criterio de la rúbrica está en el repositorio:
 | 2. Entrada de datos | [Validación campo por campo](docs/07-validaciones.md) | `frontend/src/utils/validators.js`, `backend/TechAsset.Application/Validators`, `database/03_crear_tablas.sql` |
 | 3. Reutilización y refinamiento | [Trazabilidad](docs/02-trazabilidad.md), sección «Decisiones y estándares» de este README | `frontend/src/components/ui`, `frontend/src/pages/ListadoPage.jsx`, `frontend/src/hooks/useListado.js` |
 | 4. Salida de datos | [Escenarios 5 a 7 con capturas](docs/evidencias/escenarios.md) | Listados, Inicio, Reportes y Movimientos |
-| 5. Integración | [Escenarios 1 a 7 de punta a punta](docs/evidencias/escenarios.md) | `tools/e2e/escenarios.mjs` |
+| 5. Integración | [Escenarios 1 a 7 de punta a punta](docs/evidencias/escenarios.md), [guion de demostración](docs/08-guion-demostracion.md) | `tools/e2e/escenarios.mjs` |
 | 6. Evaluación funcional | [Informe de los 7 escenarios](docs/evidencias/escenarios.md), [capturas](docs/evidencias/capturas), [pruebas por regla](docs/06-pruebas-por-regla.md) | `tools/e2e` |
 
 ## Requisitos
@@ -59,7 +59,7 @@ El script:
 | Comando (`powershell -ExecutionPolicy Bypass -File tools\windows\techasset.ps1 …`) | Para qué |
 |---|---|
 | `iniciar` | Base (si falta), API y frontend |
-| `reiniciar-datos` | Borra y vuelve a crear la base con los datos de prueba |
+| `reiniciar-datos` | Borra y vuelve a crear la base con los datos de prueba; si la API está en marcha, la reinicia |
 | `probar-backend` | Las 4 suites del backend contra esa base; falla si alguna prueba falla **o se omite** |
 | `clave` | Muestra la clave de los usuarios de prueba |
 | `estado` | Dice si la API y el frontend responden |

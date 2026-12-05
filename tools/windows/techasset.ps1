@@ -3,7 +3,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\windows\techasset.ps1 <comando>
 #
 #   iniciar           crea la base (si falta), compila y arranca la API (5263) y el frontend (5180)
-#   reiniciar-datos   borra y vuelve a crear la base con los datos de prueba (scripts 00 a 05, luego 06 y 07)
+#   reiniciar-datos   borra y vuelve a crear la base con los datos de prueba (00 a 07); si la API corre, la reinicia
 #   probar-backend    ejecuta todas las pruebas del backend contra esa base; falla si alguna falla o se omite
 #   clave             muestra la clave de los usuarios de prueba
 #   estado            dice qué está en marcha
@@ -217,8 +217,8 @@ function Iniciar-Frontend {
     Aviso "Frontend en marcha: http://localhost:$WebPuerto"
 }
 
-function Detener {
-    foreach ($nombre in 'frontend', 'api') {
+function Detener([string[]]$nombres = @('frontend', 'api')) {
+    foreach ($nombre in $nombres) {
         $proceso = Proceso-Guardado $nombre
         # /T detiene también los procesos hijos (cmd lanza dotnet o node).
         if ($proceso) { & taskkill.exe /PID $proceso.Id /T /F | Out-Null; Write-Host "Detenido: $nombre (PID $($proceso.Id))." }
@@ -269,7 +269,14 @@ switch ($Comando) {
         Comprobar-Requisitos; Asegurar-Secretos; Asegurar-ClavePostgres; Probar-Conexion
         Asegurar-Base; Iniciar-Api; Iniciar-Frontend; Mostrar-Usuarios
     }
-    'reiniciar-datos' { Comprobar-Requisitos; Asegurar-Secretos; Asegurar-ClavePostgres; Probar-Conexion; Crear-Base }
+    'reiniciar-datos' {
+        Comprobar-Requisitos; Asegurar-Secretos; Asegurar-ClavePostgres; Probar-Conexion
+        # Recrear la base corta las conexiones que la API tiene abiertas: si está en marcha, se reinicia con la base nueva.
+        $apiEnMarcha = [bool](Proceso-Guardado 'api')
+        if ($apiEnMarcha) { Detener @('api') }
+        Crear-Base
+        if ($apiEnMarcha) { Iniciar-Api }
+    }
     'probar-backend' {
         Comprobar-Requisitos; Asegurar-Secretos; Asegurar-ClavePostgres; Probar-Conexion; Asegurar-Base; Probar-Backend
     }

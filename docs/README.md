@@ -9,5 +9,6 @@
 | [05-requisitos-y-reglas.md](05-requisitos-y-reglas.md) | Estado final de los 17 RF y las 10 RN con su evidencia |
 | [06-pruebas-por-regla.md](06-pruebas-por-regla.md) | Pruebas automáticas que cubren cada regla de negocio |
 | [07-validaciones.md](07-validaciones.md) | Cada campo de cada formulario: si es obligatorio, qué formato acepta y dónde se valida |
+| [08-guion-demostracion.md](08-guion-demostracion.md) | Guion de 15 minutos para la sustentación: los 7 escenarios paso a paso, con qué debe verse, qué criterio demuestra cada paso y preguntas probables |
 | [evidencias/escenarios.md](evidencias/escenarios.md) | Resultado de los 7 escenarios del caso ejecutados de punta a punta, paso por paso |
 | [evidencias/capturas](evidencias/capturas) | Capturas de cada escenario (1280 y 375 px, claro y oscuro), el CSV exportado y el reporte imprimible |
