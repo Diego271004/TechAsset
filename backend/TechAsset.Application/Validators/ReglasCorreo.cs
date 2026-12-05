@@ -8,7 +8,7 @@ namespace TechAsset.Application.Validators;
 /// <summary>Reglas del correo institucional compartidas por el login y el registro de usuarios.</summary>
 public static class ReglasCorreo
 {
-    public const int LongitudMaximaCorreo = 254;
+    public const int LongitudMaximaCorreo = 150;
 
     private static readonly Regex FormatoCorreo = new(
         @"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$",

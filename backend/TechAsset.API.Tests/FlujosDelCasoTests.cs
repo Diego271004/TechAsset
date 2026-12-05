@@ -179,7 +179,7 @@ public class FlujosDelCasoTests : IAsyncLifetime
         Assert.Equal(MensajesValidacion.ObservacionesVacias, (await Leer(sinObservaciones)).GetProperty("errors").GetProperty("observaciones")[0].GetString());
         Assert.Equal("Activo", await DatosTst.EstadoDePrestamoAsync(id));
 
-        var devuelto = await responsable.PostAsJsonAsync($"/api/prestamos/{id}/devolucion", new { observaciones = "Entregado completo." });
+        var devuelto = await responsable.PostAsJsonAsync($"/api/prestamos/{id}/devolucion", new { fechaDevolucionReal = Hoy, observaciones = "Entregado completo." });
         Assert.Equal(HttpStatusCode.OK, devuelto.StatusCode);
         var cuerpoDevuelto = await Leer(devuelto);
         Assert.Equal(("Devuelto", "Entregado completo.", Hoy),

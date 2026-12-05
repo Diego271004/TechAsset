@@ -30,6 +30,25 @@ public class EquipoServiceTests
         Assert.Equal((EntidadMovimiento.Equipo, "Registrar"), (movimiento.Entidad, movimiento.Accion));
     }
 
+    [Theory]
+    [InlineData("!!!")]
+    [InlineData("---")]
+    public async Task Nombre_y_marca_sin_letras_ni_numeros_se_rechazan(string texto)
+    {
+        var resultado = await Registrar(Valido() with { Nombre = texto, Marca = texto });
+
+        Assert.Equal(MensajesValidacion.EquipoNombreFormatoInvalido, resultado.Errores[CamposFormulario.Nombre][0]);
+        Assert.Equal(MensajesValidacion.MarcaFormatoInvalido, resultado.Errores[CamposFormulario.Marca][0]);
+    }
+
+    [Fact]
+    public async Task Nombre_con_numeros_y_marca_con_simbolos_habituales_se_aceptan()
+    {
+        var resultado = await Registrar(Valido() with { Nombre = "Monitor 24\" FHD", Marca = "HP" });
+
+        Assert.Equal(EstadoOperacion.Exitoso, resultado.Estado);
+    }
+
     [Fact]
     public async Task Todos_los_campos_vacios_devuelven_un_error_por_campo()
     {

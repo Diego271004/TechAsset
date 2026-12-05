@@ -10,7 +10,7 @@ public static class MensajesValidacion
     public const string CorreoVacio = "Ingresa tu correo institucional.";
     public const string CorreoFormatoInvalido =
         "El correo no tiene un formato válido. Ejemplo: nombre.apellido@innovatech.com.pe";
-    public const string CorreoDemasiadoLargo = "El correo no puede superar los 254 caracteres.";
+    public const string CorreoDemasiadoLargo = "El correo no puede superar los 150 caracteres.";
     public const string ContrasenaVacia = "Ingresa tu contraseña.";
     public const string ContrasenaDemasiadoLarga = "La contraseña no puede superar los 128 caracteres.";
     public const string CredencialesInvalidas =
@@ -35,6 +35,11 @@ public static class MensajesValidacion
     public const string ApellidosDemasiadoLargos = "Los apellidos no pueden superar los 100 caracteres.";
     public const string AreaVacia = "Ingresa el área.";
     public const string AreaDemasiadoLarga = "El área no puede superar los 100 caracteres.";
+    public const string NombresFormatoInvalido =
+        "Los nombres solo admiten letras, espacios, apóstrofo, punto y guion. Ejemplo: María José";
+    public const string ApellidosFormatoInvalido =
+        "Los apellidos solo admiten letras, espacios, apóstrofo, punto y guion. Ejemplo: De la Cruz";
+    public const string AreaFormatoInvalido = "El área debe contener letras. Ejemplo: Contabilidad";
     public const string CorreoUsuarioVacio = "Ingresa el correo institucional.";
     public const string CorreoYaRegistrado = "Ese correo ya está registrado.";
     public const string RolVacio = "Selecciona un rol.";
@@ -58,6 +63,9 @@ public static class MensajesValidacion
     public const string EquipoNombreDemasiadoLargo = "El nombre del equipo no puede superar los 100 caracteres.";
     public const string MarcaVacia = "Ingresa la marca.";
     public const string MarcaDemasiadoLarga = "La marca no puede superar los 50 caracteres.";
+    public const string EquipoNombreFormatoInvalido =
+        "El nombre del equipo debe contener letras o números. Ejemplo: Laptop Dell Latitude 5440";
+    public const string MarcaFormatoInvalido = "La marca debe contener letras o números. Ejemplo: Lenovo";
     public const string CategoriaVacia = "Selecciona una categoría.";
     public const string CategoriaInvalida = "Selecciona una categoría de la lista.";
     public const string EstadoEquipoVacio = "Selecciona un estado.";

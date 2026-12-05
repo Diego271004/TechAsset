@@ -182,4 +182,18 @@ public class ConsultasDeReportesTests : IAsyncLifetime
         Assert.All(deEquipos.Elementos, m => Assert.Equal("Equipo", m.Entidad));
         Assert.Equal(delActor.Elementos.OrderByDescending(m => m.FechaHora).Select(m => m.Id), delActor.Elementos.Select(m => m.Id));
     }
+
+    [FactBd]
+    public async Task El_filtro_de_movimientos_por_fecha_usa_el_dia_de_Lima_y_acepta_la_fecha_maxima()
+    {
+        await DatosTst.SolicitudAsync(_servicios, await DatosTst.EquipoAsync(_servicios), await DatosTst.UsuarioAsync(_servicios));
+        var hoy = _servicios.GetRequiredService<IReloj>().Hoy;
+
+        var deHoy = await Consultar(s => s.ListarMovimientosAsync(new FiltroMovimientos(null, null, hoy, hoy, 1, 100), Administrador, CancellationToken.None));
+        var hastaElFinal = await Consultar(s => s.ListarMovimientosAsync(new FiltroMovimientos(null, null, null, DateOnly.MaxValue, 1, 1), Administrador, CancellationToken.None));
+
+        Assert.Equal(await EntornoBd.ContarAsync(
+            $"SELECT count(*) FROM movimientos WHERE (fecha_hora AT TIME ZONE 'America/Lima')::date = DATE '{hoy:yyyy-MM-dd}'"), deHoy.Total);
+        Assert.Equal(await EntornoBd.ContarAsync("SELECT count(*) FROM movimientos"), hastaElFinal.Total);
+    }
 }

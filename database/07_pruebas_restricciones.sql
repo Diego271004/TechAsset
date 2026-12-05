@@ -179,6 +179,13 @@ SELECT public.debe_fallar('RN-07 d (vacío)',
     $t$ INSERT INTO equipos (codigo_patrimonial, nombre, categoria, marca) VALUES ('', 'Nuevo', 'Laptops', 'Dell') $t$,
     '23514', 'ck_equipos_codigo_normalizado') \gset
 
+SELECT public.debe_fallar('RN-07 e (símbolos fuera del formato)',
+    $t$ INSERT INTO equipos (codigo_patrimonial, nombre, categoria, marca) VALUES ('INV#9003', 'Nuevo', 'Laptops', 'Dell') $t$,
+    '23514', 'ck_equipos_codigo_patron') \gset
+SELECT public.debe_fallar('RN-07 f (empieza con guion)',
+    $t$ INSERT INTO equipos (codigo_patrimonial, nombre, categoria, marca) VALUES ('-INV9004', 'Nuevo', 'Laptops', 'Dell') $t$,
+    '23514', 'ck_equipos_codigo_patron') \gset
+
 \echo '== RN-08: correo único y normalizado =='
 SELECT public.debe_fallar('RN-08 a',
     $t$ INSERT INTO usuarios (nombres, apellidos, correo, area, rol, contrasena_hash)
@@ -207,6 +214,12 @@ SELECT public.debe_fallar('RN-10 b (solo espacios)',
         VALUES (t_u('ana.torres@innovatech.com.pe'), t_e('INV-0009'), t_u('mario.huaman@innovatech.com.pe'),
                 current_date - 5, current_date, current_date, 'Devuelto', '   ') $t$,
     '23514', 'ck_prestamos_rn10_observacion_al_devolver') \gset
+
+SELECT public.debe_fallar('RN-10 c (más de 500 caracteres)',
+    $t$ INSERT INTO prestamos (usuario_id, equipo_id, aprobado_por, fecha_prestamo, fecha_devolucion, fecha_devolucion_real, estado, observacion)
+        VALUES (t_u('ana.torres@innovatech.com.pe'), t_e('INV-0009'), t_u('mario.huaman@innovatech.com.pe'),
+                current_date - 5, current_date, current_date, 'Devuelto', repeat('x', 501)) $t$,
+    '23514', 'ck_prestamos_observacion_longitud') \gset
 
 \echo '== Estados, catálogos y coherencia =='
 SELECT public.debe_fallar('Estado equipo', $t$ UPDATE equipos SET estado = 'Perdido' WHERE codigo_patrimonial = 'INV-0001' $t$, '23514', 'ck_equipos_estado') \gset
